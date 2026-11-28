@@ -99,6 +99,9 @@ zizmor checks most of these on every change to `.github/`:
 
 Dependabot doesn't bump these versions, so bump them yourself:
 
+- The Ubuntu version of the native builds, `ubuntu-26.04` in `ci.yaml` and `release.yaml`, and `ubuntu-26.04-arm` in
+  `ci.yaml`, when a newer LTS is out. The binaries link against the glibc of the build system, so check that they
+  still run on the systems you support.
 - `VULNLOG_VERSION` in `security.yml`, after each release.
 - actionlint in `lint-workflows.yaml`, now and then.
 - zizmor in `lint-workflows.yaml`, now and then. A new release can add audits, so expect new findings.
