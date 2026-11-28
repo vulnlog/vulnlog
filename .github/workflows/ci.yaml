@@ -129,7 +129,8 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: ubuntu-latest
+          # Versioned runners, because the binaries link against the glibc of the build system.
+          - os: ubuntu-26.04
             artifact-name: vulnlog-linux-amd64
           # The release doesn't publish this one yet.
           - os: ubuntu-26.04-arm

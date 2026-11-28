@@ -6,7 +6,7 @@ on:
       os:
         description: "Runner OS for the native build."
         type: string
-        default: ubuntu-latest
+        default: ubuntu-26.04
       artifact-name:
         description: "Name to give the uploaded native-image artifact."
         type: string
