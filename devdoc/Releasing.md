@@ -17,6 +17,17 @@ A build without a version gets `SNAPSHOT+<git short hash>`, so you can trace it 
 ./gradlew :cli-app:run
 ```
 
+To try `main` as a native binary on Linux x64, download it from the last successful CI run on `main`. CI keeps it for
+7 days. You need `gh`, logged in:
+
+```terminal
+run=$(gh run list --repo vulnlog/vulnlog --workflow ci.yaml --branch main --event push \
+  --status success --limit 1 --json databaseId -q '.[0].databaseId')
+gh run download "$run" --repo vulnlog/vulnlog --name vulnlog-linux-amd64
+chmod +x vulnlog
+./vulnlog --version
+```
+
 ## Release a minor version
 
 The examples release `v0.20.0`.
@@ -150,7 +161,9 @@ A release candidate, `v0.19.1-rc1`, works here too.
 
 The live docs come from the release branches.
 
-1. Fix them on `main` through a PR.
+1. Fix them on `main` through a PR. To see the change before you merge it, run
+   [`deploy-stage.yaml`](../.github/workflows/deploy-stage.yaml) manually on your branch and check
+   https://stage.vulnlog.dev.
 2. Cherry-pick the fix to the newest release branch through a PR.
 3. Run [`deploy-website.yml`](../.github/workflows/deploy-website.yml) manually in the Actions tab.
 

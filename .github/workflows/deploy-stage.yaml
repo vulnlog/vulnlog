@@ -1,0 +1,34 @@
+name: Deploy staging website
+
+# Deploys to https://stage.vulnlog.dev, to review the site before it reaches production.
+# Pushes to `main` deploy automatically. Run it manually to preview another branch. That branch stays on staging until the next deploy.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'website/**'
+      - 'docs/**'
+      - 'schema/**'
+      - '.vex/**'
+      - 'antora-local-playbook.yml'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/actions/build-docs/**'
+      - '.github/workflows/deploy-website.yml'
+      - '.github/workflows/deploy-stage.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/deploy-website.yml
+    with:
+      stage: true
+    secrets:
+      BUNNY_ACCESS_KEY: ${{ secrets.BUNNY_STAGE_ACCESS_KEY }}
+      BUNNY_STORAGE_ZONE_REGION_ENDPOINT: ${{ secrets.BUNNY_STAGE_STORAGE_ZONE_REGION_ENDPOINT }}

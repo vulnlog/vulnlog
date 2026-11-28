@@ -12,6 +12,7 @@ and what you keep up by hand: repository settings, pinned versions, and conventi
 | [`lint-workflows.yaml`](../.github/workflows/lint-workflows.yaml) | Pull requests and pushes to `main` that change `.github/`  | Runs actionlint and zizmor                             |
 | [`release.yaml`](../.github/workflows/release.yaml)               | Version tags                                               | Publishes a release                                    |
 | [`deploy-website.yml`](../.github/workflows/deploy-website.yml)   | Releases, manual, after the security scan, `.vex/` changes | Deploys https://vulnlog.dev                            |
+| [`deploy-stage.yaml`](../.github/workflows/deploy-stage.yaml)     | Pushes to `main` that change the site, manual              | Deploys https://stage.vulnlog.dev                      |
 | [`security.yml`](../.github/workflows/security.yml)               | Weekly, manual                                             | Scans with Snyk and Trivy                              |
 
 The workflows share these parts:
@@ -81,6 +82,20 @@ that started it:
 So a deploy outside a release also publishes the `website/`, `schema/`, and install script changes on `main`, even
 ones meant for the next release.
 
+## Staging site
+
+`deploy-stage.yaml` deploys to https://stage.vulnlog.dev on every push to `main` that changes the site, and when you
+run it manually, from any branch. A branch you deploy manually stays on staging until the next deploy. It calls the
+same deploy with `stage`, which changes three things:
+
+- The docs come from the deployed commit, built with `antora-local-playbook.yml`, so you see the docs of the next
+  release.
+- The install scripts stay off staging, so no untested install script runs from the vulnlog.dev domain.
+- The deploy uses the `stage` environment and the secrets `BUNNY_STAGE_ACCESS_KEY` and
+  `BUNNY_STAGE_STORAGE_ZONE_REGION_ENDPOINT`.
+
+Like production, staging never deletes the files the site no longer has.
+
 ## Scans
 
 `security.yml` generates the suppression files from `vulnlog.yaml` with the Vulnlog version in `VULNLOG_VERSION`, and
@@ -119,3 +134,9 @@ Actions:
 
 - Require actions to be pinned to a full-length commit SHA.
 - Give `GITHUB_TOKEN` read permissions only by default.
+
+Bunny, for the staging pull zone:
+
+- An edge rule sends `X-Robots-Tag: noindex`, so search engines skip staging. Staging serves the same files as
+  production, so a `robots.txt` in the repository can't do this.
+- A short cache time, so a deploy shows within seconds.
