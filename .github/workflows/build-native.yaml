@@ -48,7 +48,7 @@ jobs:
           VERSION="${APP_VERSION_INPUT#v}"
           TASKS=(:cli-app:nativeCompile)
           # One SBOM covers all platforms: the binaries share the lockfile and the GraalVM release.
-          if [ "$RUNNER_OS" = Linux ]; then
+          if [ "$RUNNER_OS" = Linux ] && [ "$RUNNER_ARCH" = X64 ]; then
             TASKS+=(:cli-app:cyclonedxNativeBom)
           fi
           if [ -n "$VERSION" ]; then
@@ -56,6 +56,17 @@ jobs:
           else
             ./gradlew "${TASKS[@]}" --no-configuration-cache
           fi
+      # A successful build doesn't prove that the binary runs. Linux only for now: on macOS and Windows this step
+      # would first run in a release.
+      - name: Run the native image
+        if: runner.os == 'Linux'
+        run: |
+          bin=modules/cli-app/build/native/nativeCompile/vulnlog
+          "$bin" --version
+          "$bin" validate docs/modules/ROOT/examples/acme-shop.vl.yaml
+          "$bin" report impact docs/modules/ROOT/examples/acme-shop.vl.yaml -o "$RUNNER_TEMP/report.html"
+          mkdir "$RUNNER_TEMP/suppressions"
+          "$bin" suppress docs/modules/ROOT/examples/acme-shop.vl.yaml --output-dir "$RUNNER_TEMP/suppressions"
       - name: Upload native image
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -63,7 +74,7 @@ jobs:
           path: modules/cli-app/build/native/nativeCompile/vulnlog${{ runner.os == 'Windows' && '.exe' || '' }}
           retention-days: ${{ inputs.retention-days }}
       - name: Upload native image SBOM
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && runner.arch == 'X64'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom-${{ inputs.artifact-name }}

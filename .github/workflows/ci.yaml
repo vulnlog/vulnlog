@@ -71,6 +71,8 @@ jobs:
               - 'modules/lib-domain/build.gradle.kts'
               - 'gradle/libs.versions.toml'
               - 'buildSrc/**'
+              - '.github/workflows/build-native.yaml'
+              - 'docs/modules/ROOT/examples/acme-shop.vl.yaml'
             docs_relevant:
               - 'docs/**'
               - 'antora-playbook.yml'
@@ -116,6 +118,7 @@ jobs:
           playbook: ${{ github.event_name == 'pull_request' && 'antora-local-playbook.yml' || 'antora-playbook.yml' }}
 
   native-image:
+    name: native-image (${{ matrix.artifact-name }})
     needs: [ detect-changes ]
     if: |
       !cancelled() && (
@@ -123,7 +126,18 @@ jobs:
         (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
         (github.event_name == 'pull_request' && needs.detect-changes.outputs.native_relevant == 'true')
       )
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact-name: vulnlog-linux-amd64
+          # The release doesn't publish this one yet.
+          - os: ubuntu-26.04-arm
+            artifact-name: vulnlog-linux-aarch64
     uses: ./.github/workflows/build-native.yaml
+    with:
+      os: ${{ matrix.os }}
+      artifact-name: ${{ matrix.artifact-name }}
 
   perf-test:
     needs: [ native-image ]
