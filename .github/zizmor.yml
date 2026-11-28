@@ -1,0 +1,9 @@
+rules:
+  # Suggests `$/` for local actions. `./` is the syntax every reader knows.
+  self-repository:
+    disable: true
+  # Suggests `gh release create` instead of softprops/action-gh-release. Keep the action until a release has
+  # tested the switch.
+  superfluous-actions:
+    ignore:
+      - release.yaml
