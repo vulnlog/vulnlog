@@ -1,21 +1,26 @@
 name: Deploy website and docs
 
-# Single implementation of the website deploy. Invoked four ways:
-# - workflow_call from release.yaml on final release tags
-# - workflow_dispatch for manual deploys from main
-# - workflow_run after the weekly security scan, to refresh the bundled reports
-# - push to main changing .vex/, so updated VEX documents go live without waiting for the next scan
+# The single implementation of the website deploy. Five things start it:
+# - `release.yaml` on final release tags
+# - `deploy-stage.yaml` with `stage`, which deploys to https://stage.vulnlog.dev
+# - a manual run, which deploys `main`
+# - the weekly security scan, to refresh the bundled reports
+# - a push to `main` that changes `.vex/`, so updated VEX documents go live without waiting for the next scan
 
 on:
   push:
-    branches: [main]
-    paths: ['.vex/**']
+    branches: [ main ]
+    paths: [ '.vex/**' ]
   workflow_call:
     inputs:
       version:
         description: "Vulnlog version rendered into the website and install script. Defaults to vulnlog-version from docs/antora.yml."
         type: string
         default: ''
+      stage:
+        description: "Deploy to the staging site: docs from the deployed commit, no install scripts."
+        type: boolean
+        default: false
     secrets:
       BUNNY_ACCESS_KEY:
         required: true
@@ -25,9 +30,9 @@ on:
   # Safe here: Security Scanning runs only on schedule and dispatch, never on pull requests, so the
   # downloaded reports never come from untrusted code.
   workflow_run: # zizmor: ignore[dangerous-triggers]
-    workflows: ["Security Scanning"]
-    types: [completed]
-    branches: [main]
+    workflows: [ "Security Scanning" ]
+    types: [ completed ]
+    branches: [ main ]
 
 permissions:
   contents: read
@@ -39,10 +44,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
-      name: website
-      url: https://vulnlog.dev
+      name: ${{ inputs.stage && 'stage' || 'website' }}
+      url: ${{ inputs.stage && 'https://stage.vulnlog.dev' || 'https://vulnlog.dev' }}
     concurrency:
-      group: website
+      group: ${{ inputs.stage && 'stage' || 'website' }}
       cancel-in-progress: false
     steps:
       - name: Checkout
@@ -52,6 +57,9 @@ jobs:
           fetch-depth: 0
       - name: Build docs
         uses: ./.github/actions/build-docs
+        with:
+          # Staging shows the docs of the deployed commit. Production shows the release branches.
+          playbook: ${{ inputs.stage && 'antora-local-playbook.yml' || 'antora-playbook.yml' }}
       - name: Resolve security report run id
         id: report-run
         env:
@@ -87,6 +95,7 @@ jobs:
       - name: Compose site
         env:
           VERSION_INPUT: ${{ inputs.version }}
+          STAGE: ${{ inputs.stage }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION="$VERSION_INPUT"
@@ -114,9 +123,12 @@ jobs:
           else
             echo "Skipping changelog report bundle (no artifact downloaded)."
           fi
-          sed "s|^VERSION=\".*\"|VERSION=\"${VERSION}\"|" \
-              install/install.sh.template > _site/install
-          cp install/uninstall.sh.template _site/uninstall
+          # Staging leaves out the install scripts, so no untested install script runs from the vulnlog.dev domain.
+          if [ "$STAGE" != true ]; then
+            sed "s|^VERSION=\".*\"|VERSION=\"${VERSION}\"|" \
+                install/install.sh.template > _site/install
+            cp install/uninstall.sh.template _site/uninstall
+          fi
           sed -i "s/VULNLOG_VERSION/${VERSION}/g" _site/index.html
       - name: Upload site to Bunny Storage
         env:
