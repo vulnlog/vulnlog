@@ -63,11 +63,10 @@ That file then lists no findings, so suppressions from an earlier run stop apply
 `--reporter` limits the output to that reporter.
 If other entries name reporters but none names it, the command writes nothing and prints `Unchanged: no suppression entries applicable`.
 
-If the Vulnlog file names no reporter, for example because `vulnerabilities` is empty, the command still writes files that list no findings, so a missing file always means that the command didn't run.
-With `--reporter`, it writes the file of that reporter.
-Without it, it writes one file for every reporter that has a suppression format.
-Together with `-o`, the command needs `--reporter` in this case.
-Without it, it writes nothing and prints `Unchanged: no suppression entries applicable`.
+If the Vulnlog file names no reporter, for example because `vulnerabilities` is empty, the command still writes files that list no findings, so you can tell a run without suppressions from a run that did not happen.
+With `--output-dir`, it writes the file of the reporter you pass with `--reporter`, or one file for every reporter that has a suppression format.
+With `-o`, it writes the file of the reporter you pass with `--reporter`.
+Without `--reporter`, `-o` can't hold several files, so it writes nothing and prints `Unchanged: no suppression entries applicable`.
 
 With `-v`, the command shows the entries it skipped and why.
 With `-vv`, it also shows every entry it included.
