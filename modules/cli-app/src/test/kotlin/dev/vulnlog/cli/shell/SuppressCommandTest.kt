@@ -203,6 +203,77 @@ class SuppressCommandTest :
             }
         }
 
+        context("input without vulnerabilities") {
+
+            test("writes an empty file for every reporter with a format") {
+                withTempFile(content = vulnlogYamlWithoutVulnerabilities()) { input ->
+                    withTempDir(prefix = "suppress-out") { outputDir ->
+                        val result =
+                            SuppressCommand().test("${input.absolutePath} --output-dir ${outputDir.toAbsolutePath()}")
+
+                        result.statusCode shouldBe 0
+                        result.stderr shouldNotContain "no suppression entries applicable"
+                        outputDir
+                            .toFile()
+                            .list()
+                            .orEmpty()
+                            .toSet() shouldBe
+                            setOf(
+                                "dependency-check-suppressions.xml",
+                                "github-dependabot.generic.json",
+                                "grype.generic.json",
+                                "npm-audit.generic.json",
+                                "audit.toml",
+                                "semgrep.generic.json",
+                                ".snyk",
+                                ".trivyignore.yaml",
+                            )
+                        outputDir.resolve(".trivyignore.yaml").toFile().readText() shouldContain "vulnerabilities: []"
+                        outputDir.resolve("grype.generic.json").toFile().readText() shouldContain
+                            "\"vulnerabilities\" : [ ]"
+                    }
+                }
+            }
+
+            test("--reporter writes only the empty file of that reporter") {
+                withTempFile(content = vulnlogYamlWithoutVulnerabilities()) { input ->
+                    withTempDir(prefix = "suppress-out") { outputDir ->
+                        val result =
+                            SuppressCommand().test(
+                                "${input.absolutePath} --reporter trivy --output-dir ${outputDir.toAbsolutePath()}",
+                            )
+
+                        result.statusCode shouldBe 0
+                        outputDir
+                            .toFile()
+                            .list()
+                            .orEmpty()
+                            .toList() shouldBe listOf(".trivyignore.yaml")
+                        outputDir.resolve(".trivyignore.yaml").toFile().readText() shouldContain "vulnerabilities: []"
+                    }
+                }
+            }
+
+            test("-o with --reporter writes the empty file of that reporter") {
+                withTempFile(content = vulnlogYamlWithoutVulnerabilities()) { input ->
+                    val result = SuppressCommand().test("${input.absolutePath} --reporter trivy -o -")
+
+                    result.statusCode shouldBe 0
+                    result.stdout shouldContain "vulnerabilities: []"
+                }
+            }
+
+            test("-o without --reporter keeps succeeding and writes nothing") {
+                withTempFile(content = vulnlogYamlWithoutVulnerabilities()) { input ->
+                    val result = SuppressCommand().test("${input.absolutePath} -o -")
+
+                    result.statusCode shouldBe 0
+                    result.stdout shouldBe ""
+                    result.stderr shouldContain "Unchanged: no suppression entries applicable"
+                }
+            }
+        }
+
         context("output path validation") {
 
             test("--output-dir fails when the path is not a directory") {

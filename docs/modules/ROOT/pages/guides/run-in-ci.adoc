@@ -65,7 +65,7 @@ Replace it with the scanner you use, and pass it the file Vulnlog generates for 
 See xref:guides/generate-suppression-files.adoc[Generate suppression files].
 
 The suppression file is generated on every run, so you don't need to commit it.
-When no entry in the Vulnlog file names the scanner, `vulnlog suppress` writes no file and prints `Unchanged: no suppression entries applicable`.
+When other entries in the Vulnlog file name scanners but none names yours, `vulnlog suppress` writes no file and prints `Unchanged: no suppression entries applicable`.
 The `touch` line then creates an empty file, so the scan step finds one.
 For the action's inputs, outputs, and supported runners, see xref:reference/github-action.adoc[GitHub Action].
 

@@ -4,6 +4,7 @@
 package dev.vulnlog.lib.app
 
 import dev.vulnlog.lib.codec.suppression.SuppressionEncoder
+import dev.vulnlog.lib.core.canonical
 import dev.vulnlog.lib.core.filter.FilterProblem
 import dev.vulnlog.lib.core.filter.FilterRequest
 import dev.vulnlog.lib.document.validated
@@ -116,6 +117,60 @@ class GenerateSuppressionsTest :
             val files = generate(file).files()
 
             files.map { it.list } shouldContainExactly listOf(SuppressionList(SuppressionFormat.Trivy, emptySet()))
+        }
+
+        test("an input without vulnerabilities still gets an empty file for every reporter with a format") {
+            val files = generate(fileWith()).files()
+
+            files.map { it.fileName } shouldContainExactly
+                listOf(
+                    "dependency-check-suppressions.xml",
+                    "github-dependabot.generic.json",
+                    "grype.generic.json",
+                    "npm-audit.generic.json",
+                    "audit.toml",
+                    "semgrep.generic.json",
+                    ".snyk",
+                    ".trivyignore.yaml",
+                )
+            files.map { it.list.entries } shouldContainExactly files.map { emptySet() }
+            files.map { it.content } shouldContainExactly files.map { SuppressionEncoder.encode(it.list) }
+        }
+
+        test("an input without vulnerabilities gets the generic file for every reporter when generic is requested") {
+            val files = generate(fileWith(), format = SuppressionFormatRequest.Generic).files()
+
+            files.map { it.fileName } shouldContainExactly
+                ReporterType.entries
+                    .filter { it != ReporterType.OTHER }
+                    .map { "${it.canonical()}.generic.json" }
+        }
+
+        test("an input without vulnerabilities gets an empty file for the reporter the filter names") {
+            val files = generate(fileWith(), FilterRequest(reporter = "trivy")).files()
+
+            files.map { it.list } shouldContainExactly listOf(SuppressionList(SuppressionFormat.Trivy, emptySet()))
+        }
+
+        test("a single file takes the empty file of the reporter the filter names") {
+            val files = generate(fileWith(), FilterRequest(reporter = "snyk"), singleFile = true).files()
+
+            files.map { it.list } shouldContainExactly listOf(SuppressionList(SuppressionFormat.Snyk, emptySet()))
+        }
+
+        test("a single file with an input that names no reporter and no filter has nothing to suppress") {
+            generate(fileWith(), singleFile = true).shouldBeInstanceOf<SuppressionOutcome.NothingToSuppress>()
+        }
+
+        test("an input without vulnerabilities has nothing to suppress for a reporter without a format") {
+            generate(fileWith(), FilterRequest(reporter = "other"))
+                .shouldBeInstanceOf<SuppressionOutcome.NothingToSuppress>()
+        }
+
+        test("a reporter that no entry names still gets no file when other entries name reporters") {
+            val file = fileWith(entry("CVE-2026-0001", report(ReporterType.TRIVY)))
+
+            generate(file, FilterRequest(reporter = "snyk")).shouldBeInstanceOf<SuppressionOutcome.NothingToSuppress>()
         }
 
         test("reports what collecting and building left out") {

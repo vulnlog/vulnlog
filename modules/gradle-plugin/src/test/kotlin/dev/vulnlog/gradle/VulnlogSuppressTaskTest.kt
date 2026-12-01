@@ -118,6 +118,34 @@ class VulnlogSuppressTaskTest :
                 outputDir.resolve(".trivyignore.yaml").readText() shouldContain "CVE-2026-1234"
             }
 
+            test("writes an empty suppression file when the Vulnlog file has no vulnerabilities") {
+                val dir =
+                    gradleProject(
+                        buildFile(
+                            """
+                            vulnlog {
+                                files.from("test.vl.yaml")
+                                suppress {
+                                    reporter = "trivy"
+                                }
+                            }
+                            """.trimIndent(),
+                        ),
+                        "test.vl.yaml" to
+                            vulnlogDocument().replace(
+                                Regex("vulnerabilities:.*", RegexOption.DOT_MATCHES_ALL),
+                                "vulnerabilities: []\n",
+                            ),
+                    )
+
+                val result = runner(dir, "vulnlogSuppress").build()
+
+                result.task(":vulnlogSuppress")?.outcome shouldBe TaskOutcome.SUCCESS
+                val outputDir = dir.resolve("build/vulnlog/suppressions")
+                (outputDir.list()?.toList() ?: emptyList()) shouldBe listOf(".trivyignore.yaml")
+                outputDir.resolve(".trivyignore.yaml").readText() shouldContain "vulnerabilities: []"
+            }
+
             test("writes a suppression file to the configured output directory") {
                 val dir =
                     gradleProject(
