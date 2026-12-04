@@ -8,6 +8,7 @@ import dev.vulnlog.lib.core.filter.ResolvedFilter
 import dev.vulnlog.lib.core.reporting.ImpactReport
 import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.model.Disposition
+import dev.vulnlog.lib.model.Ecosystem
 import dev.vulnlog.lib.model.Project
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.ReporterType
@@ -122,6 +123,7 @@ private fun goldenFixture() =
                 states = setOf(WorkState.OPEN, WorkState.ACCEPTED),
                 verdicts = setOf(VerdictKind.AFFECTED),
                 dispositions = setOf(Disposition.WONT_FIX),
+                ecosystems = setOf(Ecosystem("npm")),
             ),
         asOf = Release("1.1.0"),
     )

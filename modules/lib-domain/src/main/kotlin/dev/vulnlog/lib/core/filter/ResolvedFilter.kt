@@ -4,6 +4,7 @@
 package dev.vulnlog.lib.core.filter
 
 import dev.vulnlog.lib.model.Disposition
+import dev.vulnlog.lib.model.Ecosystem
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.ReporterType
 import dev.vulnlog.lib.model.Tag
@@ -21,6 +22,9 @@ import dev.vulnlog.lib.model.reporting.WorkState
  *
  * [vulnIds] holds the requested IDs as the files spell them. An entry matches when its primary ID or one of its
  * aliases is among them.
+ *
+ * [ecosystems] selects an entry when one of its packages belongs to one of them. An entry without packages never
+ * matches.
  */
 data class ResolvedFilter(
     val reporter: ReporterType? = null,
@@ -30,5 +34,6 @@ data class ResolvedFilter(
     val verdicts: Set<VerdictKind> = emptySet(),
     val dispositions: Set<Disposition> = emptySet(),
     val vulnIds: Set<VulnId> = emptySet(),
+    val ecosystems: Set<Ecosystem> = emptySet(),
     val fixedIn: Release? = null,
 )

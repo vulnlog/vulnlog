@@ -66,6 +66,9 @@ abstract class VulnlogImpactReportTask : DefaultTask() {
     @get:Input
     abstract val vulnIds: SetProperty<String>
 
+    @get:Input
+    abstract val ecosystems: SetProperty<String>
+
     @get:OutputFile
     abstract val outputFile: RegularFileProperty
 
@@ -83,6 +86,7 @@ abstract class VulnlogImpactReportTask : DefaultTask() {
                         verdicts = verdicts.get(),
                         dispositions = dispositions.get(),
                         vulnIds = vulnIds.get(),
+                        ecosystems = ecosystems.get(),
                     ),
                 generatedAt = Instant.now(),
                 vulnlogVersion = BuildInfo.VERSION,

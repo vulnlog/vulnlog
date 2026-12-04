@@ -8,6 +8,7 @@ import dev.vulnlog.lib.core.filter.ResolvedFilter
 import dev.vulnlog.lib.fixtures.release
 import dev.vulnlog.lib.fixtures.tag
 import dev.vulnlog.lib.model.Disposition
+import dev.vulnlog.lib.model.Ecosystem
 import dev.vulnlog.lib.model.ReporterType
 import dev.vulnlog.lib.model.VerdictKind
 import dev.vulnlog.lib.model.VulnId
@@ -110,6 +111,25 @@ class FilterMessagesTest :
                 )
         }
 
+        test("names every unknown ecosystem with the ecosystems of the input, and says when there are none") {
+            val problems =
+                listOf(
+                    FilterProblem.UnknownEcosystems(
+                        listOf(Ecosystem("mvn"), Ecosystem("pypi")),
+                        listOf(Ecosystem("apk"), Ecosystem("maven")),
+                    ),
+                    FilterProblem.BlankEcosystem(emptyList()),
+                )
+
+            val failures = renderFilterProblems(problems)
+
+            failures shouldBe
+                listOf(
+                    Failure("Ecosystem not found: mvn, pypi", "Ecosystems in the input: apk, maven"),
+                    Failure("Ecosystem must not be blank", "No entry in the input names a package."),
+                )
+        }
+
         test("reports one verbose message per active filter dimension, under its canonical tokens") {
             val filter =
                 ResolvedFilter(
@@ -121,6 +141,7 @@ class FilterMessagesTest :
                     dispositions = setOf(Disposition.WONT_FIX),
                     fixedIn = release("2.0.0"),
                     vulnIds = setOf(VulnId.Ghsa("GHSA-jfh8-c2jp-5v3q"), VulnId.Cve("CVE-2021-44228")),
+                    ecosystems = setOf(Ecosystem("npm"), Ecosystem("maven")),
                 )
 
             val messages = renderFilterResolution(filter)
@@ -135,6 +156,7 @@ class FilterMessagesTest :
                     "disposition filter: wont fix",
                     "fixed-in filter: 2.0.0",
                     "vuln-id filter: CVE-2021-44228, GHSA-jfh8-c2jp-5v3q",
+                    "ecosystem filter: maven, npm",
                 ).map(Message::Verbose)
         }
 

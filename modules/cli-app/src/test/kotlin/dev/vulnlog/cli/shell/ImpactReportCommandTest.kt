@@ -479,6 +479,35 @@ class ImpactReportCommandTest :
             }
         }
 
+        context("ecosystem filter") {
+
+            test("reports only the entries with a package of the ecosystem, compared without case") {
+                val npm = vulnlogDocument(vulnId = "CVE-2026-1234")
+                val maven = vulnlogDocument(vulnId = "CVE-2026-5678", packageUrl = "pkg:maven/org.example/lib@1.0.0")
+                withTempFile(prefix = "vulnlog-1x", content = npm) { f1 ->
+                    withTempFile(prefix = "vulnlog-2x", content = maven) { f2 ->
+                        val args = "${f1.absolutePath} ${f2.absolutePath} --format json --ecosystem Maven"
+
+                        val result = ImpactReportCommand().test(args)
+
+                        result.statusCode shouldBe 0
+                        result.stdout shouldContain "\"primary_id\" : \"CVE-2026-5678\""
+                        result.stdout shouldNotContain "\"primary_id\" : \"CVE-2026-1234\""
+                    }
+                }
+            }
+
+            test("fails on an ecosystem no package of the input belongs to, naming the ones it has") {
+                withTempFile(content = vulnlogDocument()) { input ->
+                    val result = ImpactReportCommand().test("${input.absolutePath} --ecosystem mvn")
+
+                    result.statusCode shouldBe ExitCode.INVALID_FLAG_VALUE.code
+                    result.stderr shouldContain "Ecosystem not found: mvn"
+                    result.stderr shouldContain "Ecosystems in the input: npm"
+                }
+            }
+        }
+
         context("vuln-id filter") {
 
             test("fails on an ID that no input holds") {

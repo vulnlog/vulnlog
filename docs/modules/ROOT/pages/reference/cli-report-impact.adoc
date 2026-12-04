@@ -10,7 +10,7 @@ Several files are merged into one report.
 
 [source]
 ----
-vulnlog report impact <inputs>... [-o <path>] [--format html|json|table] [<filter-options>] [--state <state>]... [--verdict <verdict>]... [--disposition <disposition>]... [--vuln-id <vuln-id>]...
+vulnlog report impact <inputs>... [-o <path>] [--format html|json|table] [<filter-options>] [--state <state>]... [--verdict <verdict>]... [--disposition <disposition>]... [--vuln-id <vuln-id>]... [--ecosystem <ecosystem>]...
 ----
 
 == Arguments and options
@@ -71,6 +71,14 @@ Entries without a disposition don't match either value.
 | Select the entry with this `id` or with this ID in its `aliases`. Repeatable.
 Upper and lower case don't matter.
 An ID that no input file has stops the command.
+
+| `--ecosystem`
+| The type of a package URL (PURL), for example `maven`, `npm`, or `deb`
+| all entries
+| Select entries with a package of this ecosystem. Repeatable.
+Upper and lower case don't matter.
+Entries without `packages` don't match.
+An ecosystem that no package in the input files has stops the command.
 |===
 
 Repeat an option to select entries that match any of its values.
@@ -111,7 +119,7 @@ include::partial$report-json-run-fields.adoc[]
 
 | `filter`
 | Object
-| The filters you applied: `as_of`, `tags`, `reporter`, `states`, `verdicts`, `dispositions`, and `vuln_ids`.
+| The filters you applied: `as_of`, `tags`, `reporter`, `states`, `verdicts`, `dispositions`, `vuln_ids`, and `ecosystems`.
 A filter you didn't set is `null` or an empty list.
 
 | `entries`
@@ -161,7 +169,7 @@ Each entry has these fields:
 | `packages`
 | List of objects
 | The `packages` of the entry, sorted by ecosystem, then by name.
-Each has `purl`, the package URL (PURL) as Vulnlog writes it, `ecosystem`, the PURL type such as `maven` or `npm`, `name`, the package name as its ecosystem writes it, such as `org.springframework:spring-beans`, and `version`, which is `null` if the PURL has none.
+Each has `purl`, the PURL as Vulnlog writes it, `ecosystem`, the PURL type such as `maven` or `npm`, `name`, the package name as its ecosystem writes it, such as `org.springframework:spring-beans`, and `version`, which is `null` if the PURL has none.
 Tools should match on `purl`, because `name` is for people.
 
 | `analysis`
@@ -217,7 +225,7 @@ For the general errors, see xref:reference/exit-codes-and-messages.adoc#exit-cod
 | A file doesn't pass validation, or the files have different `project` blocks.
 
 | `5`
-| A filter names an unknown reporter, release, tag, state, verdict, disposition, or vulnerability ID.
+| A filter names an unknown reporter, release, tag, state, verdict, disposition, vulnerability ID, or ecosystem.
 |===
 
 == Examples
@@ -303,7 +311,8 @@ $ vulnlog report impact acme-shop.vl.yaml --state open --format json
     "states" : [ "open" ],
     "verdicts" : [ ],
     "dispositions" : [ ],
-    "vuln_ids" : [ ]
+    "vuln_ids" : [ ],
+    "ecosystems" : [ ]
   },
   "entries" : [ {
     "primary_id" : "CVE-2022-22965",

@@ -7,6 +7,7 @@ import dev.vulnlog.lib.core.filter.ResolvedFilter
 import dev.vulnlog.lib.core.reporting.ImpactReport
 import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.model.Disposition
+import dev.vulnlog.lib.model.Ecosystem
 import dev.vulnlog.lib.model.Project
 import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.Release
@@ -238,7 +239,7 @@ class ImpactReportEncoderTest :
                     )
             }
 
-            test("names the applied filter under its canonical tokens, in declared order, the tags and IDs sorted") {
+            test("names the applied filter under its canonical tokens, in declared order, the other values sorted") {
                 val filter =
                     ResolvedFilter(
                         reporter = ReporterType.CARGO_AUDIT,
@@ -248,6 +249,7 @@ class ImpactReportEncoderTest :
                         verdicts = setOf(VerdictKind.AFFECTED),
                         dispositions = setOf(Disposition.WONT_FIX, Disposition.WILL_FIX),
                         vulnIds = setOf(VulnId.Ghsa("GHSA-abcd-1234-efgh"), VulnId.Cve("CVE-2026-1234")),
+                        ecosystems = setOf(Ecosystem("npm"), Ecosystem("maven")),
                     )
 
                 val json = report(listOf(entry()), filter = filter, asOf = Release("1.2.0")).json()["filter"]
@@ -257,7 +259,7 @@ class ImpactReportEncoderTest :
                         """{"as_of":"1.2.0","tags":["frontend","production"],"reporter":"cargo-audit",""" +
                             """"states":["open","not applicable"],"verdicts":["affected"],""" +
                             """"dispositions":["will fix","wont fix"],""" +
-                            """"vuln_ids":["CVE-2026-1234","GHSA-abcd-1234-efgh"]}""",
+                            """"vuln_ids":["CVE-2026-1234","GHSA-abcd-1234-efgh"],"ecosystems":["maven","npm"]}""",
                     )
             }
 
@@ -317,6 +319,7 @@ class ImpactReportEncoderTest :
                         states = setOf(WorkState.OPEN),
                         tags = setOf(Tag("frontend")),
                         vulnIds = setOf(VulnId.Cve("CVE-2026-1234")),
+                        ecosystems = setOf(Ecosystem("npm")),
                     )
                 val report =
                     report(
@@ -335,7 +338,7 @@ class ImpactReportEncoderTest :
                     mapOf(
                         "Generated" to "2026-05-02 08:15:30 UTC",
                         "Inputs" to "project.vl, deps.vl",
-                        "Filter" to "as of 1.2.0; tags frontend; state open; vuln-id CVE-2026-1234",
+                        "Filter" to "as of 1.2.0; tags frontend; state open; vuln-id CVE-2026-1234; ecosystem npm",
                         "Vulnlog" to "1.2.3",
                     )
             }

@@ -274,6 +274,11 @@ The table is 120 characters wide and has no colours.
 | Set of strings
 | all entries
 | As for `--vuln-id`.
+
+| `ecosystems`
+| Set of strings
+| all entries
+| As for `--ecosystem`.
 |===
 
 The task also accepts the properties in <<filter-properties>>.

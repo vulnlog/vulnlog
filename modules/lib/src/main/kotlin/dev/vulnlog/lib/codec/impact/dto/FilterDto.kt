@@ -17,4 +17,6 @@ data class FilterDto(
     /** The requested vulnerability IDs. Each one matches the primary ID or an alias of an entry. */
     @param:JsonProperty("vuln_ids")
     val vulnIds: List<String>,
+    /** The requested PURL types. Each one matches an entry with a package of that type. */
+    val ecosystems: List<String>,
 )

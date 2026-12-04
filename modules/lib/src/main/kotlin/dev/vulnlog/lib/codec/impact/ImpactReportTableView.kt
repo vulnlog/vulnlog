@@ -17,6 +17,7 @@ import com.github.ajalt.mordant.table.grid
 import com.github.ajalt.mordant.table.table
 import com.github.ajalt.mordant.terminal.Terminal
 import com.github.ajalt.mordant.terminal.TerminalRecorder
+import dev.vulnlog.lib.codec.report.sortEcosystemValues
 import dev.vulnlog.lib.codec.report.sortInDeclaredOrder
 import dev.vulnlog.lib.codec.report.sortTagValues
 import dev.vulnlog.lib.codec.report.sortVulnIdValues
@@ -146,6 +147,7 @@ private fun describeFilter(
             describeFilterValues("verdict", sortInDeclaredOrder(filter.verdicts).map { it.canonical() }),
             describeFilterValues("disposition", sortInDeclaredOrder(filter.dispositions).map { canonical(it) }),
             describeFilterValues("vuln-id", sortVulnIdValues(filter)),
+            describeFilterValues("ecosystem", sortEcosystemValues(filter)),
         ).map(::sanitize)
     return if (dimensions.isEmpty()) "none" else fillLines(dimensions, separator = "; ", width = width)
 }

@@ -4,7 +4,7 @@ Acme Corp, Security Team
 Generated          2026-05-02 10:30:00 UTC
 Inputs             frontend.vl, backend.vl
 Filter             as of 1.1.0; tags production; reporter trivy; state open, accepted; verdict affected;
-                   disposition wont fix
+                   disposition wont fix; ecosystem npm
 Vulnlog            1.2.3-test
 
 Total              5 entries

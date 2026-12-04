@@ -15,7 +15,8 @@
     "states" : [ "open", "accepted" ],
     "verdicts" : [ "affected" ],
     "dispositions" : [ "wont fix" ],
-    "vuln_ids" : [ ]
+    "vuln_ids" : [ ],
+    "ecosystems" : [ "npm" ]
   },
   "entries" : [ {
     "primary_id" : "CVE-2026-1111",

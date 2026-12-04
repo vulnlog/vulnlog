@@ -5,6 +5,7 @@ package dev.vulnlog.lib.core.filter
 
 import dev.vulnlog.lib.fixtures.cve
 import dev.vulnlog.lib.fixtures.ghsa
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.fixtures.release
 import dev.vulnlog.lib.fixtures.report
 import dev.vulnlog.lib.fixtures.resolution
@@ -12,6 +13,7 @@ import dev.vulnlog.lib.fixtures.tag
 import dev.vulnlog.lib.fixtures.vulnerability
 import dev.vulnlog.lib.fixtures.vulnlogFile
 import dev.vulnlog.lib.model.Disposition
+import dev.vulnlog.lib.model.Ecosystem
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.ReporterType
 import dev.vulnlog.lib.model.Severity
@@ -20,6 +22,7 @@ import dev.vulnlog.lib.model.VerdictKind
 import dev.vulnlog.lib.model.VexJustification
 import dev.vulnlog.lib.model.reporting.WorkState
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
@@ -104,6 +107,34 @@ class ApplyFilterTest :
                 val result = file.applyFilter(filter)
 
                 result.vulnerabilities shouldHaveSize 2
+            }
+        }
+
+        context("ecosystems") {
+
+            test("keeps a vulnerability with a package of a requested ecosystem, several selecting their union") {
+                val npm = vulnerability(first, packages = listOf(purl("pkg:npm/lodash@4.17.20")))
+                val mixed =
+                    vulnerability(
+                        second,
+                        packages = listOf(purl("pkg:maven/org.example/lib@1.0.0"), purl("pkg:apk/alpine/musl@1.2.6")),
+                    )
+                val deb = vulnerability(cve("CVE-2024-0003"), packages = listOf(purl("pkg:deb/debian/curl@7.50.3")))
+                val file = vulnlogFile(vulnerabilities = listOf(npm, mixed, deb))
+                val filter = ResolvedFilter(ecosystems = setOf(Ecosystem("npm"), Ecosystem("apk")))
+
+                val result = file.applyFilter(filter)
+
+                result.vulnerabilities.map { it.id } shouldBe listOf(first, second)
+            }
+
+            test("drops a vulnerability without packages") {
+                val file = vulnlogFile(vulnerabilities = listOf(vulnerability(first, packages = emptyList())))
+                val filter = ResolvedFilter(ecosystems = setOf(Ecosystem("npm")))
+
+                val result = file.applyFilter(filter)
+
+                result.vulnerabilities.shouldBeEmpty()
             }
         }
 

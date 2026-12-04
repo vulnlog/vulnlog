@@ -92,6 +92,7 @@ interface VulnlogImpactReportExtension {
     val verdicts: SetProperty<String>
     val dispositions: SetProperty<String>
     val vulnIds: SetProperty<String>
+    val ecosystems: SetProperty<String>
 }
 
 interface VulnlogChangelogReportExtension {

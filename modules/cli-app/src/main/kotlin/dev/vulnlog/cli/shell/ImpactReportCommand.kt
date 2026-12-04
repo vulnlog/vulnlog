@@ -54,6 +54,10 @@ class ImpactReportCommand : CliktCommand(name = "impact") {
         |
         |vulnlog report impact vulnlog.yaml --vuln-id CVE-2021-44228 --vuln-id CVE-2022-22965
         |
+        |Report only the entries about Maven or npm packages.
+        |
+        |vulnlog report impact vulnlog.yaml --ecosystem maven --ecosystem npm
+        |
         |Merge several files of the same project into one report.
         |
         |vulnlog report impact frontend.vl.yaml backend.vl.yaml
@@ -108,6 +112,7 @@ class ImpactReportCommand : CliktCommand(name = "impact") {
                         verdicts = impactFilterOptions.verdictsRequest,
                         dispositions = impactFilterOptions.dispositionsRequest,
                         vulnIds = impactFilterOptions.vulnIdsRequest,
+                        ecosystems = impactFilterOptions.ecosystemsRequest,
                     ),
                 generatedAt = Instant.now(),
                 vulnlogVersion = BuildInfo.VERSION,

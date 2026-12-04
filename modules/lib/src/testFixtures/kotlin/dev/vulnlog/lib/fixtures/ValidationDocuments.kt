@@ -18,6 +18,7 @@ fun vulnlogDocument(
     projectName: String = "Acme Web App",
     releaseId: String = "1.0.0",
     vulnId: String = "CVE-2026-1234",
+    packageUrl: String = "pkg:npm/example-lib@2.3.0",
     referencedRelease: String = releaseId,
     reporter: String = "trivy",
     extraTopLevel: String = "",
@@ -50,7 +51,7 @@ fun vulnlogDocument(
     |  - id: $vulnId
     |    releases: [ $referencedRelease ]
     |    description: Remote code execution in example-lib
-    |    packages: [ "pkg:npm/example-lib@2.3.0" ]
+    |    packages: [ "$packageUrl" ]
     |$reportsBlock
     |$verdictBlock
     """.trimMargin() + "\n"
