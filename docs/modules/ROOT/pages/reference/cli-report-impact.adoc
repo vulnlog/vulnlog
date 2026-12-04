@@ -141,6 +141,10 @@ Each entry has these fields:
 | List of strings
 | The other IDs of the vulnerability.
 
+| `name`
+| String or `null`
+| The `name` of the entry, for example `Log4Shell`.
+
 | `state`
 | String
 | The state, for example `open`.
@@ -172,6 +176,10 @@ Each entry has these fields:
 Each has `purl`, the PURL as Vulnlog writes it, `ecosystem`, the PURL type such as `maven` or `npm`, `name`, the package name as its ecosystem writes it, such as `org.springframework:spring-beans`, and `version`, which is `null` if the PURL has none.
 Tools should match on `purl`, because `name` is for people.
 
+| `tags`
+| List of strings
+| The `tags` of the entry, sorted.
+
 | `analysis`
 | String or `null`
 | The `analysis` of the entry.
@@ -183,6 +191,14 @@ Tools should match on `purl`, because `name` is for people.
 | `fixed_in`
 | List of strings
 | The releases that fix the vulnerability.
+
+| `resolutions`
+| List of objects
+| The `resolution` of the entry, with `release`, `at`, and `note`.
+`at` and `note` are `null` if the entry doesn't set them.
+The report leaves out `ref`, because it often points at an internal ticket system that readers of the report can't open.
+The list has more than one object only if you merge files that resolve the vulnerability differently.
+With `--as-of`, a resolution in a later release isn't listed, as for `fixed_in`.
 |===
 
 For the fields of an entry in the Vulnlog file, see xref:reference/vulnerabilities.adoc[Vulnerabilities].
@@ -195,7 +211,7 @@ Each entry is a block with:
 * Its ID, and its aliases below it.
 * Its impact: the severity, `not affected` with the justification below it, or `not triaged`.
 * Its disposition, the releases it affects, and the releases that fix it.
-* Its description, its packages, and its analysis, below the other columns.
+* Below the other columns: its name and description, its packages and tags, its analysis, and its resolution with the release, date, and note.
 
 Above the table, the summary also counts the entries by the ecosystems of their packages.
 An entry with packages of several ecosystems counts once, under their combination, for example `apk + deb`, so the counts add up to the total.
@@ -317,6 +333,7 @@ $ vulnlog report impact acme-shop.vl.yaml --state open --format json
   "entries" : [ {
     "primary_id" : "CVE-2022-22965",
     "aliases" : [ ],
+    "name" : "Spring4Shell",
     "state" : "open",
     "verdict" : "affected",
     "severity" : "medium",
@@ -329,9 +346,11 @@ $ vulnlog report impact acme-shop.vl.yaml --state open --format json
       "name" : "org.springframework:spring-beans",
       "version" : "5.3.15"
     } ],
+    "tags" : [ "backend", "container" ],
     "analysis" : "Acme Shop runs as a Spring Boot executable JAR on JDK 17. The published exploit needs a WAR deployment on Apache Tomcat, but Spring advises all users to upgrade.",
     "releases" : [ "4.2.0", "4.3.0" ],
-    "fixed_in" : [ ]
+    "fixed_in" : [ ],
+    "resolutions" : [ ]
   } ]
 }
 ----

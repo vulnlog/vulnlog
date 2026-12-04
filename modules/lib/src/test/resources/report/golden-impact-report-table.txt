@@ -20,11 +20,14 @@ Ecosystem          2 npm, 1 deb, 1 maven, 1 without packages
 ├─────────────────────┬─────────────────────────────────────┬─────────────┬──────────────┬─────────────────────────────┤
 │ CVE-2026-1111       │ critical                            │ will fix    │ 1.0.0, 1.1.0 │ 1.2.0                       │
 │ GHSA-aaaa-bbbb-cccc ├─────────────────────────────────────┴─────────────┴──────────────┴─────────────────────────────┤
-│                     │ Critical RCE in example-lib                                                                    │
+│                     │ Example4Shell: Critical RCE in example-lib                                                     │
 │                     │                                                                                                │
 │                     │ Packages: @acme/example-lib-core 2.3.0 (npm), example-lib 2.3.0 (npm)                          │
+│                     │ Tags: frontend, production                                                                     │
 │                     │                                                                                                │
 │                     │ Analysis: Confirmed exploitable on the public ingress path; patch in progress.                 │
+│                     │                                                                                                │
+│                     │ Resolution: in 1.2.0. Upgrade example-lib to 2.4.0.                                            │
 ├─────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ UNDER INVESTIGATION (1)                                                                                              │
 ├─────────────────────┬─────────────────────────────────────┬─────────────┬──────────────┬─────────────────────────────┤
@@ -51,6 +54,8 @@ Ecosystem          2 npm, 1 deb, 1 maven, 1 without packages
 │                     │ Packages: libssl3 3.0.11-1 (deb)                                                               │
 │                     │                                                                                                │
 │                     │ Analysis: Mitigated by request size limits at the edge.                                        │
+│                     │                                                                                                │
+│                     │ Resolution: in 1.0.1 on 2026-04-02. Limited the request size.                                  │
 ├─────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ NOT APPLICABLE (1)                                                                                                   │
 ├─────────────────────┬─────────────────────────────────────┬─────────────┬──────────────┬─────────────────────────────┤
@@ -58,4 +63,5 @@ Ecosystem          2 npm, 1 deb, 1 maven, 1 without packages
 │                     │ vulnerable code not in execute path │             │              │                             │
 │                     ├─────────────────────────────────────┴─────────────┴──────────────┴─────────────────────────────┤
 │                     │ Packages: com.acme:xml-utils 1.4.0 (maven)                                                     │
+│                     │ Tags: backend                                                                                  │
 └─────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────┘

@@ -9,8 +9,10 @@ import dev.vulnlog.lib.core.reporting.severityOf
 import dev.vulnlog.lib.model.Ecosystem
 import dev.vulnlog.lib.model.Project
 import dev.vulnlog.lib.model.Purl
+import dev.vulnlog.lib.model.Resolution
 import dev.vulnlog.lib.model.reporting.Impact
 import java.time.Instant
+import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 // Their namespace names the distribution, not the package, so people know these packages by name alone.
@@ -74,3 +76,7 @@ internal fun sortPackages(packages: Set<Purl>): List<Purl> =
             .thenBy(nullsFirst()) { it.version }
             .thenBy { it.value },
     )
+
+/** The oldest first, so merged files read as a history. A resolution without a date comes last. */
+internal fun sortResolutions(resolutions: Set<Resolution>): List<Resolution> =
+    resolutions.sortedWith(compareBy<Resolution, LocalDate?>(nullsLast()) { it.at }.thenBy { it.release.value })

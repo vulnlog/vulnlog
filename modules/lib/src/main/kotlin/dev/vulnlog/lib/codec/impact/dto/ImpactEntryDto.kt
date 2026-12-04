@@ -9,6 +9,7 @@ data class ImpactEntryDto(
     @param:JsonProperty("primary_id")
     val primaryId: String,
     val aliases: List<String>,
+    val name: String?,
     val state: String,
     val verdict: String?,
     val severity: String?,
@@ -17,8 +18,10 @@ data class ImpactEntryDto(
     val justification: String?,
     val description: String?,
     val packages: List<PackageDto>,
+    val tags: List<String>,
     val analysis: String?,
     val releases: List<String>,
     @param:JsonProperty("fixed_in")
     val fixedIn: List<String>,
+    val resolutions: List<ResolutionDto>,
 )

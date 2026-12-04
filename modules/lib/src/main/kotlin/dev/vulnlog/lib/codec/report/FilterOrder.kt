@@ -4,6 +4,7 @@
 package dev.vulnlog.lib.codec.report
 
 import dev.vulnlog.lib.core.filter.ResolvedFilter
+import dev.vulnlog.lib.model.Tag
 
 /**
  * The [selected] values in the order Vulnlog declares them, not in the order they were requested, so that equal
@@ -13,7 +14,9 @@ internal inline fun <reified T : Enum<T>> sortInDeclaredOrder(selected: Set<T>):
     enumValues<T>().filter { it in selected }
 
 /** Tags have no declared order, so every view lists them alphabetically. */
-internal fun sortTagValues(filter: ResolvedFilter): List<String> = filter.tags.map { it.value }.sorted()
+internal fun sortTagValues(tags: Set<Tag>): List<String> = tags.map { it.value }.sorted()
+
+internal fun sortTagValues(filter: ResolvedFilter): List<String> = sortTagValues(filter.tags)
 
 /** IDs have no declared order either, so every view lists them alphabetically, as the files spell them. */
 internal fun sortVulnIdValues(filter: ResolvedFilter): List<String> = filter.vulnIds.map { it.id }.sorted()

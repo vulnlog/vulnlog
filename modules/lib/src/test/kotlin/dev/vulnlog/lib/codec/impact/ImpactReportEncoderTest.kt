@@ -12,6 +12,7 @@ import dev.vulnlog.lib.model.Project
 import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.ReporterType
+import dev.vulnlog.lib.model.Resolution
 import dev.vulnlog.lib.model.Severity
 import dev.vulnlog.lib.model.Tag
 import dev.vulnlog.lib.model.VerdictKind
@@ -30,6 +31,7 @@ import io.kotest.matchers.string.shouldNotContain
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.time.Instant
+import java.time.LocalDate
 
 private val defaultProject = Project("Acme Corp", "Acme Web App", "Security Team")
 private val defaultInstant: Instant = Instant.parse("2026-01-15T10:30:00Z")
@@ -46,17 +48,23 @@ private fun entry(
     fixedIn: Set<Release> = emptySet(),
     description: String? = "RCE in example-lib",
     packages: Set<Purl> = emptySet(),
+    name: String? = null,
+    tags: Set<Tag> = emptySet(),
+    resolutions: Set<Resolution> = emptySet(),
 ) = ImpactEntry(
     primaryId = primaryId,
     state = state,
     aliases = aliases,
+    name = name,
     shortDescription = description,
     packages = packages,
+    tags = tags,
     impact = impact,
     disposition = disposition,
     analysis = analysis,
     reportFor = releases,
     fixedIn = fixedIn,
+    resolutions = resolutions,
 )
 
 private fun report(
@@ -237,6 +245,25 @@ class ImpactReportEncoderTest :
                             """{"purl":"pkg:npm/lodash@4.17.20","ecosystem":"npm",""" +
                             """"name":"lodash","version":"4.17.20"}]""",
                     )
+            }
+
+            test("writes the name, the tags sorted, and each resolution with its date and note, never its reference") {
+                val resolution =
+                    Resolution(Release("1.1.0"), LocalDate.of(2026, 11, 14), "PROJ-123", "Updated lib to 2.0")
+                val named =
+                    entry(
+                        name = "Log4Shell",
+                        tags = setOf(Tag("web"), Tag("cli")),
+                        fixedIn = setOf(Release("1.1.0")),
+                        resolutions = setOf(resolution),
+                    )
+
+                val json = report(listOf(named)).json()["entries"][0]
+
+                json["name"].stringValue() shouldBe "Log4Shell"
+                json["tags"].texts() shouldContainExactly listOf("cli", "web")
+                json["resolutions"] shouldBe
+                    readJson("""[{"release":"1.1.0","at":"2026-11-14","note":"Updated lib to 2.0"}]""")
             }
 
             test("names the applied filter under its canonical tokens, in declared order, the other values sorted") {
@@ -431,6 +458,38 @@ class ImpactReportEncoderTest :
                     "RCE in example-lib\n\n" +
                     "Packages: org.example:lib (maven), lodash 4.17.20 (npm)\n\n" +
                     "Analysis: Reachable"
+            }
+
+            test("puts the name before the description, the tags under the packages, the resolution without ref last") {
+                val resolution =
+                    Resolution(Release("1.1.0"), LocalDate.of(2026, 11, 14), "PROJ-123", "Updated lib to 2.0")
+                val described =
+                    entry(
+                        name = "Log4Shell",
+                        description = "RCE in example-lib",
+                        packages = setOf(purl("pkg:npm/lodash@4.17.20")),
+                        tags = setOf(Tag("web"), Tag("cli")),
+                        analysis = "Reachable",
+                        resolutions = setOf(resolution, Resolution(Release("1.2.0"))),
+                    )
+
+                val entry = singleEntry(report(listOf(described)).table())
+
+                paragraphs(entry) shouldBe
+                    "Log4Shell: RCE in example-lib\n\n" +
+                    "Packages: lodash 4.17.20 (npm)\n" +
+                    "Tags: cli, web\n\n" +
+                    "Analysis: Reachable\n\n" +
+                    "Resolution: in 1.1.0 on 2026-11-14. Updated lib to 2.0\n" +
+                    "Resolution: in 1.2.0."
+            }
+
+            test("shows the name alone when there is no description") {
+                val named = entry(name = "Log4Shell", description = null, analysis = null)
+
+                val entry = singleEntry(report(listOf(named)).table())
+
+                paragraphs(entry) shouldBe "Log4Shell"
             }
 
             test("gives the justification of an entry not affected under its impact, not among the paragraphs") {

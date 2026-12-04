@@ -21,6 +21,7 @@
   "entries" : [ {
     "primary_id" : "CVE-2026-1111",
     "aliases" : [ "GHSA-aaaa-bbbb-cccc" ],
+    "name" : "Example4Shell",
     "state" : "open",
     "verdict" : "affected",
     "severity" : "critical",
@@ -38,12 +39,19 @@
       "name" : "example-lib",
       "version" : "2.3.0"
     } ],
+    "tags" : [ "frontend", "production" ],
     "analysis" : "Confirmed exploitable on the public ingress path; patch in progress.",
     "releases" : [ "1.0.0", "1.1.0" ],
-    "fixed_in" : [ "1.2.0" ]
+    "fixed_in" : [ "1.2.0" ],
+    "resolutions" : [ {
+      "release" : "1.2.0",
+      "at" : null,
+      "note" : "Upgrade example-lib to 2.4.0."
+    } ]
   }, {
     "primary_id" : "CVE-2026-5555",
     "aliases" : [ ],
+    "name" : null,
     "state" : "under investigation",
     "verdict" : null,
     "severity" : null,
@@ -51,12 +59,15 @@
     "justification" : null,
     "description" : "Unbounded recursion in the XML parser",
     "packages" : [ ],
+    "tags" : [ ],
     "analysis" : null,
     "releases" : [ "1.1.0" ],
-    "fixed_in" : [ ]
+    "fixed_in" : [ ],
+    "resolutions" : [ ]
   }, {
     "primary_id" : "CVE-2026-4444",
     "aliases" : [ ],
+    "name" : null,
     "state" : "accepted",
     "verdict" : "affected",
     "severity" : "high",
@@ -69,12 +80,15 @@
       "name" : "build-helper",
       "version" : "0.9.1"
     } ],
+    "tags" : [ ],
     "analysis" : "Build-time only; no upstream fix and no runtime exposure.",
     "releases" : [ "1.1.0" ],
-    "fixed_in" : [ ]
+    "fixed_in" : [ ],
+    "resolutions" : [ ]
   }, {
     "primary_id" : "CVE-2026-3333",
     "aliases" : [ ],
+    "name" : null,
     "state" : "resolved",
     "verdict" : "affected",
     "severity" : "medium",
@@ -87,12 +101,19 @@
       "name" : "libssl3",
       "version" : "3.0.11-1"
     } ],
+    "tags" : [ ],
     "analysis" : "Mitigated by request size limits at the edge.",
     "releases" : [ "1.0.0" ],
-    "fixed_in" : [ "1.0.1" ]
+    "fixed_in" : [ "1.0.1" ],
+    "resolutions" : [ {
+      "release" : "1.0.1",
+      "at" : "2026-04-02",
+      "note" : "Limited the request size."
+    } ]
   }, {
     "primary_id" : "CVE-2026-2222",
     "aliases" : [ ],
+    "name" : null,
     "state" : "not applicable",
     "verdict" : "not affected",
     "severity" : null,
@@ -105,8 +126,10 @@
       "name" : "com.acme:xml-utils",
       "version" : "1.4.0"
     } ],
+    "tags" : [ "backend" ],
     "analysis" : null,
     "releases" : [ "1.1.0" ],
-    "fixed_in" : [ ]
+    "fixed_in" : [ ],
+    "resolutions" : [ ]
   } ]
 }

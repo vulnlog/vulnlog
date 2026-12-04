@@ -120,6 +120,12 @@
     "allDeclaredMethods": true
   },
   {
+    "name": "dev.vulnlog.lib.codec.impact.dto.ResolutionDto",
+    "allDeclaredFields": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true
+  },
+  {
     "name": "dev.vulnlog.lib.codec.changelog.dto.ChangelogReportDto",
     "allDeclaredFields": true,
     "allDeclaredConstructors": true,
