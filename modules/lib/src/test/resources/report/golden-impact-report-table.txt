@@ -12,6 +12,7 @@ State              1 open, 1 under investigation, 1 accepted, 1 resolved, 1 not 
 Open severity      1 critical
 Accepted severity  1 high
 Ecosystem          2 npm, 1 deb, 1 maven, 1 without packages
+Reporter           1 grype, 1 other, 1 snyk, 1 trivy, 1 without reports
 
 ┌─────────────────────┬─────────────────────────────────────┬─────────────┬──────────────┬─────────────────────────────┐
 │ ID                  │ Impact                              │ Disposition │ Releases     │ Fixed in                    │
@@ -24,8 +25,9 @@ Ecosystem          2 npm, 1 deb, 1 maven, 1 without packages
 │                     │                                                                                                │
 │                     │ Packages: @acme/example-lib-core 2.3.0 (npm), example-lib 2.3.0 (npm)                          │
 │                     │ Tags: frontend, production                                                                     │
+│                     │ Reported: trivy on 2026-03-30                                                                  │
 │                     │                                                                                                │
-│                     │ Analysis: Confirmed exploitable on the public ingress path; patch in progress.                 │
+│                     │ Analysis (2026-04-01): Confirmed exploitable on the public ingress path; patch in progress.    │
 │                     │                                                                                                │
 │                     │ Resolution: in 1.2.0. Upgrade example-lib to 2.4.0.                                            │
 ├─────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────┤
@@ -34,6 +36,8 @@ Ecosystem          2 npm, 1 deb, 1 maven, 1 without packages
 │ CVE-2026-5555       │ not triaged                         │             │ 1.1.0        │                             │
 │                     ├─────────────────────────────────────┴─────────────┴──────────────┴─────────────────────────────┤
 │                     │ Unbounded recursion in the XML parser                                                          │
+│                     │                                                                                                │
+│                     │ Reported: grype                                                                                │
 ├─────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ ACCEPTED (1)                                                                                                         │
 ├─────────────────────┬─────────────────────────────────────┬─────────────┬──────────────┬─────────────────────────────┤
@@ -52,8 +56,9 @@ Ecosystem          2 npm, 1 deb, 1 maven, 1 without packages
 │                     │ DoS via large payload                                                                          │
 │                     │                                                                                                │
 │                     │ Packages: libssl3 3.0.11-1 (deb)                                                               │
+│                     │ Reported: snyk on 2026-03-01                                                                   │
 │                     │                                                                                                │
-│                     │ Analysis: Mitigated by request size limits at the edge.                                        │
+│                     │ Analysis (2026-03-02): Mitigated by request size limits at the edge.                           │
 │                     │                                                                                                │
 │                     │ Resolution: in 1.0.1 on 2026-04-02. Limited the request size.                                  │
 ├─────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────┤
@@ -64,4 +69,5 @@ Ecosystem          2 npm, 1 deb, 1 maven, 1 without packages
 │                     ├─────────────────────────────────────┴─────────────┴──────────────┴─────────────────────────────┤
 │                     │ Packages: com.acme:xml-utils 1.4.0 (maven)                                                     │
 │                     │ Tags: backend                                                                                  │
+│                     │ Reported: other (Customer pentest)                                                             │
 └─────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────┘

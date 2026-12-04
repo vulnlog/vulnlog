@@ -19,7 +19,11 @@ data class ImpactEntryDto(
     val description: String?,
     val packages: List<PackageDto>,
     val tags: List<String>,
+    val reports: List<ReportDto>,
     val analysis: String?,
+    /** ISO 8601 date. */
+    @param:JsonProperty("analyzed_at")
+    val analyzedAt: String?,
     val releases: List<String>,
     @param:JsonProperty("fixed_in")
     val fixedIn: List<String>,

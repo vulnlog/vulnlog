@@ -11,6 +11,7 @@ import dev.vulnlog.lib.model.Ecosystem
 import dev.vulnlog.lib.model.Project
 import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.Release
+import dev.vulnlog.lib.model.ReportEntry
 import dev.vulnlog.lib.model.ReporterType
 import dev.vulnlog.lib.model.Resolution
 import dev.vulnlog.lib.model.Severity
@@ -51,6 +52,8 @@ private fun entry(
     name: String? = null,
     tags: Set<Tag> = emptySet(),
     resolutions: Set<Resolution> = emptySet(),
+    reports: Set<ReportEntry> = emptySet(),
+    analyzedAt: LocalDate? = null,
 ) = ImpactEntry(
     primaryId = primaryId,
     state = state,
@@ -59,9 +62,11 @@ private fun entry(
     shortDescription = description,
     packages = packages,
     tags = tags,
+    reports = reports,
     impact = impact,
     disposition = disposition,
     analysis = analysis,
+    analyzedAt = analyzedAt,
     reportFor = releases,
     fixedIn = fixedIn,
     resolutions = resolutions,
@@ -266,6 +271,23 @@ class ImpactReportEncoderTest :
                     readJson("""[{"release":"1.1.0","at":"2026-11-14","note":"Updated lib to 2.0"}]""")
             }
 
+            test("writes each report with reporter, date and source, without its scanner IDs, and the analysis date") {
+                val report =
+                    ReportEntry(
+                        reporter = ReporterType.OTHER,
+                        at = LocalDate.of(2026, 11, 20),
+                        source = "Customer pentest",
+                        vulnIds = setOf(VulnId.Snyk("SNYK-JS-LODASH-1040724")),
+                    )
+                val reported = entry(reports = setOf(report), analyzedAt = LocalDate.of(2026, 11, 21))
+
+                val json = report(listOf(reported)).json()["entries"][0]
+
+                json["reports"] shouldBe
+                    readJson("""[{"reporter":"other","at":"2026-11-20","source":"Customer pentest"}]""")
+                json["analyzed_at"].stringValue() shouldBe "2026-11-21"
+            }
+
             test("names the applied filter under its canonical tokens, in declared order, the other values sorted") {
                 val filter =
                     ResolvedFilter(
@@ -411,10 +433,26 @@ class ImpactReportEncoderTest :
                 counts["Ecosystem"] shouldBe "2 npm, 1 apk + npm, 1 maven, 1 without packages"
             }
 
-            test("leaves out the ecosystem count when no entry names a package") {
+            test("counts the entries by their reporters the same way, adding up to the total") {
+                val trivy = ReportEntry(ReporterType.TRIVY)
+                val snyk = ReportEntry(ReporterType.SNYK)
+                val entries =
+                    listOf(
+                        entry(reports = setOf(trivy)),
+                        entry(reports = setOf(trivy, ReportEntry(ReporterType.TRIVY, at = LocalDate.of(2026, 1, 2)))),
+                        entry(reports = setOf(snyk, trivy)),
+                        entry(reports = emptySet()),
+                    )
+
+                val counts = overview(report(entries).table())
+
+                counts["Reporter"] shouldBe "2 trivy, 1 snyk + trivy, 1 without reports"
+            }
+
+            test("leaves out the ecosystem and the reporter count when no entry names a package or a report") {
                 val counts = overview(report(listOf(entry())).table())
 
-                counts.containsKey("Ecosystem") shouldBe false
+                counts.keys.filter { it in setOf("Ecosystem", "Reporter") }.shouldBeEmpty()
             }
 
             test("groups the entries under one heading per state, in report order") {
@@ -460,7 +498,7 @@ class ImpactReportEncoderTest :
                     "Analysis: Reachable"
             }
 
-            test("puts the name before the description, the tags under the packages, the resolution without ref last") {
+            test("writes name, packages, tags, reports, dated analysis and resolution without ref in order") {
                 val resolution =
                     Resolution(Release("1.1.0"), LocalDate.of(2026, 11, 14), "PROJ-123", "Updated lib to 2.0")
                 val described =
@@ -470,6 +508,13 @@ class ImpactReportEncoderTest :
                         packages = setOf(purl("pkg:npm/lodash@4.17.20")),
                         tags = setOf(Tag("web"), Tag("cli")),
                         analysis = "Reachable",
+                        analyzedAt = LocalDate.of(2026, 11, 15),
+                        reports =
+                            setOf(
+                                ReportEntry(ReporterType.TRIVY, at = LocalDate.of(2026, 11, 14)),
+                                // A source over two lines still shows in one line beside the other reports.
+                                ReportEntry(ReporterType.OTHER, source = "Customer\npentest"),
+                            ),
                         resolutions = setOf(resolution, Resolution(Release("1.2.0"))),
                     )
 
@@ -478,8 +523,9 @@ class ImpactReportEncoderTest :
                 paragraphs(entry) shouldBe
                     "Log4Shell: RCE in example-lib\n\n" +
                     "Packages: lodash 4.17.20 (npm)\n" +
-                    "Tags: cli, web\n\n" +
-                    "Analysis: Reachable\n\n" +
+                    "Tags: cli, web\n" +
+                    "Reported: trivy on 2026-11-14, other (Customer pentest)\n\n" +
+                    "Analysis (2026-11-15): Reachable\n\n" +
                     "Resolution: in 1.1.0 on 2026-11-14. Updated lib to 2.0\n" +
                     "Resolution: in 1.2.0."
             }

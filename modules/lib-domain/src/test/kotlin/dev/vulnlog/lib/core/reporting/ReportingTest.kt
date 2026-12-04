@@ -10,6 +10,8 @@ import dev.vulnlog.lib.model.Disposition
 import dev.vulnlog.lib.model.Project
 import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.Release
+import dev.vulnlog.lib.model.ReportEntry
+import dev.vulnlog.lib.model.ReporterType
 import dev.vulnlog.lib.model.Resolution
 import dev.vulnlog.lib.model.Severity
 import dev.vulnlog.lib.model.Tag
@@ -25,6 +27,7 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
+import java.time.LocalDate
 
 private val releaseV1 = Release("v1.0")
 private val releaseV2 = Release("v2.0")
@@ -50,6 +53,8 @@ private fun impactEntry(
     name: String? = null,
     tags: Set<Tag> = emptySet(),
     resolutions: Set<Resolution> = emptySet(),
+    reports: Set<ReportEntry> = emptySet(),
+    analyzedAt: LocalDate? = null,
 ) = ImpactEntry(
     primaryId = primaryId,
     state = state,
@@ -58,9 +63,11 @@ private fun impactEntry(
     shortDescription = shortDescription,
     packages = packages,
     tags = tags,
+    reports = reports,
     impact = impact,
     disposition = disposition,
     analysis = analysis,
+    analyzedAt = analyzedAt,
     reportFor = reportFor,
     fixedIn = fixedIn,
     resolutions = resolutions,
@@ -88,13 +95,23 @@ class ReportingTest :
                 entry.packages shouldBe packages.toSet()
             }
 
-            test("carries the name and the tags") {
-                val vulnerability = vulnerability(id = cve1, name = "Log4Shell", tags = listOf(Tag("cli"), Tag("web")))
+            test("carries the name, the tags, the reports and the analysis date") {
+                val report = ReportEntry(ReporterType.TRIVY, at = LocalDate.of(2026, 11, 14))
+                val vulnerability =
+                    vulnerability(
+                        id = cve1,
+                        name = "Log4Shell",
+                        tags = listOf(Tag("cli"), Tag("web")),
+                        reports = listOf(report),
+                        analyzedAt = LocalDate.of(2026, 11, 15),
+                    )
 
                 val entry = collected(vulnerability)
 
                 entry.name shouldBe "Log4Shell"
                 entry.tags shouldBe setOf(Tag("cli"), Tag("web"))
+                entry.reports shouldBe setOf(report)
+                entry.analyzedAt shouldBe LocalDate.of(2026, 11, 15)
             }
 
             test("takes the fix release and the resolution, and none without one") {
@@ -174,6 +191,22 @@ class ReportingTest :
                             tags = setOf(Tag("web"), Tag("cli")),
                         ),
                     )
+            }
+
+            test("unites the reports and keeps the latest analysis date") {
+                val trivy = ReportEntry(ReporterType.TRIVY)
+                val snyk = ReportEntry(ReporterType.SNYK)
+                val entries =
+                    listOf(
+                        impactEntry(reports = setOf(trivy), analyzedAt = LocalDate.of(2026, 3, 1)),
+                        impactEntry(reports = setOf(snyk), analyzedAt = LocalDate.of(2026, 11, 14)),
+                        impactEntry(reports = setOf(trivy), analyzedAt = null),
+                    )
+
+                val merged = mergeImpactEntries(entries).single()
+
+                merged.reports shouldBe setOf(trivy, snyk)
+                merged.analyzedAt shouldBe LocalDate.of(2026, 11, 14)
             }
 
             test("takes the first short description and the first name found") {

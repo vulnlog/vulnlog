@@ -180,9 +180,19 @@ Tools should match on `purl`, because `name` is for people.
 | List of strings
 | The `tags` of the entry, sorted.
 
+| `reports`
+| List of objects
+| The `reports` of the entry, the first one first, with `reporter`, `at`, and `source`.
+`at` and `source` are `null` if the report doesn't set them.
+The scanner IDs in `vuln_ids` and the `suppress` block are only for the scanners, so the report leaves them out.
+
 | `analysis`
 | String or `null`
 | The `analysis` of the entry.
+
+| `analyzed_at`
+| String or `null`
+| The `analyzed_at` date of the entry, for example `2026-04-08`.
 
 | `releases`
 | List of strings
@@ -211,10 +221,10 @@ Each entry is a block with:
 * Its ID, and its aliases below it.
 * Its impact: the severity, `not affected` with the justification below it, or `not triaged`.
 * Its disposition, the releases it affects, and the releases that fix it.
-* Below the other columns: its name and description, its packages and tags, its analysis, and its resolution with the release, date, and note.
+* Below the other columns: its name and description, its packages, tags, and reports, its analysis with its date, and its resolution with the release, date, and note.
 
-Above the table, the summary also counts the entries by the ecosystems of their packages.
-An entry with packages of several ecosystems counts once, under their combination, for example `apk + deb`, so the counts add up to the total.
+Above the table, the summary also counts the entries by the ecosystems of their packages and by their reporters.
+An entry with several ecosystems or reporters counts once, under their combination, for example `apk + deb`, so the counts add up to the total.
 
 In a terminal, the table fits the width of the window, between 80 and 120 characters, and uses colours.
 Written to a file or a pipe, it's always 120 characters wide and has no colours, so the same input gives the same file.
@@ -347,7 +357,13 @@ $ vulnlog report impact acme-shop.vl.yaml --state open --format json
       "version" : "5.3.15"
     } ],
     "tags" : [ "backend", "container" ],
+    "reports" : [ {
+      "reporter" : "trivy",
+      "at" : "2026-04-07",
+      "source" : null
+    } ],
     "analysis" : "Acme Shop runs as a Spring Boot executable JAR on JDK 17. The published exploit needs a WAR deployment on Apache Tomcat, but Spring advises all users to upgrade.",
+    "analyzed_at" : "2026-04-08",
     "releases" : [ "4.2.0", "4.3.0" ],
     "fixed_in" : [ ],
     "resolutions" : [ ]

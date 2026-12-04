@@ -11,6 +11,7 @@ import dev.vulnlog.lib.model.Disposition
 import dev.vulnlog.lib.model.Ecosystem
 import dev.vulnlog.lib.model.Project
 import dev.vulnlog.lib.model.Release
+import dev.vulnlog.lib.model.ReportEntry
 import dev.vulnlog.lib.model.ReporterType
 import dev.vulnlog.lib.model.Resolution
 import dev.vulnlog.lib.model.Severity
@@ -61,9 +62,11 @@ private fun goldenFixture() =
                     shortDescription = "Critical RCE in example-lib",
                     packages = setOf(purl("pkg:npm/example-lib@2.3.0"), purl("pkg:npm/%40acme/example-lib-core@2.3.0")),
                     tags = setOf(Tag("production"), Tag("frontend")),
+                    reports = setOf(ReportEntry(ReporterType.TRIVY, at = LocalDate.of(2026, 3, 30))),
                     impact = Impact.Affected(Severity.CRITICAL),
                     disposition = Disposition.WILL_FIX,
                     analysis = "Confirmed exploitable on the public ingress path; patch in progress.",
+                    analyzedAt = LocalDate.of(2026, 4, 1),
                     reportFor = setOf(Release("1.0.0"), Release("1.1.0")),
                     fixedIn = setOf(Release("1.2.0")),
                     resolutions = setOf(Resolution(Release("1.2.0"), note = "Upgrade example-lib to 2.4.0.")),
@@ -76,9 +79,11 @@ private fun goldenFixture() =
                     shortDescription = null,
                     packages = setOf(purl("pkg:maven/com.acme/xml-utils@1.4.0")),
                     tags = setOf(Tag("backend")),
+                    reports = setOf(ReportEntry(ReporterType.OTHER, source = "Customer pentest")),
                     impact = Impact.NotAffected(VexJustification.VULNERABLE_CODE_NOT_IN_EXECUTE_PATH),
                     disposition = null,
                     analysis = null,
+                    analyzedAt = null,
                     reportFor = setOf(Release("1.1.0")),
                     fixedIn = emptySet(),
                     resolutions = emptySet(),
@@ -91,9 +96,11 @@ private fun goldenFixture() =
                     shortDescription = "DoS via large payload",
                     packages = setOf(purl("pkg:deb/debian/libssl3@3.0.11-1?arch=amd64")),
                     tags = emptySet(),
+                    reports = setOf(ReportEntry(ReporterType.SNYK, at = LocalDate.of(2026, 3, 1))),
                     impact = Impact.Affected(Severity.MEDIUM),
                     disposition = null,
                     analysis = "Mitigated by request size limits at the edge.",
+                    analyzedAt = LocalDate.of(2026, 3, 2),
                     reportFor = setOf(Release("1.0.0")),
                     fixedIn = setOf(Release("1.0.1")),
                     resolutions =
@@ -114,9 +121,11 @@ private fun goldenFixture() =
                     shortDescription = "Prototype pollution in a build-time helper",
                     packages = setOf(purl("pkg:npm/build-helper@0.9.1")),
                     tags = emptySet(),
+                    reports = emptySet(),
                     impact = Impact.Affected(Severity.HIGH),
                     disposition = Disposition.WONT_FIX,
                     analysis = "Build-time only; no upstream fix and no runtime exposure.",
+                    analyzedAt = null,
                     reportFor = setOf(Release("1.1.0")),
                     fixedIn = emptySet(),
                     resolutions = emptySet(),
@@ -129,9 +138,11 @@ private fun goldenFixture() =
                     shortDescription = "Unbounded recursion in the XML parser",
                     packages = emptySet(),
                     tags = emptySet(),
+                    reports = setOf(ReportEntry(ReporterType.GRYPE)),
                     impact = Impact.Unknown,
                     disposition = null,
                     analysis = null,
+                    analyzedAt = null,
                     reportFor = setOf(Release("1.1.0")),
                     fixedIn = emptySet(),
                     resolutions = emptySet(),
