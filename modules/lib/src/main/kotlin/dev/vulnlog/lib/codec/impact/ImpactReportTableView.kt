@@ -286,13 +286,30 @@ private fun describeImpact(
     return listOfNotNull(label, entry.justification?.let { wrapWords(it, width) }).joinToString("\n")
 }
 
-/** What the vulnerability is, where it is and what was found, each as its own paragraph. */
+/**
+ * What the vulnerability is, where it is, what was found and how it was addressed, each as its own paragraph. The
+ * packages and tags are short, so they share one paragraph.
+ */
 private fun describeParagraphs(entry: EntryText): List<String> =
     listOfNotNull(
-        entry.description,
-        entry.packages?.let { "${labelStyle("Packages:")} $it" },
+        describeTitle(entry),
+        listOfNotNull(
+            entry.packages?.let { "${labelStyle("Packages:")} $it" },
+            entry.tags?.let { "${labelStyle("Tags:")} $it" },
+        ).takeIf { it.isNotEmpty() }?.joinToString("\n"),
         entry.analysis?.let { "${labelStyle("Analysis:")} $it" },
+        entry.resolutions
+            .takeIf { it.isNotEmpty() }
+            ?.joinToString("\n") { "${labelStyle("Resolution:")} $it" },
     )
+
+/** The common name in bold before the description, as people search for Log4Shell rather than its CVE. */
+private fun describeTitle(entry: EntryText): String? =
+    when {
+        entry.name == null -> entry.description
+        entry.description == null -> TextStyles.bold(entry.name)
+        else -> "${TextStyles.bold(entry.name)}: ${entry.description}"
+    }
 
 private fun stateStyle(state: WorkState): TextStyle =
     when (state) {

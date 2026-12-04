@@ -12,6 +12,7 @@ import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.Resolution
 import dev.vulnlog.lib.model.Severity
+import dev.vulnlog.lib.model.Tag
 import dev.vulnlog.lib.model.Verdict
 import dev.vulnlog.lib.model.VexJustification
 import dev.vulnlog.lib.model.VulnId
@@ -46,17 +47,23 @@ private fun impactEntry(
     fixedIn: Set<Release> = emptySet(),
     shortDescription: String? = null,
     packages: Set<Purl> = emptySet(),
+    name: String? = null,
+    tags: Set<Tag> = emptySet(),
+    resolutions: Set<Resolution> = emptySet(),
 ) = ImpactEntry(
     primaryId = primaryId,
     state = state,
     aliases = aliases,
+    name = name,
     shortDescription = shortDescription,
     packages = packages,
+    tags = tags,
     impact = impact,
     disposition = disposition,
     analysis = analysis,
     reportFor = reportFor,
     fixedIn = fixedIn,
+    resolutions = resolutions,
 )
 
 class ReportingTest :
@@ -81,13 +88,24 @@ class ReportingTest :
                 entry.packages shouldBe packages.toSet()
             }
 
-            test("takes the fix release from the resolution, and none without one") {
-                val fixed = vulnerability(id = cve1, resolution = Resolution(release = releaseV2))
+            test("carries the name and the tags") {
+                val vulnerability = vulnerability(id = cve1, name = "Log4Shell", tags = listOf(Tag("cli"), Tag("web")))
+
+                val entry = collected(vulnerability)
+
+                entry.name shouldBe "Log4Shell"
+                entry.tags shouldBe setOf(Tag("cli"), Tag("web"))
+            }
+
+            test("takes the fix release and the resolution, and none without one") {
+                val resolution = Resolution(release = releaseV2, note = "Updated lib")
+                val fixed = vulnerability(id = cve1, resolution = resolution)
                 val unfixed = vulnerability(id = cve2)
 
                 val entries = listOf(fixed, unfixed).map(::collected)
 
                 entries.map { it.fixedIn } shouldContainExactly listOf(setOf(releaseV2), emptySet())
+                entries.map { it.resolutions } shouldContainExactly listOf(setOf(resolution), emptySet())
             }
 
             test("carries the state, the impact and the stated disposition") {
@@ -120,14 +138,27 @@ class ReportingTest :
 
         context("mergeImpactEntries") {
 
-            test("merges the rows of one vulnerability, uniting aliases, packages, releases and fixes") {
+            test("merges the rows of one vulnerability, uniting aliases, packages, tags, releases and fixes") {
                 val lodash = purl("pkg:npm/lodash@4.17.20")
                 val musl = purl("pkg:apk/alpine/musl@1.2.6-r2")
+                val fixV1 = Resolution(release = releaseV1)
+                val fixV3 = Resolution(release = releaseV3, note = "Updated musl")
                 val entries =
                     listOf(
-                        impactEntry(reportFor = setOf(releaseV1), fixedIn = setOf(releaseV1), packages = setOf(lodash)),
-                        impactEntry(aliases = setOf(ghsa1), reportFor = setOf(releaseV2), fixedIn = setOf(releaseV2)),
-                        impactEntry(reportFor = setOf(releaseV3), fixedIn = setOf(releaseV3), packages = setOf(musl)),
+                        impactEntry(
+                            reportFor = setOf(releaseV1),
+                            fixedIn = setOf(releaseV1),
+                            resolutions = setOf(fixV1),
+                            packages = setOf(lodash),
+                            tags = setOf(Tag("web")),
+                        ),
+                        impactEntry(aliases = setOf(ghsa1), reportFor = setOf(releaseV2), tags = setOf(Tag("cli"))),
+                        impactEntry(
+                            reportFor = setOf(releaseV3),
+                            fixedIn = setOf(releaseV3),
+                            resolutions = setOf(fixV3),
+                            packages = setOf(musl),
+                        ),
                     )
 
                 val merged = mergeImpactEntries(entries)
@@ -137,18 +168,25 @@ class ReportingTest :
                         impactEntry(
                             aliases = setOf(ghsa1),
                             reportFor = setOf(releaseV1, releaseV2, releaseV3),
-                            fixedIn = setOf(releaseV1, releaseV2, releaseV3),
+                            fixedIn = setOf(releaseV1, releaseV3),
+                            resolutions = setOf(fixV1, fixV3),
                             packages = setOf(lodash, musl),
+                            tags = setOf(Tag("web"), Tag("cli")),
                         ),
                     )
             }
 
-            test("takes the first short description found") {
-                val entries = listOf(impactEntry(shortDescription = null), impactEntry(shortDescription = "RCE in lib"))
+            test("takes the first short description and the first name found") {
+                val entries =
+                    listOf(
+                        impactEntry(shortDescription = null, name = "Log4Shell"),
+                        impactEntry(shortDescription = "RCE in lib", name = "Other"),
+                    )
 
-                val merged = mergeImpactEntries(entries)
+                val merged = mergeImpactEntries(entries).single()
 
-                merged.single().shortDescription shouldBe "RCE in lib"
+                merged.shortDescription shouldBe "RCE in lib"
+                merged.name shouldBe "Log4Shell"
             }
 
             test("keeps rows apart that disagree on state, impact, disposition or analysis") {

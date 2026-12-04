@@ -4,6 +4,8 @@
 package dev.vulnlog.lib.codec.report
 
 import dev.vulnlog.lib.fixtures.purl
+import dev.vulnlog.lib.model.Release
+import dev.vulnlog.lib.model.Resolution
 import dev.vulnlog.lib.model.Severity
 import dev.vulnlog.lib.model.VexJustification
 import dev.vulnlog.lib.model.reporting.Impact
@@ -11,6 +13,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import java.time.Instant
+import java.time.LocalDate
 
 class ReportFieldsTest :
     FunSpec({
@@ -63,6 +66,17 @@ class ReportFieldsTest :
             val sorted = sortPackages(setOf(lodash, curl, muslUtils, musl))
 
             sorted shouldContainExactly listOf(musl, muslUtils, curl, lodash)
+        }
+
+        test("sorts resolutions by date, the undated ones last, then by release") {
+            val undated = Resolution(Release("0.9.0"))
+            val later = Resolution(Release("1.0.0"), at = LocalDate.of(2026, 11, 14))
+            val earlier = Resolution(Release("2.0.0"), at = LocalDate.of(2026, 3, 1))
+            val earlierToo = Resolution(Release("1.5.0"), at = LocalDate.of(2026, 3, 1))
+
+            val sorted = sortResolutions(setOf(undated, later, earlier, earlierToo))
+
+            sorted shouldContainExactly listOf(earlierToo, earlier, later, undated)
         }
 
         listOf(
