@@ -4,6 +4,7 @@
 package dev.vulnlog.lib.document
 
 import dev.vulnlog.lib.document.yaml.YamlWriter
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.model.Project
 import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.Release
@@ -35,7 +36,7 @@ private fun vulnerability(
     aliases: List<VulnId> = emptyList(),
     releases: List<Release> = listOf(release1),
     description: String? = null,
-    packages: List<Purl> = listOf(Purl.Npm("pkg:npm/example-lib@2.3.0")),
+    packages: List<Purl> = listOf(purl("pkg:npm/example-lib@2.3.0")),
     reports: List<ReportEntry> = listOf(ReportEntry(reporter = ReporterType.TRIVY)),
     analysis: String? = null,
     verdict: Verdict = Verdict.NotAffected(VexJustification.VULNERABLE_CODE_NOT_IN_EXECUTE_PATH),
@@ -154,9 +155,9 @@ class CopyTest :
             }
 
             test("unions the lists of an existing entry, its own items first") {
-                val shared = Purl.Npm("pkg:npm/shared@1.0")
-                val sourceOnly = Purl.Npm("pkg:npm/source-only@1.0")
-                val destinationOnly = Purl.Npm("pkg:npm/destination-only@1.0")
+                val shared = purl("pkg:npm/shared@1.0")
+                val sourceOnly = purl("pkg:npm/source-only@1.0")
+                val destinationOnly = purl("pkg:npm/destination-only@1.0")
                 val source =
                     vulnlogFile(
                         vulnerabilities =

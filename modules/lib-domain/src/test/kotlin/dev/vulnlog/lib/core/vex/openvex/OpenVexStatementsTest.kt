@@ -7,6 +7,7 @@ import dev.vulnlog.lib.core.vex.vexStatusKind
 import dev.vulnlog.lib.fixtures.cve
 import dev.vulnlog.lib.fixtures.ghsa
 import dev.vulnlog.lib.fixtures.mavenPurlEntry
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.fixtures.release
 import dev.vulnlog.lib.fixtures.releaseEntry
 import dev.vulnlog.lib.fixtures.report
@@ -14,7 +15,6 @@ import dev.vulnlog.lib.fixtures.resolution
 import dev.vulnlog.lib.fixtures.tag
 import dev.vulnlog.lib.fixtures.vulnerability
 import dev.vulnlog.lib.fixtures.vulnlogFile
-import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.PurlEntry
 import dev.vulnlog.lib.model.ReleaseEntry
 import dev.vulnlog.lib.model.ReporterType
@@ -342,7 +342,7 @@ class OpenVexStatementsTest :
                         tags = listOf(APP),
                         aliases = listOf(ghsa("GHSA-zzzz-zzzz-zzzz"), ghsa("GHSA-aaaa-aaaa-aaaa")),
                         description = "Remote code execution",
-                        packages = listOf(Purl.Npm("pkg:npm/zlib@1.0.0"), Purl.Npm("pkg:npm/alib@1.0.0")),
+                        packages = listOf(purl("pkg:npm/zlib@1.0.0"), purl("pkg:npm/alib@1.0.0")),
                         analysis = "not reachable",
                     )
 
@@ -362,7 +362,7 @@ class OpenVexStatementsTest :
                         id = cve("CVE-2026-1234"),
                         releases = listOf(release("1.0.0")),
                         tags = listOf(APP),
-                        packages = listOf(Purl.Npm("pkg:npm/alib@1.0.0")),
+                        packages = listOf(purl("pkg:npm/alib@1.0.0")),
                         resolution = resolution(release = "1.0.0"),
                     )
 
@@ -470,7 +470,7 @@ class OpenVexStatementsTest :
                             description = null,
                         ),
                     timestamp = OpenVexStatementTime.Issued,
-                    products = listOf(Purl.Maven("pkg:maven/com.acme/app@1.0.0")),
+                    products = listOf(purl("pkg:maven/com.acme/app@1.0.0")),
                     subcomponents = emptyList(),
                     status = VexStatus.UnderInvestigation(),
                 )

@@ -5,12 +5,12 @@ package dev.vulnlog.lib.core.suppression
 
 import dev.vulnlog.lib.core.filter.ResolvedFilter
 import dev.vulnlog.lib.fixtures.cve
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.fixtures.release
 import dev.vulnlog.lib.fixtures.tag
 import dev.vulnlog.lib.fixtures.vulnerability
 import dev.vulnlog.lib.fixtures.vulnlogFile
 import dev.vulnlog.lib.model.Disposition
-import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.ReportEntry
 import dev.vulnlog.lib.model.ReporterType
@@ -268,7 +268,7 @@ class SuppressionCollectionTest :
             }
 
             test("carries the packages of the entry into each suppression") {
-                val commonsText = Purl.Maven("pkg:maven/org.apache.commons/commons-text@1.9")
+                val commonsText = purl("pkg:maven/org.apache.commons/commons-text@1.9")
                 val withPackage =
                     vulnerability(
                         id = cve("CVE-2024-0001"),

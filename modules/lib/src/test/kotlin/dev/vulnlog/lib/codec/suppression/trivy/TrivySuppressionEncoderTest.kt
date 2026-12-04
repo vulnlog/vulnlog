@@ -3,7 +3,7 @@
 
 package dev.vulnlog.lib.codec.suppression.trivy
 
-import dev.vulnlog.lib.model.Purl
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.model.VulnId
 import dev.vulnlog.lib.model.suppression.SuppressionEntry
 import dev.vulnlog.lib.model.suppression.SuppressionFormat
@@ -44,7 +44,7 @@ class TrivySuppressionEncoderTest :
                         setOf(
                             SuppressionEntry(
                                 id = VulnId.Cve("CVE-2022-42889"),
-                                packages = listOf(Purl.Maven("pkg:maven/org.apache.commons/commons-text@1.9")),
+                                packages = listOf(purl("pkg:maven/org.apache.commons/commons-text@1.9")),
                             ),
                         ),
                 )

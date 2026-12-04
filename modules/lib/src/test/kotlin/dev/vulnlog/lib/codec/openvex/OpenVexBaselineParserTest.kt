@@ -3,8 +3,6 @@
 
 package dev.vulnlog.lib.codec.openvex
 
-import com.github.packageurl.PackageURL
-import dev.vulnlog.lib.core.parsePurl
 import dev.vulnlog.lib.core.vex.openvex.buildOpenVexDocument
 import dev.vulnlog.lib.core.vex.openvex.carryOverOpenVexTimestamps
 import dev.vulnlog.lib.core.vex.openvex.collectOpenVexStatements
@@ -12,6 +10,7 @@ import dev.vulnlog.lib.core.vex.openvex.resolveOpenVexIdentity
 import dev.vulnlog.lib.fixtures.cve
 import dev.vulnlog.lib.fixtures.ghsa
 import dev.vulnlog.lib.fixtures.mavenPurlEntry
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.fixtures.release
 import dev.vulnlog.lib.fixtures.releaseEntry
 import dev.vulnlog.lib.fixtures.resolution
@@ -19,7 +18,6 @@ import dev.vulnlog.lib.fixtures.tag
 import dev.vulnlog.lib.fixtures.vulnerability
 import dev.vulnlog.lib.fixtures.vulnlogFile
 import dev.vulnlog.lib.model.Disposition
-import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.PurlEntry
 import dev.vulnlog.lib.model.Severity
 import dev.vulnlog.lib.model.Verdict
@@ -290,7 +288,7 @@ private fun withStatements(vararg statements: String): String =
 
 /** One entry per status, with aliases, packages, analysis and an OCI purl, so every field makes the round trip. */
 private fun everyStatusFile(): VulnlogFile {
-    val oci = parsePurl(PackageURL("pkg:oci/app?repository_url=ghcr.io/acme/app&tag=1.0.0"))
+    val oci = purl("pkg:oci/app?repository_url=ghcr.io/acme/app&tag=1.0.0")
     val releases =
         listOf(
             releaseEntry(
@@ -304,7 +302,7 @@ private fun everyStatusFile(): VulnlogFile {
                 publishedAt = LocalDate.of(2026, 4, 21),
             ),
         )
-    val packages = listOf(Purl.Npm("pkg:npm/example-lib@2.3.0"))
+    val packages = listOf(purl("pkg:npm/example-lib@2.3.0"))
     return vulnlogFile(
         releases = releases,
         vulnerabilities =

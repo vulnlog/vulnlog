@@ -3,6 +3,8 @@
 
 package dev.vulnlog.lib.fixtures
 
+import com.github.packageurl.PackageURL
+import dev.vulnlog.lib.core.parsePurl
 import dev.vulnlog.lib.model.Project
 import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.PurlEntry
@@ -80,10 +82,12 @@ fun tag(value: String): Tag = Tag(value)
 
 fun tagEntry(id: String): TagEntry = TagEntry(Tag(id))
 
+fun purl(value: String): Purl = parsePurl(PackageURL(value))
+
 fun mavenPurlEntry(
-    purl: String,
+    value: String,
     tags: List<String> = emptyList(),
-): PurlEntry = PurlEntry(Purl.Maven(purl), tags.map(::Tag))
+): PurlEntry = PurlEntry(purl(value), tags.map(::Tag))
 
 fun report(
     reporter: ReporterType,
