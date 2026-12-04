@@ -205,32 +205,19 @@ class SuppressCommandTest :
 
         context("input without vulnerabilities") {
 
-            test("writes an empty file for every reporter with a format") {
+            test("writes no file without --reporter") {
                 withTempFile(content = vulnlogYamlWithoutVulnerabilities()) { input ->
                     withTempDir(prefix = "suppress-out") { outputDir ->
                         val result =
                             SuppressCommand().test("${input.absolutePath} --output-dir ${outputDir.toAbsolutePath()}")
 
                         result.statusCode shouldBe 0
-                        result.stderr shouldNotContain "no suppression entries applicable"
+                        result.stderr shouldContain "Unchanged: no suppression entries applicable"
                         outputDir
                             .toFile()
                             .list()
                             .orEmpty()
-                            .toSet() shouldBe
-                            setOf(
-                                "dependency-check-suppressions.xml",
-                                "github-dependabot.generic.json",
-                                "grype.generic.json",
-                                "npm-audit.generic.json",
-                                "audit.toml",
-                                "semgrep.generic.json",
-                                ".snyk",
-                                ".trivyignore.yaml",
-                            )
-                        outputDir.resolve(".trivyignore.yaml").toFile().readText() shouldContain "vulnerabilities: []"
-                        outputDir.resolve("grype.generic.json").toFile().readText() shouldContain
-                            "\"vulnerabilities\" : [ ]"
+                            .toList() shouldBe emptyList()
                     }
                 }
             }

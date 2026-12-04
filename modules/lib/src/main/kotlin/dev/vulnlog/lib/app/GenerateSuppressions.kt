@@ -82,12 +82,7 @@ fun generateSuppressions(
             is FilterOutcome.Resolved -> outcome.filter
             is FilterOutcome.Rejected -> return FilterRejected(outcome.problems)
         }
-    val formats =
-        targetReporters(
-            vulnlogFile,
-            filter,
-            request.singleFile,
-        ).associateWith { formatOf(it, request.format) }
+    val formats = targetReporters(vulnlogFile, filter).associateWith { formatOf(it, request.format) }
     val collected = collectSuppressedVulnerabilities(vulnlogFile, filter, request.today)
     val built = buildSuppressionLists(collected.included, formats)
     val collection = SuppressionCollection(collected.included, collected.exclusions + built.exclusions)
@@ -109,30 +104,16 @@ fun generateSuppressions(
     }
 }
 
-/**
- * Every reporter the input names, so a reporter with nothing left to suppress gets an empty file. An input that names
- * no reporter, such as one without vulnerabilities, would otherwise produce no file at all, which a consumer cannot
- * tell from a run that never happened. The reporter filter then names the file to write, and without a filter every
- * reporter gets one. A single-file target cannot hold that set, so it writes nothing unless the filter picks one.
- */
+/** The reporter the filter names, otherwise every reporter the input names. */
 private fun targetReporters(
     vulnlogFile: VulnlogFile,
     filter: ResolvedFilter,
-    singleFile: Boolean,
-): Set<ReporterType> {
-    val named =
-        vulnlogFile.vulnerabilities
+): Set<ReporterType> =
+    filter.reporter?.let(::setOf)
+        ?: vulnlogFile.vulnerabilities
             .flatMap { it.reports }
             .map { it.reporter }
             .toSet()
-    val requested = filter.reporter
-    return when {
-        named.isNotEmpty() -> named.filter { requested == null || it == requested }.toSet()
-        requested != null -> setOf(requested)
-        singleFile -> emptySet()
-        else -> ReporterType.entries.toSet()
-    }
-}
 
 private fun formatOf(
     reporter: ReporterType,
