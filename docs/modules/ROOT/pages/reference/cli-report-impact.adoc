@@ -216,12 +216,18 @@ For the fields of an entry in the Vulnlog file, see xref:reference/vulnerabiliti
 === Table
 
 The table report shows the summary of the HTML report as lines of text, then a table with a heading for each state.
-Each entry is a block with:
+Each entry is a block with a row of short facts in columns, so you can compare entries down a column:
 
 * Its ID, and its aliases below it.
 * Its impact: the severity, `not affected` with the justification below it, or `not triaged`.
 * Its disposition, the releases it affects, and the releases that fix it.
-* Below the other columns: its name and description, its packages, tags, and reports, its analysis with its date, and its resolution with the release, date, and note.
+* The ecosystems of its packages and the date it was first reported.
+
+Below the facts, across the whole width, the block shows the name and description of the entry, then one labelled line each for its tags, reporters, packages, analysis with its date, and resolution.
+A package names its ecosystem only if the packages of the entry belong to several ecosystems.
+
+The Ecosystem and Reported columns appear only if an entry has a value for them and the table is wide enough.
+In a narrower table, the ecosystems get a labelled line below the facts, and the report date follows the reporters.
 
 Above the table, the summary also counts the entries by the ecosystems of their packages and by their reporters.
 An entry with several ecosystems or reporters counts once, under their combination, for example `apk + deb`, so the counts add up to the total.
@@ -373,9 +379,47 @@ $ vulnlog report impact acme-shop.vl.yaml --state open --format json
 
 Show the entries that were still `open` in 4.2.0 as a table in the terminal:
 
-[source,console]
+[source,console,subs="attributes+"]
 ----
 $ vulnlog report impact acme-shop.vl.yaml --as-of 4.2.0 --state open --format table
+Vulnerability Impact Report: Acme Shop
+Acme Corp, Acme Product Security Team
+
+Generated          2026-06-16 09:30:00 UTC
+Inputs             acme-shop.vl.yaml
+Filter             as of 4.2.0; state open
+Vulnlog            {vulnlog-version}
+
+Total              2 entries
+State              2 open
+Open severity      1 critical, 1 medium
+Ecosystem          2 maven
+Reporter           1 grype + other, 1 trivy
+
+┌─────────────────────┬───────────────────────────────┬─────────────┬──────────────┬──────────┬───────────┬────────────┐
+│ ID                  │ Impact                        │ Disposition │ Releases     │ Fixed in │ Ecosystem │ Reported   │
+╞═════════════════════╧═══════════════════════════════╧═════════════╧══════════════╧══════════╧═══════════╧════════════╡
+│ OPEN (2)                                                                                                             │
+├─────────────────────┬───────────────────────────────┬─────────────┬──────────────┬──────────┬───────────┬────────────┤
+│ CVE-2021-44228      │ critical                      │ will fix    │ 4.2.0        │          │ maven     │ 2026-03-10 │
+│ GHSA-jfh8-c2jp-5v3q │                               │             │              │          │           │            │
+├─────────────────────┴───────────────────────────────┴─────────────┴──────────────┴──────────┴───────────┴────────────┤
+│ Log4Shell: Remote code execution through JNDI lookups in Apache Log4j                                                │
+│ Tags        backend, container                                                                                       │
+│ Reporter    grype, other (Customer support request)                                                                  │
+│ Packages    org.apache.logging.log4j:log4j-core 2.14.1                                                               │
+│ Analysis    The server logs the User-Agent header with log4j-core 2.14.1. A crafted header triggers a JNDI lookup    │
+│             and runs attacker-controlled code. (2026-03-11)                                                          │
+├─────────────────────┬───────────────────────────────┬─────────────┬──────────────┬──────────┬───────────┬────────────┤
+│ CVE-2022-22965      │ medium                        │ will fix    │ 4.2.0, 4.3.0 │          │ maven     │ 2026-04-07 │
+├─────────────────────┴───────────────────────────────┴─────────────┴──────────────┴──────────┴───────────┴────────────┤
+│ Spring4Shell: Remote code execution through data binding in Spring Framework                                         │
+│ Tags        backend, container                                                                                       │
+│ Reporter    trivy                                                                                                    │
+│ Packages    org.springframework:spring-beans 5.3.15                                                                  │
+│ Analysis    Acme Shop runs as a Spring Boot executable JAR on JDK 17. The published exploit needs a WAR deployment   │
+│             on Apache Tomcat, but Spring advises all users to upgrade. (2026-04-08)                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ----
 
 Files of different projects stop the command:

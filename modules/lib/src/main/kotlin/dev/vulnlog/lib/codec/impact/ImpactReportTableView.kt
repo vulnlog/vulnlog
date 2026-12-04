@@ -17,6 +17,7 @@ import com.github.ajalt.mordant.table.grid
 import com.github.ajalt.mordant.table.table
 import com.github.ajalt.mordant.terminal.Terminal
 import com.github.ajalt.mordant.terminal.TerminalRecorder
+import dev.vulnlog.lib.codec.impact.FactColumn.REPORTED
 import dev.vulnlog.lib.codec.report.sortEcosystemValues
 import dev.vulnlog.lib.codec.report.sortInDeclaredOrder
 import dev.vulnlog.lib.codec.report.sortTagValues
@@ -222,30 +223,30 @@ private fun describeReporters(entries: List<ImpactEntry>): String? =
     describeCombinations(entries, "without reports") { entry -> entry.reports.map { it.reporter.canonical() } }
 
 /**
- * A heading per state, then one block per entry. A block shows the IDs on the left. Beside them are the short facts
- * and, under the facts, the description and the analysis. Those are the long parts, so they get the width of all the
- * other columns.
+ * A heading per state, then one block per entry: a row of short facts in columns, so entries compare down a column,
+ * and under it the details across the whole width. See [describeDetails].
  */
 private fun buildTable(
     entries: List<EntryText>,
     tableWidth: Int,
 ): Widget {
-    val widths = measureFactColumns(entries, tableWidth)
+    val layout = measureFactColumns(entries, tableWidth)
     return table {
         borderType = BorderType.SQUARE_DOUBLE_SECTION_SEPARATOR
         borderStyle = TextStyles.dim.style
-        whitespace = Whitespace.PRE_WRAP
+        whitespace = Whitespace.PRE
         overflowWrap = OverflowWrap.BREAK_WORD
-        widths.toList().forEachIndexed { index, width -> column(index) { this.width = ColumnWidth.Fixed(width) } }
+        layout.columns.forEachIndexed { index, column ->
+            column(index) { width = ColumnWidth.Fixed(layout.width(column)) }
+        }
         header {
             style = TextStyles.bold.style
-            whitespace = Whitespace.PRE
-            row(*FactColumn.entries.map { it.header }.toTypedArray())
+            row(*layout.columns.map { it.header }.toTypedArray())
         }
         body {
             entries.groupBy { it.state }.forEach { (state, group) ->
-                appendStateHeading(state, group.size)
-                group.forEach { entry -> appendEntry(entry, widths) }
+                appendStateHeading(state, group.size, layout)
+                group.forEach { entry -> appendEntry(entry, layout, tableWidth) }
             }
         }
     }
@@ -254,32 +255,40 @@ private fun buildTable(
 private fun SectionBuilder.appendStateHeading(
     state: WorkState,
     count: Int,
+    layout: FactLayout,
 ) {
     row {
-        cell(stateStyle(state)("${state.canonical().uppercase()} ($count)")) { columnSpan = FactColumn.entries.size }
+        cell(stateStyle(state)("${state.canonical().uppercase()} ($count)")) { columnSpan = layout.columns.size }
     }
 }
 
-/** The fact cells are wrapped here and rendered as they are. See [wrapWords]. */
+/** Every cell is wrapped here and rendered as it is. See [wrapWords]. */
 private fun SectionBuilder.appendEntry(
     entry: EntryText,
-    widths: FactWidths,
+    layout: FactLayout,
+    tableWidth: Int,
 ) {
-    val paragraphs = describeParagraphs(entry)
-    row {
-        whitespace = Whitespace.PRE
-        cell(describeIds(entry, widths.id)) { if (paragraphs.isNotEmpty()) rowSpan = 2 }
-        cells(
-            describeImpact(entry, widths.impact),
-            entry.disposition,
-            wrapWords(entry.releases, widths.releases),
-            wrapWords(entry.fixedIn, widths.fixedIn),
-        )
-    }
-    if (paragraphs.isNotEmpty()) {
-        row { cell(paragraphs.joinToString("\n\n")) { columnSpan = FactColumn.entries.size - 1 } }
+    row { layout.columns.forEach { column -> cell(describeFact(entry, column, layout.width(column))) } }
+    // The outer borders and the padding of the cell leave the rest of the table width to the details.
+    describeDetails(entry, layout, tableWidth - 4)?.let { details ->
+        row { cell(details) { columnSpan = layout.columns.size } }
     }
 }
+
+private fun describeFact(
+    entry: EntryText,
+    column: FactColumn,
+    width: Int,
+): String =
+    when (column) {
+        FactColumn.ID -> describeIds(entry, width)
+        FactColumn.IMPACT -> describeImpact(entry, width)
+        FactColumn.DISPOSITION -> entry.disposition
+        FactColumn.RELEASES -> wrapWords(entry.releases, width)
+        FactColumn.FIXED_IN -> wrapWords(entry.fixedIn, width)
+        FactColumn.ECOSYSTEM -> entry.ecosystems.orEmpty()
+        FactColumn.REPORTED -> entry.reportedAt.orEmpty()
+    }
 
 /** The primary ID in bold, then every alias dimmed, each starting on its own line. */
 private fun describeIds(
@@ -302,32 +311,68 @@ private fun describeImpact(
 }
 
 /**
- * What the vulnerability is, where it is, what was found and how it was addressed, each as its own paragraph. The
- * packages, tags and reports are short, so they share one paragraph.
+ * The name and description, then one labelled line per longer field, its text wrapped beside the label. A date
+ * follows its text in brackets: the analysis date always, the report date when [layout] has no column for it. Null
+ * when the entry has none of these.
  */
-private fun describeParagraphs(entry: EntryText): List<String> =
-    listOfNotNull(
-        describeTitle(entry),
+private fun describeDetails(
+    entry: EntryText,
+    layout: FactLayout,
+    width: Int,
+): String? {
+    val fields =
         listOfNotNull(
-            entry.packages?.let { "${labelStyle("Packages:")} $it" },
-            entry.tags?.let { "${labelStyle("Tags:")} $it" },
-            entry.reports?.let { "${labelStyle("Reported:")} $it" },
-        ).takeIf { it.isNotEmpty() }?.joinToString("\n"),
-        entry.analysis?.let { "${labelStyle(labelAnalysis(entry))} $it" },
-        entry.resolutions
-            .takeIf { it.isNotEmpty() }
-            ?.joinToString("\n") { "${labelStyle("Resolution:")} $it" },
-    )
+            entry.ecosystems?.takeUnless { layout.shows(FactColumn.ECOSYSTEM) }?.let { "Ecosystem" to it },
+            entry.tags?.let { "Tags" to it },
+            entry.reports?.let { "Reporter" to appendDate(it, entry.reportedAt.takeUnless { layout.shows(REPORTED) }) },
+            entry.packages?.let { "Packages" to it },
+            entry.analysis?.let { "Analysis" to appendDate(it, entry.analyzedAt) },
+        ) + entry.resolutions.map { "Resolution" to it }
+    val title = listOfNotNull(describeTitle(entry, width))
+    val lines = title + fields.map { (label, text) -> describeField(label, text, width) }
+    return lines.takeIf { it.isNotEmpty() }?.joinToString("\n")
+}
 
-private fun labelAnalysis(entry: EntryText): String = entry.analyzedAt?.let { "Analysis ($it):" } ?: "Analysis:"
+private fun appendDate(
+    text: String,
+    date: String?,
+): String = date?.let { "$text ($it)" } ?: text
 
-/** The common name in bold before the description, as people search for Log4Shell rather than its CVE. */
-private fun describeTitle(entry: EntryText): String? =
-    when {
-        entry.name == null -> entry.description
-        entry.description == null -> TextStyles.bold(entry.name)
-        else -> "${TextStyles.bold(entry.name)}: ${entry.description}"
-    }
+// Wide enough for the longest label, Resolution, and two blanks.
+private const val LABEL_WIDTH = 12
+
+/** The [label] and beside it the [text], wrapped so every line starts where the text does. */
+private fun describeField(
+    label: String,
+    text: String,
+    width: Int,
+): String {
+    val indent = " ".repeat(LABEL_WIDTH)
+    val first = labelStyle(label) + indent.drop(label.length)
+    return wrapLines(text, width - LABEL_WIDTH)
+        .mapIndexed { index, line -> (if (index == 0) first else indent) + line }
+        .joinToString("\n")
+}
+
+/**
+ * The common name in bold before the description, as people search for Log4Shell rather than its CVE. The name is
+ * bold only while it fits the first line, which it does but for names longer than the table is wide.
+ */
+private fun describeTitle(
+    entry: EntryText,
+    width: Int,
+): String? {
+    val title = listOfNotNull(entry.name, entry.description).joinToString(": ").takeIf { it.isNotEmpty() }
+    val lines = title?.let { wrapLines(it, width) } ?: return null
+    val name = entry.name?.takeIf { lines.first().startsWith(it) } ?: return lines.joinToString("\n")
+    return (listOf(TextStyles.bold(name) + lines.first().removePrefix(name)) + lines.drop(1)).joinToString("\n")
+}
+
+/** Each line of [text] wrapped to [width], so a text over several lines keeps its line breaks. */
+private fun wrapLines(
+    text: String,
+    width: Int,
+): List<String> = text.lines().flatMap { wrapWords(it, width).lines() }
 
 private fun stateStyle(state: WorkState): TextStyle =
     when (state) {

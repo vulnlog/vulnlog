@@ -25,10 +25,11 @@ import dev.vulnlog.lib.model.reporting.WorkState
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
-import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
+import io.kotest.matchers.string.shouldStartWith
 import tools.jackson.databind.JsonNode
 import tools.jackson.databind.json.JsonMapper
 import java.time.Instant
@@ -118,10 +119,7 @@ private fun overview(text: String): Map<String, String> =
         .mapNotNull { overviewLine.find(it) }
         .associate { it.groupValues[1] to it.groupValues[2] }
 
-/**
- * The lines of the table, split into the blocks the rules across the ID column divide. The rule between the facts and
- * the paragraphs of an entry starts with the ID column, so it stays in the block of its entry.
- */
+/** The lines of the table, split into the blocks its rules divide. */
 private fun tableBlocks(text: String): List<List<String>> =
     text
         .lines()
@@ -135,35 +133,60 @@ private fun tableBlocks(text: String): List<List<String>> =
             }
         }.filter { it.isNotEmpty() }
 
+/** The row of facts of an entry, and the lines of its details under it, if it has any. */
+private data class EntryBlock(
+    val facts: List<String>,
+    val details: List<String>,
+)
+
+private val stateHeadingText = Regex("""^[A-Z ]+ \(\d+\)$""")
+
 /** A state heading spans the whole table and stands alone between two rules. */
+private fun isStateHeading(block: List<String>): Boolean =
+    block.size == 1 && stateHeadingText.matches(block.single().removeSurrounding("│").trim())
+
+/** Only a row of facts has borders between its cells. The details and the state headings span the table. */
+private fun isFactsBlock(block: List<String>): Boolean = block.any { '│' in it.removeSurrounding("│") }
+
 private fun stateHeadings(text: String): List<String> =
+    tableBlocks(text).filter(::isStateHeading).map { it.single().removeSurrounding("│").trim() }
+
+/** The column headers, from the first block of the table. */
+private fun headers(text: String): List<String> =
     tableBlocks(text)
-        .map { block -> block.map { it.removeSurrounding("│") } }
-        .filter { it.size == 1 && '│' !in it.single() }
-        .map { it.single().trim() }
+        .first()
+        .single()
+        .removeSurrounding("│")
+        .split('│')
+        .map(String::trim)
 
-/** The only entry block of [text]: the header block comes first and the state heading second. */
-private fun singleEntry(text: String): List<String> = tableBlocks(text).drop(2).single()
-
-private fun isFactsRule(line: String): Boolean = '├' in line
-
-/** The trimmed cells of the fact lines of an entry block, which end at the rule above the paragraphs. */
-private fun facts(entry: List<String>): List<List<String>> =
-    entry.takeWhile { !isFactsRule(it) }.map { line -> line.removeSurrounding("│").split('│').map(String::trim) }
-
-/** The primary ID and the aliases of an entry block, one piece per line of the ID column. */
-private fun ids(entry: List<String>): List<String> =
-    entry.map { it.drop(1).takeWhile { char -> char != '│' && char != '├' }.trim() }.filter { it.isNotEmpty() }
-
-/** The lines of the paragraph cell beside the ID column, below the facts. */
-private fun paragraphLines(entry: List<String>): List<String> =
-    entry
-        .dropWhile { !isFactsRule(it) }
+/** The entry blocks of [text], each the row of facts with the details block that follows it. */
+private fun entryBlocks(text: String): List<EntryBlock> =
+    tableBlocks(text)
         .drop(1)
-        .map { it.substringAfter('│').substringAfter('│').removeSuffix("│") }
+        .filterNot(::isStateHeading)
+        .fold(listOf()) { entries, block ->
+            if (isFactsBlock(block)) {
+                entries + EntryBlock(block, emptyList())
+            } else {
+                entries.dropLast(1) + entries.last().copy(details = block)
+            }
+        }
 
-/** The paragraph cell of an entry block, with its paragraphs separated by blank lines. */
-private fun paragraphs(entry: List<String>): String = paragraphLines(entry).joinToString("\n") { it.trim() }.trim()
+private fun singleEntry(text: String): EntryBlock = entryBlocks(text).single()
+
+/** The trimmed cells of the fact lines of an entry. */
+private fun facts(entry: EntryBlock): List<List<String>> =
+    entry.facts.map { line -> line.removeSurrounding("│").split('│').map(String::trim) }
+
+/** The primary ID and the aliases of an entry, one piece per line of the ID column. */
+private fun ids(entry: EntryBlock): List<String> = facts(entry).map { it.first() }.filter { it.isNotEmpty() }
+
+/** The lines of the details of an entry, without the borders and the padding, indentation kept. */
+private fun detailLines(entry: EntryBlock): List<String> =
+    entry.details.map { it.removePrefix("│ ").removeSuffix("│").trimEnd() }
+
+private fun details(entry: EntryBlock): String = detailLines(entry).joinToString("\n")
 
 private fun String.embeddedData(): String = substringAfter("var VULNLOG_DATA = ").substringBefore(";\n")
 
@@ -486,19 +509,23 @@ class ImpactReportEncoderTest :
                 ids(entry) shouldContainExactly listOf("CVE-2026-1234", "GHSA-abcd-1234-efgh")
             }
 
-            test("writes the description, the packages and the analysis under the facts, as paragraphs") {
-                val packages = setOf(purl("pkg:npm/lodash@4.17.20"), purl("pkg:maven/org.example/lib"))
-                val described = entry(description = "RCE in example-lib", packages = packages, analysis = "Reachable")
+            test("leaves out the Ecosystem and Reported columns when no entry has a package or a report date") {
+                val text = report(listOf(entry())).table()
 
-                val entry = singleEntry(report(listOf(described)).table())
-
-                paragraphs(entry) shouldBe
-                    "RCE in example-lib\n\n" +
-                    "Packages: org.example:lib (maven), lodash 4.17.20 (npm)\n\n" +
-                    "Analysis: Reachable"
+                headers(text) shouldContainExactly listOf("ID", "Impact", "Disposition", "Releases", "Fixed in")
             }
 
-            test("writes name, packages, tags, reports, dated analysis and resolution without ref in order") {
+            test("names the ecosystem of each package only when the packages are of several ecosystems") {
+                val packages = setOf(purl("pkg:npm/lodash@4.17.20"), purl("pkg:maven/org.example/lib"))
+                val mixed = entry(packages = packages, analysis = null)
+
+                val entry = singleEntry(report(listOf(mixed)).table())
+
+                facts(entry).first()[5] shouldBe "maven, npm"
+                details(entry) shouldBe "RCE in example-lib\nPackages    org.example:lib (maven), lodash 4.17.20 (npm)"
+            }
+
+            test("puts the ecosystem and the first report date in columns, the longer fields in labelled lines below") {
                 val resolution =
                     Resolution(Release("1.1.0"), LocalDate.of(2026, 11, 14), "PROJ-123", "Updated lib to 2.0")
                 val described =
@@ -511,6 +538,7 @@ class ImpactReportEncoderTest :
                         analyzedAt = LocalDate.of(2026, 11, 15),
                         reports =
                             setOf(
+                                ReportEntry(ReporterType.TRIVY, at = LocalDate.of(2026, 11, 20)),
                                 ReportEntry(ReporterType.TRIVY, at = LocalDate.of(2026, 11, 14)),
                                 // A source over two lines still shows in one line beside the other reports.
                                 ReportEntry(ReporterType.OTHER, source = "Customer\npentest"),
@@ -518,16 +546,53 @@ class ImpactReportEncoderTest :
                         resolutions = setOf(resolution, Resolution(Release("1.2.0"))),
                     )
 
-                val entry = singleEntry(report(listOf(described)).table())
+                val text = report(listOf(described)).table()
+                val entry = singleEntry(text)
 
-                paragraphs(entry) shouldBe
-                    "Log4Shell: RCE in example-lib\n\n" +
-                    "Packages: lodash 4.17.20 (npm)\n" +
-                    "Tags: cli, web\n" +
-                    "Reported: trivy on 2026-11-14, other (Customer pentest)\n\n" +
-                    "Analysis (2026-11-15): Reachable\n\n" +
-                    "Resolution: in 1.1.0 on 2026-11-14. Updated lib to 2.0\n" +
-                    "Resolution: in 1.2.0."
+                headers(text) shouldContainExactly FactColumn.entries.map { it.header }
+                facts(entry).first().takeLast(2) shouldContainExactly listOf("npm", "2026-11-14")
+                details(entry) shouldBe
+                    """
+                    Log4Shell: RCE in example-lib
+                    Tags        cli, web
+                    Reporter    trivy, other (Customer pentest)
+                    Packages    lodash 4.17.20
+                    Analysis    Reachable (2026-11-15)
+                    Resolution  in 1.1.0 on 2026-11-14. Updated lib to 2.0
+                    Resolution  in 1.2.0.
+                    """.trimIndent()
+            }
+
+            test("moves the ecosystem and the report date into the details when the table is too narrow for them") {
+                val dated =
+                    entry(
+                        packages = setOf(purl("pkg:npm/lodash@4.17.20")),
+                        reports = setOf(ReportEntry(ReporterType.TRIVY, at = LocalDate.of(2026, 11, 14))),
+                        analyzedAt = LocalDate.of(2026, 11, 15),
+                    )
+
+                val text = report(listOf(dated)).table(TextLayout(80, colors = false))
+
+                headers(text) shouldContainExactly listOf("ID", "Impact", "Disposition", "Releases", "Fixed in")
+                details(singleEntry(text)) shouldBe
+                    """
+                    RCE in example-lib
+                    Ecosystem   npm
+                    Reporter    trivy (2026-11-14)
+                    Packages    lodash 4.17.20
+                    Analysis    Under review (2026-11-15)
+                    """.trimIndent()
+            }
+
+            test("wraps a long field so that every line starts beside its label") {
+                val long = entry(description = null, analysis = "word ".repeat(30).trim())
+
+                val text = report(listOf(long)).table(TextLayout(80, colors = false))
+
+                val lines = detailLines(singleEntry(text))
+                lines.first() shouldStartWith "Analysis    word"
+                lines.drop(1).shouldNotBeEmpty()
+                lines.drop(1).forEach { it shouldStartWith " ".repeat(12) + "word" }
             }
 
             test("shows the name alone when there is no description") {
@@ -535,10 +600,10 @@ class ImpactReportEncoderTest :
 
                 val entry = singleEntry(report(listOf(named)).table())
 
-                paragraphs(entry) shouldBe "Log4Shell"
+                details(entry) shouldBe "Log4Shell"
             }
 
-            test("gives the justification of an entry not affected under its impact, not among the paragraphs") {
+            test("gives the justification of an entry not affected under its impact, not among the details") {
                 val notAffected =
                     entry(
                         state = WorkState.NOT_APPLICABLE,
@@ -551,7 +616,7 @@ class ImpactReportEncoderTest :
 
                 facts(entry).map { it[1] } shouldContainExactly
                     listOf("not affected", "vulnerable code cannot be controlled by adversary")
-                paragraphs(entry) shouldBe "RCE in example-lib"
+                details(entry) shouldBe "RCE in example-lib"
             }
 
             test("wraps a long justification within the Impact column of a narrow table") {
@@ -577,14 +642,14 @@ class ImpactReportEncoderTest :
 
                 val entry = singleEntry(report(listOf(untriaged)).table())
 
-                entry shouldHaveSize 1
+                entry.details.shouldBeEmpty()
                 facts(entry).single()[1] shouldBe "not triaged"
             }
 
             test("leaves out blank texts and the trailing line break of a block scalar") {
                 val entry = singleEntry(report(listOf(entry(description = "  ", analysis = "Reachable\n"))).table())
 
-                paragraphs(entry) shouldBe "Analysis: Reachable"
+                details(entry) shouldBe "Analysis    Reachable"
             }
 
             test("removes escape sequences from file text and shows other control characters as replacements") {
@@ -594,7 +659,7 @@ class ImpactReportEncoderTest :
                 val plain = report.table()
                 val colored = report.table(TextLayout(100, colors = true))
 
-                paragraphs(singleEntry(plain)) shouldBe "AB C hidden D\uFFFDE\uFFFDF\nG"
+                details(singleEntry(plain)) shouldBe "AB C hidden D\uFFFDE\uFFFDF\nG"
                 colored shouldNotContain "\u001B[8m"
                 colored shouldNotContain "\u001B]"
             }
@@ -645,7 +710,7 @@ class ImpactReportEncoderTest :
 
                 val entry = singleEntry(report(listOf(wrapped)).table(TextLayout(80, colors = false)))
 
-                paragraphLines(entry).last().isBlank() shouldBe false
+                detailLines(entry).last().isBlank() shouldBe false
             }
 
             test("fills the layout width, but not below the narrowest readable table nor above a readable line") {
