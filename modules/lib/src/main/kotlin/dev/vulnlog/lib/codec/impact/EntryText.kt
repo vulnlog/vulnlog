@@ -39,12 +39,16 @@ internal data class EntryText(
     val releases: String,
     val fixedIn: String,
     val description: String?,
-    /** Each package with its version and ecosystem, null when the entry names none. */
+    /** Each package with its version, null when the entry names none. Packages of several ecosystems name theirs. */
     val packages: String?,
+    /** The ecosystems of the packages, null when the entry names none. */
+    val ecosystems: String?,
     /** The tags, null when the entry has none. */
     val tags: String?,
-    /** Who reported the vulnerability and when, null without reports. */
+    /** Who reported the vulnerability, each reporter once, null without reports. */
     val reports: String?,
+    /** When the vulnerability was first reported, null when no report has a date. */
+    val reportedAt: String?,
     val analysis: String?,
     val analyzedAt: String?,
     /** One line per resolution, each with its release, date and note, never its internal reference. */
@@ -64,27 +68,54 @@ internal fun describeEntry(entry: ImpactEntry): EntryText =
         fixedIn = listReleases(entry.fixedIn),
         description = cleanText(entry.shortDescription),
         packages = listPackages(entry.packages),
+        ecosystems = listEcosystems(entry.packages),
         tags = sortTagValues(entry.tags).takeIf { it.isNotEmpty() }?.joinToString(", ")?.let(::sanitize),
         reports = listReports(entry.reports),
+        reportedAt = summarizeReports(entry.reports).firstNotNullOfOrNull { it.at }?.toString(),
         analysis = cleanText(entry.analysis),
         analyzedAt = entry.analyzedAt?.toString(),
         resolutions = sortResolutions(entry.resolutions).map(::describeResolution),
     )
 
-private fun listPackages(packages: Set<Purl>): String? =
-    sortPackages(packages).takeIf { it.isNotEmpty() }?.joinToString(", ") { sanitize(describePackage(it)) }
+/** The ecosystem shows apart from the packages. Only beside several ecosystems does each package name its own. */
+private fun listPackages(packages: Set<Purl>): String? {
+    val ecosystemPerPackage = packages.map { it.ecosystem }.distinct().size > 1
+    return sortPackages(packages)
+        .takeIf { it.isNotEmpty() }
+        ?.joinToString(", ") { sanitize(describePackage(it, ecosystemPerPackage)) }
+}
 
-private fun describePackage(purl: Purl): String =
-    listOfNotNull(labelPackageName(purl), purl.version, "(${purl.ecosystem.value})").joinToString(" ")
+private fun describePackage(
+    purl: Purl,
+    withEcosystem: Boolean,
+): String =
+    listOfNotNull(
+        labelPackageName(purl),
+        purl.version,
+        "(${purl.ecosystem.value})".takeIf { withEcosystem },
+    ).joinToString(" ")
 
+private fun listEcosystems(packages: Set<Purl>): String? =
+    packages
+        .map { it.ecosystem.value }
+        .distinct()
+        .sorted()
+        .takeIf { it.isNotEmpty() }
+        ?.joinToString(", ")
+        ?.let(::sanitize)
+
+/** The first reporter first. The dates show apart, so a reporter that reported twice shows once. */
 private fun listReports(reports: Set<ReportEntry>): String? =
-    summarizeReports(reports).takeIf { it.isNotEmpty() }?.joinToString(", ", transform = ::describeReport)
+    summarizeReports(reports)
+        .map(::describeReport)
+        .distinct()
+        .takeIf { it.isNotEmpty() }
+        ?.joinToString(", ")
 
-/** For example `trivy on 2026-11-14` or `other (Customer pentest) on 2026-11-20`. */
+/** For example `trivy` or `other (Customer pentest)`. */
 private fun describeReport(report: ReportSummary): String {
     val source = cleanText(report.source)?.let { "(${it.replace('\n', ' ')})" }
-    val at = report.at?.let { "on $it" }
-    return sanitize(listOfNotNull(report.reporter.canonical(), source, at).joinToString(" "))
+    return sanitize(listOfNotNull(report.reporter.canonical(), source).joinToString(" "))
 }
 
 /** For example `in 1.2.0 on 2026-11-14. Updated lib to 2.0.` */
