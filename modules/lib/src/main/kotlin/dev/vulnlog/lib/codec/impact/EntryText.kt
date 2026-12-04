@@ -3,15 +3,18 @@
 
 package dev.vulnlog.lib.codec.impact
 
+import dev.vulnlog.lib.codec.report.ReportSummary
 import dev.vulnlog.lib.codec.report.labelImpact
 import dev.vulnlog.lib.codec.report.labelJustification
 import dev.vulnlog.lib.codec.report.labelPackageName
 import dev.vulnlog.lib.codec.report.sortPackages
 import dev.vulnlog.lib.codec.report.sortResolutions
 import dev.vulnlog.lib.codec.report.sortTagValues
+import dev.vulnlog.lib.codec.report.summarizeReports
 import dev.vulnlog.lib.core.canonical
 import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.Release
+import dev.vulnlog.lib.model.ReportEntry
 import dev.vulnlog.lib.model.Resolution
 import dev.vulnlog.lib.model.Severity
 import dev.vulnlog.lib.model.reporting.Impact
@@ -40,7 +43,10 @@ internal data class EntryText(
     val packages: String?,
     /** The tags, null when the entry has none. */
     val tags: String?,
+    /** Who reported the vulnerability and when, null without reports. */
+    val reports: String?,
     val analysis: String?,
+    val analyzedAt: String?,
     /** One line per resolution, each with its release, date and note, never its internal reference. */
     val resolutions: List<String>,
 )
@@ -59,7 +65,9 @@ internal fun describeEntry(entry: ImpactEntry): EntryText =
         description = cleanText(entry.shortDescription),
         packages = listPackages(entry.packages),
         tags = sortTagValues(entry.tags).takeIf { it.isNotEmpty() }?.joinToString(", ")?.let(::sanitize),
+        reports = listReports(entry.reports),
         analysis = cleanText(entry.analysis),
+        analyzedAt = entry.analyzedAt?.toString(),
         resolutions = sortResolutions(entry.resolutions).map(::describeResolution),
     )
 
@@ -68,6 +76,16 @@ private fun listPackages(packages: Set<Purl>): String? =
 
 private fun describePackage(purl: Purl): String =
     listOfNotNull(labelPackageName(purl), purl.version, "(${purl.ecosystem.value})").joinToString(" ")
+
+private fun listReports(reports: Set<ReportEntry>): String? =
+    summarizeReports(reports).takeIf { it.isNotEmpty() }?.joinToString(", ", transform = ::describeReport)
+
+/** For example `trivy on 2026-11-14` or `other (Customer pentest) on 2026-11-20`. */
+private fun describeReport(report: ReportSummary): String {
+    val source = cleanText(report.source)?.let { "(${it.replace('\n', ' ')})" }
+    val at = report.at?.let { "on $it" }
+    return sanitize(listOfNotNull(report.reporter.canonical(), source, at).joinToString(" "))
+}
 
 /** For example `in 1.2.0 on 2026-11-14. Updated lib to 2.0.` */
 private fun describeResolution(resolution: Resolution): String {

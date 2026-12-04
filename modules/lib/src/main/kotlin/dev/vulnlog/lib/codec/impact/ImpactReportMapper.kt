@@ -7,7 +7,9 @@ import dev.vulnlog.lib.codec.impact.dto.FilterDto
 import dev.vulnlog.lib.codec.impact.dto.ImpactEntryDto
 import dev.vulnlog.lib.codec.impact.dto.ImpactReportDto
 import dev.vulnlog.lib.codec.impact.dto.PackageDto
+import dev.vulnlog.lib.codec.impact.dto.ReportDto
 import dev.vulnlog.lib.codec.impact.dto.ResolutionDto
+import dev.vulnlog.lib.codec.report.ReportSummary
 import dev.vulnlog.lib.codec.report.formatGeneratedAt
 import dev.vulnlog.lib.codec.report.labelJustification
 import dev.vulnlog.lib.codec.report.labelPackageName
@@ -19,6 +21,7 @@ import dev.vulnlog.lib.codec.report.sortPackages
 import dev.vulnlog.lib.codec.report.sortResolutions
 import dev.vulnlog.lib.codec.report.sortTagValues
 import dev.vulnlog.lib.codec.report.sortVulnIdValues
+import dev.vulnlog.lib.codec.report.summarizeReports
 import dev.vulnlog.lib.codec.report.toProjectDto
 import dev.vulnlog.lib.core.canonical
 import dev.vulnlog.lib.core.filter.ResolvedFilter
@@ -70,7 +73,9 @@ internal object ImpactReportMapper {
             description = entry.shortDescription,
             packages = sortPackages(entry.packages).map(::toPackageDto),
             tags = sortTagValues(entry.tags),
+            reports = summarizeReports(entry.reports).map(::toReportDto),
             analysis = entry.analysis,
+            analyzedAt = entry.analyzedAt?.toString(),
             releases = entry.reportFor.map { it.value },
             fixedIn = entry.fixedIn.map { it.value },
             resolutions = sortResolutions(entry.resolutions).map(::toResolutionDto),
@@ -90,4 +95,7 @@ internal object ImpactReportMapper {
             at = resolution.at?.toString(),
             note = resolution.note,
         )
+
+    private fun toReportDto(report: ReportSummary): ReportDto =
+        ReportDto(reporter = report.reporter.canonical(), at = report.at?.toString(), source = report.source)
 }

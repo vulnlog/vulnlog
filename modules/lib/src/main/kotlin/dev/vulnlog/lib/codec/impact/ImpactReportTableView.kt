@@ -93,6 +93,7 @@ private val OVERVIEW_LABELS =
         "Open severity",
         "Accepted severity",
         "Ecosystem",
+        "Reporter",
     )
 
 /**
@@ -121,6 +122,7 @@ private fun buildOverview(
             describeSeverities(report.entries, WorkState.OPEN)?.let { "Open severity" to it },
             describeSeverities(report.entries, WorkState.ACCEPTED)?.let { "Accepted severity" to it },
             describeEcosystems(report.entries)?.let { "Ecosystem" to it },
+            describeReporters(report.entries)?.let { "Reporter" to it },
         )
     return grid {
         whitespace = Whitespace.PRE_WRAP
@@ -184,27 +186,40 @@ private fun describeSeverities(
 }
 
 /**
- * How many entries name packages of each ecosystem, the most frequent first. An entry with packages of several
- * ecosystems counts once, under their combination, so the counts add up to the total, as the states do.
+ * How many entries fall under each combination of [keys], the most frequent first. An entry with several keys counts
+ * once, under their combination such as `apk + deb`, so the counts add up to the total, as the states do. Null when no
+ * entry has a key, because a line of only [none] says nothing.
  */
-private fun describeEcosystems(entries: List<ImpactEntry>): String? {
-    if (entries.all { it.packages.isEmpty() }) return null
+private fun describeCombinations(
+    entries: List<ImpactEntry>,
+    none: String,
+    keys: (ImpactEntry) -> List<String>,
+): String? {
+    if (entries.all { keys(it).isEmpty() }) return null
 
     return entries
-        .groupingBy(::labelEcosystems)
+        .groupingBy { entry -> labelCombination(keys(entry), none) }
         .eachCount()
         .entries
         .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
-        .joinToString(", ") { (ecosystems, count) -> sanitize("$count $ecosystems") }
+        .joinToString(", ") { (combination, count) -> sanitize("$count $combination") }
 }
 
-private fun labelEcosystems(entry: ImpactEntry): String =
-    entry.packages
-        .map { it.ecosystem.value }
+private fun labelCombination(
+    keys: List<String>,
+    none: String,
+): String =
+    keys
         .distinct()
         .sorted()
         .joinToString(" + ")
-        .ifEmpty { "without packages" }
+        .ifEmpty { none }
+
+private fun describeEcosystems(entries: List<ImpactEntry>): String? =
+    describeCombinations(entries, "without packages") { entry -> entry.packages.map { it.ecosystem.value } }
+
+private fun describeReporters(entries: List<ImpactEntry>): String? =
+    describeCombinations(entries, "without reports") { entry -> entry.reports.map { it.reporter.canonical() } }
 
 /**
  * A heading per state, then one block per entry. A block shows the IDs on the left. Beside them are the short facts
@@ -288,7 +303,7 @@ private fun describeImpact(
 
 /**
  * What the vulnerability is, where it is, what was found and how it was addressed, each as its own paragraph. The
- * packages and tags are short, so they share one paragraph.
+ * packages, tags and reports are short, so they share one paragraph.
  */
 private fun describeParagraphs(entry: EntryText): List<String> =
     listOfNotNull(
@@ -296,12 +311,15 @@ private fun describeParagraphs(entry: EntryText): List<String> =
         listOfNotNull(
             entry.packages?.let { "${labelStyle("Packages:")} $it" },
             entry.tags?.let { "${labelStyle("Tags:")} $it" },
+            entry.reports?.let { "${labelStyle("Reported:")} $it" },
         ).takeIf { it.isNotEmpty() }?.joinToString("\n"),
-        entry.analysis?.let { "${labelStyle("Analysis:")} $it" },
+        entry.analysis?.let { "${labelStyle(labelAnalysis(entry))} $it" },
         entry.resolutions
             .takeIf { it.isNotEmpty() }
             ?.joinToString("\n") { "${labelStyle("Resolution:")} $it" },
     )
+
+private fun labelAnalysis(entry: EntryText): String = entry.analyzedAt?.let { "Analysis ($it):" } ?: "Analysis:"
 
 /** The common name in bold before the description, as people search for Log4Shell rather than its CVE. */
 private fun describeTitle(entry: EntryText): String? =

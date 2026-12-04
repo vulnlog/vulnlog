@@ -40,7 +40,13 @@
       "version" : "2.3.0"
     } ],
     "tags" : [ "frontend", "production" ],
+    "reports" : [ {
+      "reporter" : "trivy",
+      "at" : "2026-03-30",
+      "source" : null
+    } ],
     "analysis" : "Confirmed exploitable on the public ingress path; patch in progress.",
+    "analyzed_at" : "2026-04-01",
     "releases" : [ "1.0.0", "1.1.0" ],
     "fixed_in" : [ "1.2.0" ],
     "resolutions" : [ {
@@ -60,7 +66,13 @@
     "description" : "Unbounded recursion in the XML parser",
     "packages" : [ ],
     "tags" : [ ],
+    "reports" : [ {
+      "reporter" : "grype",
+      "at" : null,
+      "source" : null
+    } ],
     "analysis" : null,
+    "analyzed_at" : null,
     "releases" : [ "1.1.0" ],
     "fixed_in" : [ ],
     "resolutions" : [ ]
@@ -81,7 +93,9 @@
       "version" : "0.9.1"
     } ],
     "tags" : [ ],
+    "reports" : [ ],
     "analysis" : "Build-time only; no upstream fix and no runtime exposure.",
+    "analyzed_at" : null,
     "releases" : [ "1.1.0" ],
     "fixed_in" : [ ],
     "resolutions" : [ ]
@@ -102,7 +116,13 @@
       "version" : "3.0.11-1"
     } ],
     "tags" : [ ],
+    "reports" : [ {
+      "reporter" : "snyk",
+      "at" : "2026-03-01",
+      "source" : null
+    } ],
     "analysis" : "Mitigated by request size limits at the edge.",
+    "analyzed_at" : "2026-03-02",
     "releases" : [ "1.0.0" ],
     "fixed_in" : [ "1.0.1" ],
     "resolutions" : [ {
@@ -127,7 +147,13 @@
       "version" : "1.4.0"
     } ],
     "tags" : [ "backend" ],
+    "reports" : [ {
+      "reporter" : "other",
+      "at" : null,
+      "source" : "Customer pentest"
+    } ],
     "analysis" : null,
+    "analyzed_at" : null,
     "releases" : [ "1.1.0" ],
     "fixed_in" : [ ],
     "resolutions" : [ ]

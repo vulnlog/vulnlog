@@ -5,9 +5,12 @@ package dev.vulnlog.lib.codec.report
 
 import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.model.Release
+import dev.vulnlog.lib.model.ReportEntry
+import dev.vulnlog.lib.model.ReporterType
 import dev.vulnlog.lib.model.Resolution
 import dev.vulnlog.lib.model.Severity
 import dev.vulnlog.lib.model.VexJustification
+import dev.vulnlog.lib.model.VulnId
 import dev.vulnlog.lib.model.reporting.Impact
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
@@ -77,6 +80,26 @@ class ReportFieldsTest :
             val sorted = sortResolutions(setOf(undated, later, earlier, earlierToo))
 
             sorted shouldContainExactly listOf(earlierToo, earlier, later, undated)
+        }
+
+        test("summarizes the reports once each, the first first, undated ones last, then by reporter") {
+            val march = LocalDate.of(2026, 3, 1)
+            val reports =
+                setOf(
+                    ReportEntry(ReporterType.TRIVY),
+                    ReportEntry(ReporterType.SNYK, at = march),
+                    ReportEntry(ReporterType.GRYPE, at = march),
+                    ReportEntry(ReporterType.SNYK, at = march, vulnIds = setOf(VulnId.Snyk("SNYK-JS-A-1"))),
+                )
+
+            val summaries = summarizeReports(reports)
+
+            summaries shouldContainExactly
+                listOf(
+                    ReportSummary(ReporterType.GRYPE, march, null),
+                    ReportSummary(ReporterType.SNYK, march, null),
+                    ReportSummary(ReporterType.TRIVY, null, null),
+                )
         }
 
         listOf(
