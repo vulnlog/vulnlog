@@ -16,6 +16,7 @@ data class ImpactEntryDto(
     /** The justification of an entry that is not affected. */
     val justification: String?,
     val description: String?,
+    val packages: List<PackageDto>,
     val analysis: String?,
     val releases: List<String>,
     @param:JsonProperty("fixed_in")

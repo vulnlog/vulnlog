@@ -27,6 +27,7 @@ fun collectImpactEntries(vulnlogFile: VulnlogFile): Set<ImpactEntry> =
                 primaryId = vuln.id,
                 aliases = vuln.aliases.toSet(),
                 shortDescription = vuln.description,
+                packages = vuln.packages.toSet(),
                 impact = defineImpact(vuln),
                 disposition = findDisposition(vuln.verdict),
                 analysis = vuln.analysis,
@@ -62,6 +63,7 @@ private fun mergeTwo(
     a.copy(
         aliases = a.aliases + b.aliases,
         shortDescription = a.shortDescription ?: b.shortDescription,
+        packages = a.packages + b.packages,
         reportFor = a.reportFor + b.reportFor,
         fixedIn = a.fixedIn + b.fixedIn,
     )

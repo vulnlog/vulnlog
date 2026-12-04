@@ -82,7 +82,17 @@ private fun buildHeading(report: ImpactReport): Widget =
     }
 
 private val OVERVIEW_LABELS =
-    listOf("Generated", "Inputs", "Filter", "Vulnlog", "Total", "State", "Open severity", "Accepted severity")
+    listOf(
+        "Generated",
+        "Inputs",
+        "Filter",
+        "Vulnlog",
+        "Total",
+        "State",
+        "Open severity",
+        "Accepted severity",
+        "Ecosystem",
+    )
 
 /**
  * The metadata, a blank line, then the counts. They share one grid, so all values start in the same column. The label
@@ -109,6 +119,7 @@ private fun buildOverview(
             report.entries.takeIf { it.isNotEmpty() }?.let { "State" to describeStates(it) },
             describeSeverities(report.entries, WorkState.OPEN)?.let { "Open severity" to it },
             describeSeverities(report.entries, WorkState.ACCEPTED)?.let { "Accepted severity" to it },
+            describeEcosystems(report.entries)?.let { "Ecosystem" to it },
         )
     return grid {
         whitespace = Whitespace.PRE_WRAP
@@ -169,6 +180,29 @@ private fun describeSeverities(
         .takeIf { it.isNotEmpty() }
         ?.joinToString(", ")
 }
+
+/**
+ * How many entries name packages of each ecosystem, the most frequent first. An entry with packages of several
+ * ecosystems counts once, under their combination, so the counts add up to the total, as the states do.
+ */
+private fun describeEcosystems(entries: List<ImpactEntry>): String? {
+    if (entries.all { it.packages.isEmpty() }) return null
+
+    return entries
+        .groupingBy(::labelEcosystems)
+        .eachCount()
+        .entries
+        .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
+        .joinToString(", ") { (ecosystems, count) -> sanitize("$count $ecosystems") }
+}
+
+private fun labelEcosystems(entry: ImpactEntry): String =
+    entry.packages
+        .map { it.ecosystem.value }
+        .distinct()
+        .sorted()
+        .joinToString(" + ")
+        .ifEmpty { "without packages" }
 
 /**
  * A heading per state, then one block per entry. A block shows the IDs on the left. Beside them are the short facts
@@ -250,9 +284,13 @@ private fun describeImpact(
     return listOfNotNull(label, entry.justification?.let { wrapWords(it, width) }).joinToString("\n")
 }
 
-/** What the vulnerability is and what was found, each as its own paragraph. */
+/** What the vulnerability is, where it is and what was found, each as its own paragraph. */
 private fun describeParagraphs(entry: EntryText): List<String> =
-    listOfNotNull(entry.description, entry.analysis?.let { "${labelStyle("Analysis:")} $it" })
+    listOfNotNull(
+        entry.description,
+        entry.packages?.let { "${labelStyle("Packages:")} $it" },
+        entry.analysis?.let { "${labelStyle("Analysis:")} $it" },
+    )
 
 private fun stateStyle(state: WorkState): TextStyle =
     when (state) {

@@ -11,6 +11,7 @@ Total              5 entries
 State              1 open, 1 under investigation, 1 accepted, 1 resolved, 1 not applicable
 Open severity      1 critical
 Accepted severity  1 high
+Ecosystem          2 npm, 1 deb, 1 maven, 1 without packages
 
 ┌─────────────────────┬─────────────────────────────────────┬─────────────┬──────────────┬─────────────────────────────┐
 │ ID                  │ Impact                              │ Disposition │ Releases     │ Fixed in                    │
@@ -20,6 +21,8 @@ Accepted severity  1 high
 │ CVE-2026-1111       │ critical                            │ will fix    │ 1.0.0, 1.1.0 │ 1.2.0                       │
 │ GHSA-aaaa-bbbb-cccc ├─────────────────────────────────────┴─────────────┴──────────────┴─────────────────────────────┤
 │                     │ Critical RCE in example-lib                                                                    │
+│                     │                                                                                                │
+│                     │ Packages: @acme/example-lib-core 2.3.0 (npm), example-lib 2.3.0 (npm)                          │
 │                     │                                                                                                │
 │                     │ Analysis: Confirmed exploitable on the public ingress path; patch in progress.                 │
 ├─────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────┤
@@ -35,6 +38,8 @@ Accepted severity  1 high
 │                     ├─────────────────────────────────────┴─────────────┴──────────────┴─────────────────────────────┤
 │                     │ Prototype pollution in a build-time helper                                                     │
 │                     │                                                                                                │
+│                     │ Packages: build-helper 0.9.1 (npm)                                                             │
+│                     │                                                                                                │
 │                     │ Analysis: Build-time only; no upstream fix and no runtime exposure.                            │
 ├─────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ RESOLVED (1)                                                                                                         │
@@ -43,10 +48,14 @@ Accepted severity  1 high
 │                     ├─────────────────────────────────────┴─────────────┴──────────────┴─────────────────────────────┤
 │                     │ DoS via large payload                                                                          │
 │                     │                                                                                                │
+│                     │ Packages: libssl3 3.0.11-1 (deb)                                                               │
+│                     │                                                                                                │
 │                     │ Analysis: Mitigated by request size limits at the edge.                                        │
 ├─────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ NOT APPLICABLE (1)                                                                                                   │
 ├─────────────────────┬─────────────────────────────────────┬─────────────┬──────────────┬─────────────────────────────┤
 │ CVE-2026-2222       │ not affected                        │             │ 1.1.0        │                             │
 │                     │ vulnerable code not in execute path │             │              │                             │
-└─────────────────────┴─────────────────────────────────────┴─────────────┴──────────────┴─────────────────────────────┘
+│                     ├─────────────────────────────────────┴─────────────┴──────────────┴─────────────────────────────┤
+│                     │ Packages: com.acme:xml-utils 1.4.0 (maven)                                                     │
+└─────────────────────┴────────────────────────────────────────────────────────────────────────────────────────────────┘

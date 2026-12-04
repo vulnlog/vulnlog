@@ -5,7 +5,10 @@ package dev.vulnlog.lib.codec.impact
 
 import dev.vulnlog.lib.codec.report.labelImpact
 import dev.vulnlog.lib.codec.report.labelJustification
+import dev.vulnlog.lib.codec.report.labelPackageName
+import dev.vulnlog.lib.codec.report.sortPackages
 import dev.vulnlog.lib.core.canonical
+import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.Severity
 import dev.vulnlog.lib.model.reporting.Impact
@@ -29,6 +32,8 @@ internal data class EntryText(
     val releases: String,
     val fixedIn: String,
     val description: String?,
+    /** Each package with its version and ecosystem, null when the entry names none. */
+    val packages: String?,
     val analysis: String?,
 )
 
@@ -43,7 +48,14 @@ internal fun describeEntry(entry: ImpactEntry): EntryText =
         releases = listReleases(entry.reportFor),
         fixedIn = listReleases(entry.fixedIn),
         description = cleanText(entry.shortDescription),
+        packages = listPackages(entry.packages),
         analysis = cleanText(entry.analysis),
     )
+
+private fun listPackages(packages: Set<Purl>): String? =
+    sortPackages(packages).takeIf { it.isNotEmpty() }?.joinToString(", ") { sanitize(describePackage(it)) }
+
+private fun describePackage(purl: Purl): String =
+    listOfNotNull(labelPackageName(purl), purl.version, "(${purl.ecosystem.value})").joinToString(" ")
 
 private fun listReleases(releases: Set<Release>): String = sanitize(releases.joinToString(", ") { it.value })

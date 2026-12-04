@@ -114,6 +114,12 @@
     "allDeclaredMethods": true
   },
   {
+    "name": "dev.vulnlog.lib.codec.impact.dto.PackageDto",
+    "allDeclaredFields": true,
+    "allDeclaredConstructors": true,
+    "allDeclaredMethods": true
+  },
+  {
     "name": "dev.vulnlog.lib.codec.changelog.dto.ChangelogReportDto",
     "allDeclaredFields": true,
     "allDeclaredConstructors": true,
