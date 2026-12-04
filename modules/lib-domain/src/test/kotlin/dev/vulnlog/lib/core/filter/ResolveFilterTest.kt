@@ -5,6 +5,7 @@ package dev.vulnlog.lib.core.filter
 
 import dev.vulnlog.lib.fixtures.cve
 import dev.vulnlog.lib.fixtures.ghsa
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.fixtures.release
 import dev.vulnlog.lib.fixtures.releaseEntry
 import dev.vulnlog.lib.fixtures.tag
@@ -12,6 +13,7 @@ import dev.vulnlog.lib.fixtures.tagEntry
 import dev.vulnlog.lib.fixtures.vulnerability
 import dev.vulnlog.lib.fixtures.vulnlogFile
 import dev.vulnlog.lib.model.Disposition
+import dev.vulnlog.lib.model.Ecosystem
 import dev.vulnlog.lib.model.ReporterType
 import dev.vulnlog.lib.model.VerdictKind
 import dev.vulnlog.lib.model.VulnlogFile
@@ -59,6 +61,7 @@ class ResolveFilterTest :
                     dispositions = setOf("andere"),
                     fixedIn = "8.8.8",
                     vulnIds = setOf("CVE-0000-0000"),
+                    ecosystems = setOf("mvn"),
                 )
 
             val outcome = resolve(request)
@@ -73,6 +76,7 @@ class ResolveFilterTest :
                     FilterProblem.UnknownDispositions(listOf("andere")),
                     FilterProblem.UnknownRelease(release("8.8.8"), threeReleases),
                     FilterProblem.UnknownVulnIds(listOf("CVE-0000-0000")),
+                    FilterProblem.UnknownEcosystems(listOf(Ecosystem("mvn")), emptyList()),
                 )
         }
 
@@ -160,6 +164,43 @@ class ResolveFilterTest :
                 val outcome = resolve(FilterRequest(tags = setOf("")))
 
                 outcome.problems() shouldBe listOf(FilterProblem.BlankTag(twoTags))
+            }
+        }
+
+        context("ecosystems") {
+
+            fun fileWithPackages() =
+                vulnlogFile(
+                    vulnerabilities =
+                        listOf(
+                            vulnerability(cve("CVE-2021-44228"), packages = listOf(purl("pkg:npm/lodash@4.17.20"))),
+                            vulnerability(cve("CVE-2021-44229"), packages = listOf(purl("pkg:apk/alpine/musl@1.2.6"))),
+                        ),
+                )
+
+            test("resolves an ecosystem in any case to the lowercase PURL type") {
+                val outcome = resolve(FilterRequest(ecosystems = setOf("NPM", "apk")), fileWithPackages())
+
+                outcome.filter().ecosystems shouldBe setOf(Ecosystem("npm"), Ecosystem("apk"))
+            }
+
+            test("names every ecosystem no package belongs to, sorted, with the ecosystems of the input") {
+                val outcome = resolve(FilterRequest(ecosystems = setOf("pypi", "npm", "mvn")), fileWithPackages())
+
+                outcome.problems() shouldBe
+                    listOf(
+                        FilterProblem.UnknownEcosystems(
+                            requested = listOf(Ecosystem("mvn"), Ecosystem("pypi")),
+                            known = listOf(Ecosystem("apk"), Ecosystem("npm")),
+                        ),
+                    )
+            }
+
+            test("rejects a blank ecosystem") {
+                val outcome = resolve(FilterRequest(ecosystems = setOf(" ")), fileWithPackages())
+
+                outcome.problems() shouldBe
+                    listOf(FilterProblem.BlankEcosystem(known = listOf(Ecosystem("apk"), Ecosystem("npm"))))
             }
         }
 

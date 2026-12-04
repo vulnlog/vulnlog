@@ -69,6 +69,7 @@ class VulnlogPlugin : Plugin<Project> {
             task.verdicts.convention(extension.report.impact.verdicts)
             task.dispositions.convention(extension.report.impact.dispositions)
             task.vulnIds.convention(extension.report.impact.vulnIds)
+            task.ecosystems.convention(extension.report.impact.ecosystems)
             task.outputFile.convention(
                 extension.report.impact.outputFile
                     .orElse(task.format.map { token -> project.impactReportFile(token) }),

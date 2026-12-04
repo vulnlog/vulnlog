@@ -419,6 +419,35 @@ class VulnlogImpactReportTaskTest :
                 dir.resolve("build/vulnlog/vulnlog-impact-report.html").readText() shouldNotContain "CVE-2026-1234"
             }
 
+            test("an ecosystem filter keeps only the entries with a package of that ecosystem") {
+                val dir =
+                    gradleProject(
+                        buildFile(
+                            """
+                            vulnlog {
+                                files.from("a.vl.yaml", "b.vl.yaml")
+                                report {
+                                    impact {
+                                        format = "json"
+                                        ecosystems = setOf("maven")
+                                    }
+                                }
+                            }
+                            """.trimIndent(),
+                        ),
+                        "a.vl.yaml" to vulnlogDocument(vulnId = "CVE-2026-1234"),
+                        "b.vl.yaml" to
+                            vulnlogDocument(vulnId = "CVE-2026-5678", packageUrl = "pkg:maven/org.example/lib@1.0.0"),
+                    )
+
+                val result = runner(dir, "vulnlogImpactReport").build()
+
+                result.task(":vulnlogImpactReport")?.outcome shouldBe TaskOutcome.SUCCESS
+                val report = dir.resolve("build/vulnlog/vulnlog-impact-report.json").readText()
+                report shouldContain "\"primary_id\" : \"CVE-2026-5678\""
+                report shouldNotContain "\"primary_id\" : \"CVE-2026-1234\""
+            }
+
             test("an ID filter keeps only the requested entries") {
                 val dir =
                     gradleProject(

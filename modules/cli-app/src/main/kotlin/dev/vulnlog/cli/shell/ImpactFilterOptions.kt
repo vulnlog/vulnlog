@@ -56,4 +56,16 @@ class ImpactFilterOptions : OptionGroup() {
             """.trimIndent(),
     ).multiple()
         .unique()
+
+    val ecosystemsRequest: Set<String> by option(
+        "--ecosystem",
+        metavar = "<ecosystem>",
+        help =
+            """
+            Filter on the ecosystem of an affected package, the PURL type such as maven, npm or deb.
+            Entries without packages are not selected.
+            Use multiple times to filter on multiple ecosystems.
+            """.trimIndent(),
+    ).multiple()
+        .unique()
 }

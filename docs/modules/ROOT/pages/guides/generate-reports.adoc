@@ -63,6 +63,7 @@ Wrote: carried-risk.html
 * `--verdict "not affected"` lists what you ruled out and why, for an auditor.
 * `--tag container` limits the report to one component.
 * `--vuln-id CVE-2021-44228` lists only the vulnerabilities a customer asked about. Repeat it for each ID. An alias works too.
+* `--ecosystem npm` lists only the vulnerabilities in npm packages, for the team that owns the frontend.
 
 For all options and values, see xref:reference/cli-report-impact.adoc[vulnlog report impact].
 

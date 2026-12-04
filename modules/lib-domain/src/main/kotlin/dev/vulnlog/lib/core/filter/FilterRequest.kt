@@ -13,5 +13,7 @@ data class FilterRequest(
     val dispositions: Set<String> = emptySet(),
     /** Vulnerability IDs, each matching the primary ID or an alias of an entry. */
     val vulnIds: Set<String> = emptySet(),
+    /** PURL types such as maven or npm, each matching an entry with a package of that type. */
+    val ecosystems: Set<String> = emptySet(),
     val fixedIn: String? = null,
 )

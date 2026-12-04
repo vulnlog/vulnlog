@@ -44,7 +44,8 @@ private fun ResolvedFilter.matches(vuln: VulnerabilityEntry): Boolean =
         (verdicts.isEmpty() || vuln.verdict.kind() in verdicts) &&
         (dispositions.isEmpty() || findDisposition(vuln.verdict) in dispositions) &&
         (fixedIn == null || vuln.resolution?.release == fixedIn) &&
-        matchesVulnId(vuln)
+        matchesVulnId(vuln) &&
+        (ecosystems.isEmpty() || vuln.packages.any { it.ecosystem in ecosystems })
 
 /** Another file can spell the same ID in another case, so IDs are compared without case. */
 private fun ResolvedFilter.matchesVulnId(vuln: VulnerabilityEntry): Boolean =

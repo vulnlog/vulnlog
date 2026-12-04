@@ -3,6 +3,7 @@
 
 package dev.vulnlog.lib.core.filter
 
+import dev.vulnlog.lib.model.Ecosystem
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.Tag
 
@@ -17,8 +18,8 @@ sealed interface FilterOutcome {
 }
 
 /**
- * Why one filter dimension could not be resolved. Only release and tag problems carry the `known` values, because only
- * those come from the files; render names the fixed vocabularies of the other dimensions.
+ * Why one filter dimension could not be resolved. Only release, tag and ecosystem problems carry the `known` values,
+ * because only those come from the files. Render names the fixed vocabularies of the other dimensions.
  */
 sealed interface FilterProblem {
     data class BlankRelease(
@@ -60,5 +61,14 @@ sealed interface FilterProblem {
     /** The requested IDs as given, because no file spells them. */
     data class UnknownVulnIds(
         val requested: List<String>,
+    ) : FilterProblem
+
+    data class BlankEcosystem(
+        val known: List<Ecosystem>,
+    ) : FilterProblem
+
+    data class UnknownEcosystems(
+        val requested: List<Ecosystem>,
+        val known: List<Ecosystem>,
     ) : FilterProblem
 }

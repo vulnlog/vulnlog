@@ -12,6 +12,7 @@ import dev.vulnlog.lib.codec.report.labelJustification
 import dev.vulnlog.lib.codec.report.labelPackageName
 import dev.vulnlog.lib.codec.report.labelSeverity
 import dev.vulnlog.lib.codec.report.labelVerdict
+import dev.vulnlog.lib.codec.report.sortEcosystemValues
 import dev.vulnlog.lib.codec.report.sortInDeclaredOrder
 import dev.vulnlog.lib.codec.report.sortPackages
 import dev.vulnlog.lib.codec.report.sortTagValues
@@ -50,6 +51,7 @@ internal object ImpactReportMapper {
             verdicts = sortInDeclaredOrder(filter.verdicts).map { it.canonical() },
             dispositions = sortInDeclaredOrder(filter.dispositions).map { canonical(it) },
             vulnIds = sortVulnIdValues(filter),
+            ecosystems = sortEcosystemValues(filter),
         )
 
     private fun toImpactEntryDto(entry: ImpactEntry): ImpactEntryDto =

@@ -17,3 +17,5 @@ internal fun sortTagValues(filter: ResolvedFilter): List<String> = filter.tags.m
 
 /** IDs have no declared order either, so every view lists them alphabetically, as the files spell them. */
 internal fun sortVulnIdValues(filter: ResolvedFilter): List<String> = filter.vulnIds.map { it.id }.sorted()
+
+internal fun sortEcosystemValues(filter: ResolvedFilter): List<String> = filter.ecosystems.map { it.value }.sorted()

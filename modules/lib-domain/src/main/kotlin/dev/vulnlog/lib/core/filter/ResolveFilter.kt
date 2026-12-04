@@ -7,6 +7,7 @@ import dev.vulnlog.lib.core.canonical
 import dev.vulnlog.lib.core.canonicalVulnId
 import dev.vulnlog.lib.core.parseReporter
 import dev.vulnlog.lib.model.Disposition
+import dev.vulnlog.lib.model.Ecosystem
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.ReporterType
 import dev.vulnlog.lib.model.Tag
@@ -28,6 +29,7 @@ fun resolveFilter(
     val dispositions = resolveDispositions(request.dispositions)
     val fixedIn = resolveRelease(request.fixedIn, files)
     val vulnIds = resolveVulnIds(request.vulnIds, files)
+    val ecosystems = resolveEcosystems(request.ecosystems, files)
     val problems =
         buildList {
             addAll(reporter.problems)
@@ -38,6 +40,7 @@ fun resolveFilter(
             addAll(dispositions.problems)
             addAll(fixedIn.problems)
             addAll(vulnIds.problems)
+            addAll(ecosystems.problems)
         }
 
     return if (problems.isEmpty()) {
@@ -51,6 +54,7 @@ fun resolveFilter(
                 dispositions = dispositions.value,
                 fixedIn = fixedIn.value,
                 vulnIds = vulnIds.value,
+                ecosystems = ecosystems.value,
             ),
         )
     } else {
@@ -184,4 +188,28 @@ private fun resolveVulnIds(
     if (unknown.isNotEmpty()) return Dimension(emptySet(), listOf(FilterProblem.UnknownVulnIds(unknown)))
 
     return Dimension(values.mapNotNull { known[canonicalVulnId(it)] }.toSet())
+}
+
+/**
+ * PURL types are lowercase, so a request in any case matches. An ecosystem no package of the input belongs to is
+ * rejected, because it is most likely a typo such as `mvn`.
+ */
+private fun resolveEcosystems(
+    values: Set<String>,
+    files: List<VulnlogFile>,
+): Dimension<Set<Ecosystem>> {
+    if (values.isEmpty()) return Dimension(emptySet())
+
+    val known =
+        files
+            .flatMap { file -> file.vulnerabilities.flatMap { vuln -> vuln.packages.map { it.ecosystem } } }
+            .distinct()
+            .sortedBy { it.value }
+    if (values.any { it.isBlank() }) return Dimension(emptySet(), listOf(FilterProblem.BlankEcosystem(known)))
+
+    val ecosystems = values.map { Ecosystem(it.lowercase()) }.toSet()
+    val unknown = ecosystems.filterNot { it in known }.sortedBy { it.value }
+    if (unknown.isNotEmpty()) return Dimension(emptySet(), listOf(FilterProblem.UnknownEcosystems(unknown, known)))
+
+    return Dimension(ecosystems)
 }

@@ -9,6 +9,7 @@ import dev.vulnlog.lib.core.filter.FilterProblem
 import dev.vulnlog.lib.core.filter.ResolvedFilter
 import dev.vulnlog.lib.core.verdictKindTokens
 import dev.vulnlog.lib.core.workStateTokens
+import dev.vulnlog.lib.model.Ecosystem
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.ReporterType
 import dev.vulnlog.lib.model.Tag
@@ -38,6 +39,9 @@ fun renderFilterResolution(filter: ResolvedFilter): List<Message> =
         filter.vulnIds
             .takeIf { it.isNotEmpty() }
             ?.let { vulnIds -> "vuln-id filter: ${vulnIds.map { it.id }.sorted().joinToString(", ")}" },
+        filter.ecosystems
+            .takeIf { it.isNotEmpty() }
+            ?.let { ecosystems -> "ecosystem filter: ${ecosystems.map { it.value }.sorted().joinToString(", ")}" },
     ).map(Message::Verbose)
 
 private fun message(problem: FilterProblem): String =
@@ -52,6 +56,9 @@ private fun message(problem: FilterProblem): String =
         is FilterProblem.UnknownDispositions -> "Invalid disposition: ${problem.requested.joinToString(", ")}"
         FilterProblem.BlankVulnId -> "Vulnerability ID must not be blank"
         is FilterProblem.UnknownVulnIds -> "Vulnerability ID not found: ${problem.requested.joinToString(", ")}"
+        is FilterProblem.BlankEcosystem -> "Ecosystem must not be blank"
+        is FilterProblem.UnknownEcosystems ->
+            "Ecosystem not found: ${problem.requested.joinToString(", ") { it.value }}"
     }
 
 private fun hint(problem: FilterProblem): String =
@@ -68,9 +75,18 @@ private fun hint(problem: FilterProblem): String =
         is FilterProblem.UnknownDispositions -> "Supported dispositions: ${dispositionTokens()}"
         FilterProblem.BlankVulnId -> "Pass the ID or an alias of an entry, for example CVE-2021-44228"
         is FilterProblem.UnknownVulnIds -> "No entry in the input has this ID or alias"
+        is FilterProblem.BlankEcosystem -> knownEcosystems(problem.known)
+        is FilterProblem.UnknownEcosystems -> knownEcosystems(problem.known)
     }
 
 private fun knownReleases(known: List<Release>): String = "Known releases: ${known.joinToString(", ") { it.value }}"
 
 private fun knownTags(known: List<Tag>): String =
     if (known.isEmpty()) "The input declares no tags." else "Known tags: ${known.joinToString(", ") { it.value }}"
+
+private fun knownEcosystems(known: List<Ecosystem>): String =
+    if (known.isEmpty()) {
+        "No entry in the input names a package."
+    } else {
+        "Ecosystems in the input: ${known.joinToString(", ") { it.value }}"
+    }
