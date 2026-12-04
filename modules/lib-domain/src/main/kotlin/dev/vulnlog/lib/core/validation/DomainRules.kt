@@ -3,7 +3,6 @@
 
 package dev.vulnlog.lib.core.validation
 
-import com.github.packageurl.PackageURL
 import dev.vulnlog.lib.core.canonical
 import dev.vulnlog.lib.core.vex.deriveReleaseVexStatuses
 import dev.vulnlog.lib.core.vex.filterReleasePurlsMatchingVulnerabilityEntryTags
@@ -11,7 +10,6 @@ import dev.vulnlog.lib.finding.FindingSeverity
 import dev.vulnlog.lib.finding.Rule
 import dev.vulnlog.lib.finding.ValidationFinding
 import dev.vulnlog.lib.model.Disposition
-import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.ReleaseEntry
 import dev.vulnlog.lib.model.ReporterType
 import dev.vulnlog.lib.model.Severity
@@ -335,7 +333,7 @@ private fun validateReleasesDeclarePurls(file: VulnlogFile): List<ValidationFind
 private fun validateReleasePurlsAreVersioned(file: VulnlogFile): List<ValidationFinding> =
     file.releases.flatMap { release ->
         release.purls
-            .filterNot { entry -> entry.purl.hasVersion() }
+            .filter { entry -> entry.purl.version == null }
             .map { entry ->
                 ValidationFinding(
                     severity = FindingSeverity.WARNING,
@@ -347,8 +345,6 @@ private fun validateReleasePurlsAreVersioned(file: VulnlogFile): List<Validation
                 )
             }
     }
-
-private fun Purl.hasVersion(): Boolean = !PackageURL(value).version.isNullOrEmpty()
 
 private fun validateVulnerabilitiesAreDated(file: VulnlogFile): List<ValidationFinding> {
     if (file.releases.none { release -> release.purls.isNotEmpty() }) return emptyList()

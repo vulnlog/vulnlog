@@ -3,50 +3,14 @@
 
 package dev.vulnlog.lib.model
 
-sealed interface Purl {
-    val value: String
-
-    data class Cargo(
-        override val value: String,
-    ) : Purl
-
-    data class Deb(
-        override val value: String,
-    ) : Purl
-
-    data class Docker(
-        override val value: String,
-    ) : Purl
-
-    data class Gem(
-        override val value: String,
-    ) : Purl
-
-    data class Generic(
-        override val value: String,
-    ) : Purl
-
-    data class Golang(
-        override val value: String,
-    ) : Purl
-
-    data class Maven(
-        override val value: String,
-    ) : Purl
-
-    data class Npm(
-        override val value: String,
-    ) : Purl
-
-    data class Nuget(
-        override val value: String,
-    ) : Purl
-
-    data class Pypi(
-        override val value: String,
-    ) : Purl
-
-    data class Rpm(
-        override val value: String,
-    ) : Purl
-}
+/**
+ * A package URL (PURL), as [value] in canonical form and split into the parts a report shows. The parts never
+ * contradict [value], because only the parser builds a PURL from a document.
+ */
+data class Purl(
+    val value: String,
+    val ecosystem: Ecosystem,
+    val namespace: String?,
+    val name: String,
+    val version: String?,
+)

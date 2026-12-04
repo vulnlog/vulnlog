@@ -6,9 +6,9 @@ package dev.vulnlog.lib.codec.openvex
 import dev.vulnlog.lib.codec.openvex.dto.OpenVexStatementDto
 import dev.vulnlog.lib.core.vex.openvex.buildOpenVexDocument
 import dev.vulnlog.lib.fixtures.cve
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.fixtures.release
 import dev.vulnlog.lib.model.Project
-import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.vex.Remediation
 import dev.vulnlog.lib.model.vex.VexStatus
 import dev.vulnlog.lib.model.vex.openvex.OpenVexDocumentId
@@ -39,7 +39,7 @@ private fun statement(
     OpenVexStatement(
         vulnerability = OpenVexVulnerability(cve("CVE-2026-1111"), aliases = emptyList(), description = null),
         timestamp = timestamp,
-        products = listOf(Purl.Maven("pkg:maven/com.acme/app@1.0.0")),
+        products = listOf(purl("pkg:maven/com.acme/app@1.0.0")),
         subcomponents = emptyList(),
         status = status,
     )

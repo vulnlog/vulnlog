@@ -4,6 +4,7 @@
 package dev.vulnlog.lib.codec.suppression.dependencycheck
 
 import dev.vulnlog.lib.codec.suppression.SuppressionEncoder
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.VulnId
 import dev.vulnlog.lib.model.suppression.SuppressionEntry
@@ -88,8 +89,8 @@ class DependencyCheckSuppressionEncoderTest :
         test("writes one schema-valid suppress element for each package of an entry") {
             val packages =
                 listOf(
-                    Purl.Maven("pkg:maven/org.apache.commons/commons-text@1.9"),
-                    Purl.Maven("pkg:maven/org.apache.commons/commons-text@1.8"),
+                    purl("pkg:maven/org.apache.commons/commons-text@1.9"),
+                    purl("pkg:maven/org.apache.commons/commons-text@1.8"),
                 )
             val entry = SuppressionEntry(VulnId.Cve("CVE-2022-42889"), reason = "not reachable", packages = packages)
             val list = SuppressionList(SuppressionFormat.DependencyCheck, setOf(entry))
@@ -105,8 +106,8 @@ class DependencyCheckSuppressionEncoderTest :
         }
 
         test("a PURL with a version matches that exact PURL") {
-            val purl = Purl.Deb("pkg:deb/debian/libssl3@3.0.11-1?arch=amd64&distro=debian-12")
-            val list = SuppressionList(SuppressionFormat.DependencyCheck, setOf(suppressedIn(purl)))
+            val libssl = purl("pkg:deb/debian/libssl3@3.0.11-1?arch=amd64&distro=debian-12")
+            val list = SuppressionList(SuppressionFormat.DependencyCheck, setOf(suppressedIn(libssl)))
 
             val xml = SuppressionEncoder.encode(list)
 
@@ -129,7 +130,7 @@ class DependencyCheckSuppressionEncoderTest :
         ).forEach { (versionless, found, otherPackage) ->
             test("a PURL without a version becomes a pattern that matches every version: $versionless") {
                 val list =
-                    SuppressionList(SuppressionFormat.DependencyCheck, setOf(suppressedIn(Purl.Generic(versionless))))
+                    SuppressionList(SuppressionFormat.DependencyCheck, setOf(suppressedIn(purl(versionless))))
 
                 val xml = SuppressionEncoder.encode(list)
 
@@ -158,8 +159,8 @@ class DependencyCheckSuppressionEncoderTest :
         test("GHSA writes one schema-valid suppression with notes and expiry for each package") {
             val packages =
                 listOf(
-                    Purl.Maven("pkg:maven/org.apache.commons/commons-text@1.9"),
-                    Purl.Maven("pkg:maven/org.apache.commons/commons-text@1.8"),
+                    purl("pkg:maven/org.apache.commons/commons-text@1.9"),
+                    purl("pkg:maven/org.apache.commons/commons-text@1.8"),
                 )
             val entry =
                 SuppressionEntry(
@@ -204,7 +205,7 @@ class DependencyCheckSuppressionEncoderTest :
         ).forEach { (versionless, found, otherPackage) ->
             test("GHSA retains versionless package matching without making its ID a regex: $versionless") {
                 val entry =
-                    SuppressionEntry(VulnId.Ghsa("GHSA-aaaa-bbbb-cccc"), packages = listOf(Purl.Generic(versionless)))
+                    SuppressionEntry(VulnId.Ghsa("GHSA-aaaa-bbbb-cccc"), packages = listOf(purl(versionless)))
                 val list = SuppressionList(SuppressionFormat.DependencyCheck, setOf(entry))
 
                 val xml = SuppressionEncoder.encode(list)

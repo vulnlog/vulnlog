@@ -3,7 +3,7 @@
 
 package dev.vulnlog.lib.codec.suppression
 
-import dev.vulnlog.lib.model.Purl
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.model.VulnId
 import dev.vulnlog.lib.model.suppression.SuppressionEntry
 import dev.vulnlog.lib.model.suppression.SuppressionFormat
@@ -41,8 +41,8 @@ class SuppressionGoldenTest :
                             EXPIRY,
                             SHORT_REASON,
                             listOf(
-                                Purl.Maven("pkg:maven/org.apache.commons/commons-text@1.9"),
-                                Purl.Deb("pkg:deb/debian/libssl3?arch=amd64&distro=debian-12"),
+                                purl("pkg:maven/org.apache.commons/commons-text@1.9"),
+                                purl("pkg:deb/debian/libssl3?arch=amd64&distro=debian-12"),
                             ),
                         ),
                         SuppressionEntry(VulnId.Cve("CVE-2026-2222"), reason = "Used only for tests & build tooling."),
@@ -68,13 +68,13 @@ class SuppressionGoldenTest :
                                 reason = SHORT_REASON,
                                 packages =
                                     listOf(
-                                        Purl.Maven("pkg:maven/org.apache.commons/commons-text@1.9"),
-                                        Purl.Deb("pkg:deb/debian/libssl3@3.0.11-1?arch=amd64&distro=debian-12"),
+                                        purl("pkg:maven/org.apache.commons/commons-text@1.9"),
+                                        purl("pkg:deb/debian/libssl3@3.0.11-1?arch=amd64&distro=debian-12"),
                                     ),
                             ),
                             SuppressionEntry(
                                 id = VulnId.Ghsa("GHSA-aaaa-bbbb-cccc"),
-                                packages = listOf(Purl.Maven("pkg:maven/ch.qos.logback/logback-core@1.5.12")),
+                                packages = listOf(purl("pkg:maven/ch.qos.logback/logback-core@1.5.12")),
                                 reason = LONG_REASON,
                             ),
                         ),

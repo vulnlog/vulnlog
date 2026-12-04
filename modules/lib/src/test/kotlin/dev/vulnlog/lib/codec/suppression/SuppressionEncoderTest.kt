@@ -3,7 +3,7 @@
 
 package dev.vulnlog.lib.codec.suppression
 
-import dev.vulnlog.lib.model.Purl
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.model.ReporterType
 import dev.vulnlog.lib.model.VulnId
 import dev.vulnlog.lib.model.suppression.SuppressionEntry
@@ -40,7 +40,7 @@ class SuppressionEncoderTest :
                 SuppressionEntry(
                     VulnId.Cve("CVE-2022-42889"),
                     reason = "not reachable",
-                    packages = listOf(Purl.Maven("pkg:maven/org.apache.commons/commons-text@1.9")),
+                    packages = listOf(purl("pkg:maven/org.apache.commons/commons-text@1.9")),
                 )
             val list = SuppressionList(SuppressionFormat.Generic(ReporterType.GRYPE), setOf(entry))
 

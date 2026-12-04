@@ -3,6 +3,7 @@
 
 package dev.vulnlog.lib.core.suppression
 
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.ReporterType
@@ -20,7 +21,7 @@ import java.time.LocalDate
 
 private val CVE = VulnId.Cve("CVE-2024-0001")
 private val EXPIRY = LocalDate.of(2026, 12, 31)
-private val COMMONS_TEXT = Purl.Maven("pkg:maven/org.apache.commons/commons-text@1.9")
+private val COMMONS_TEXT = purl("pkg:maven/org.apache.commons/commons-text@1.9")
 
 private fun suppressed(
     id: VulnId = CVE,

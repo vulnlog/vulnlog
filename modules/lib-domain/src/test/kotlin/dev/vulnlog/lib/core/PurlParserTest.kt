@@ -4,80 +4,64 @@
 package dev.vulnlog.lib.core
 
 import com.github.packageurl.PackageURL
+import dev.vulnlog.lib.model.Ecosystem
 import dev.vulnlog.lib.model.Purl
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.types.shouldBeInstanceOf
 
 class PurlParserTest :
     FunSpec({
 
-        context("PURL type mapping") {
-            test("cargo type maps to Purl.Cargo") {
-                parsePurl(PackageURL("pkg:cargo/rand@0.8.5")).shouldBeInstanceOf<Purl.Cargo>()
-            }
+        test("a PURL with a namespace splits into all its parts") {
+            val purl = PackageURL("pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1")
 
-            test("deb type maps to Purl.Deb") {
-                parsePurl(PackageURL("pkg:deb/debian/curl@7.50.3-1")).shouldBeInstanceOf<Purl.Deb>()
-            }
+            val parsed = parsePurl(purl)
 
-            test("docker type maps to Purl.Docker") {
-                parsePurl(PackageURL("pkg:docker/nginx@1.25.0")).shouldBeInstanceOf<Purl.Docker>()
-            }
-
-            test("gem type maps to Purl.Gem") {
-                parsePurl(PackageURL("pkg:gem/rails@7.1.0")).shouldBeInstanceOf<Purl.Gem>()
-            }
-
-            test("generic type maps to Purl.Generic") {
-                parsePurl(PackageURL("pkg:generic/openssl@3.0.0")).shouldBeInstanceOf<Purl.Generic>()
-            }
-
-            test("golang type maps to Purl.Golang") {
-                parsePurl(PackageURL("pkg:golang/github.com/gin-gonic/gin@1.9.0")).shouldBeInstanceOf<Purl.Golang>()
-            }
-
-            test("maven type maps to Purl.Maven") {
-                parsePurl(
-                    PackageURL("pkg:maven/org.springframework/spring-core@6.1.0"),
-                ).shouldBeInstanceOf<Purl.Maven>()
-            }
-
-            test("npm type maps to Purl.Npm") {
-                parsePurl(PackageURL("pkg:npm/lodash@4.17.21")).shouldBeInstanceOf<Purl.Npm>()
-            }
-
-            test("nuget type maps to Purl.Nuget") {
-                parsePurl(PackageURL("pkg:nuget/Newtonsoft.Json@13.0.1")).shouldBeInstanceOf<Purl.Nuget>()
-            }
-
-            test("pypi type maps to Purl.Pypi") {
-                parsePurl(PackageURL("pkg:pypi/requests@2.31.0")).shouldBeInstanceOf<Purl.Pypi>()
-            }
-
-            test("rpm type maps to Purl.Rpm") {
-                parsePurl(PackageURL("pkg:rpm/redhat/openssl@3.0.0")).shouldBeInstanceOf<Purl.Rpm>()
-            }
-
-            test("unknown type falls back to Purl.Generic") {
-                parsePurl(PackageURL("pkg:bitbucket/birko/foobar@1.0")).shouldBeInstanceOf<Purl.Generic>()
-            }
+            parsed shouldBe
+                Purl(
+                    value = "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1",
+                    ecosystem = Ecosystem("maven"),
+                    namespace = "org.apache.logging.log4j",
+                    name = "log4j-core",
+                    version = "2.14.1",
+                )
         }
 
-        context("PURL value is canonicalized") {
-            test("maven purl stores the canonicalized string") {
-                val purl = PackageURL("pkg:maven/org.apache.log4j/log4j-core@2.14.1")
-                parsePurl(purl).value shouldBe purl.canonicalize()
-            }
+        test("a PURL without a namespace or version leaves both null") {
+            val purl = PackageURL("pkg:npm/lodash")
 
-            test("npm purl stores the canonicalized string") {
-                val purl = PackageURL("pkg:npm/express@4.18.2")
-                parsePurl(purl).value shouldBe purl.canonicalize()
-            }
+            val parsed = parsePurl(purl)
 
-            test("cargo purl stores the canonicalized string") {
-                val purl = PackageURL("pkg:cargo/tokio@1.35.0")
-                parsePurl(purl).value shouldBe purl.canonicalize()
+            parsed shouldBe
+                Purl(
+                    value = "pkg:npm/lodash",
+                    ecosystem = Ecosystem("npm"),
+                    namespace = null,
+                    name = "lodash",
+                    version = null,
+                )
+        }
+
+        test("the value is the canonical form, qualifiers included") {
+            val purl = PackageURL("pkg:deb/debian/curl@7.50.3-1?distro=jessie&arch=i386")
+
+            val parsed = parsePurl(purl)
+
+            parsed.value shouldBe "pkg:deb/debian/curl@7.50.3-1?arch=i386&distro=jessie"
+        }
+
+        listOf(
+            "pkg:apk/alpine/musl@1.2.6-r2" to "apk",
+            "pkg:bitbucket/birko/foobar@1.0" to "bitbucket",
+            "pkg:golang/github.com/gin-gonic/gin@1.9.0" to "golang",
+            "pkg:oci/app?repository_url=ghcr.io/acme/app&tag=1.0.0" to "oci",
+        ).forEach { (value, ecosystem) ->
+            test("the ecosystem of $value is $ecosystem") {
+                val purl = PackageURL(value)
+
+                val parsed = parsePurl(purl)
+
+                parsed.ecosystem shouldBe Ecosystem(ecosystem)
             }
         }
     })

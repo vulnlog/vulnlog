@@ -8,6 +8,7 @@ import dev.vulnlog.lib.core.vex.openvex.collectOpenVexStatements
 import dev.vulnlog.lib.fixtures.cve
 import dev.vulnlog.lib.fixtures.ghsa
 import dev.vulnlog.lib.fixtures.mavenPurlEntry
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.fixtures.release
 import dev.vulnlog.lib.fixtures.releaseEntry
 import dev.vulnlog.lib.fixtures.report
@@ -16,7 +17,6 @@ import dev.vulnlog.lib.fixtures.tag
 import dev.vulnlog.lib.fixtures.vulnerability
 import dev.vulnlog.lib.fixtures.vulnlogFile
 import dev.vulnlog.lib.model.Project
-import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.ReporterType
 import dev.vulnlog.lib.model.Severity
 import dev.vulnlog.lib.model.Verdict
@@ -75,7 +75,7 @@ private val file: VulnlogFile =
                     aliases = listOf(ghsa("GHSA-jfh8-c2jp-5v3q")),
                     releases = listOf(releaseV1),
                     description = "Remote code execution in example-lib",
-                    packages = listOf(Purl.Npm("pkg:npm/example-lib@2.3.0")),
+                    packages = listOf(purl("pkg:npm/example-lib@2.3.0")),
                     reports = listOf(report(ReporterType.TRIVY, at = LocalDate.of(2026, 4, 1))),
                     analyzedAt = LocalDate.of(2026, 4, 6),
                     verdict = Verdict.NotAffected(VexJustification.VULNERABLE_CODE_NOT_IN_EXECUTE_PATH),
@@ -86,7 +86,7 @@ private val file: VulnlogFile =
                     tags = listOf(tag("app")),
                     releases = listOf(releaseV1),
                     description = "Denial of service in example-parser",
-                    packages = listOf(Purl.Npm("pkg:npm/example-parser@1.0.0")),
+                    packages = listOf(purl("pkg:npm/example-parser@1.0.0")),
                     reports = listOf(report(ReporterType.TRIVY, at = LocalDate.of(2026, 4, 7))),
                     verdict = Verdict.Affected(Severity.CRITICAL),
                     analysis = "The parser is reachable from the upload endpoint.",

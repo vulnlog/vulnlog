@@ -4,8 +4,8 @@
 package dev.vulnlog.lib.document
 
 import dev.vulnlog.lib.document.yaml.YamlWriter
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.model.Project
-import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.ReleaseEntry
 import dev.vulnlog.lib.model.ReporterType
@@ -102,7 +102,7 @@ class AddTest :
                 val options =
                     DEFAULT_OPTIONS.copy(
                         releases = setOf(Release("1.0.0")),
-                        packages = setOf(Purl.Npm("pkg:npm/example-lib@2.3.0")),
+                        packages = setOf(purl("pkg:npm/example-lib@2.3.0")),
                         tags = setOf(Tag("frontend")),
                         reporters = setOf(ReporterType.TRIVY),
                     )
@@ -287,7 +287,7 @@ class AddTest :
                     )
                 val options =
                     DEFAULT_OPTIONS.copy(
-                        packages = setOf(Purl.Npm("pkg:npm/new-lib@2.0.0"), Purl.Npm("pkg:npm/old-lib@1.0.0")),
+                        packages = setOf(purl("pkg:npm/new-lib@2.0.0"), purl("pkg:npm/old-lib@1.0.0")),
                     )
 
                 val edit = addVulnerabilityToFile(destination, options, TODAY)
@@ -385,7 +385,7 @@ class AddTest :
                             """.trimMargin(),
                         ),
                     )
-                val options = DEFAULT_OPTIONS.copy(packages = setOf(Purl.Npm("pkg:npm/lib@1.0.0")))
+                val options = DEFAULT_OPTIONS.copy(packages = setOf(purl("pkg:npm/lib@1.0.0")))
 
                 val edit = addVulnerabilityToFile(destination, options, TODAY)
 
@@ -410,7 +410,7 @@ class AddTest :
                             """.trimMargin(),
                         ),
                     )
-                val options = DEFAULT_OPTIONS.copy(packages = setOf(Purl.Npm("pkg:npm/lib@1.0.0")))
+                val options = DEFAULT_OPTIONS.copy(packages = setOf(purl("pkg:npm/lib@1.0.0")))
 
                 val edit = addVulnerabilityToFile(destination, options, TODAY)
 
