@@ -6,17 +6,21 @@ package dev.vulnlog.lib.codec.impact
 import dev.vulnlog.lib.codec.impact.dto.FilterDto
 import dev.vulnlog.lib.codec.impact.dto.ImpactEntryDto
 import dev.vulnlog.lib.codec.impact.dto.ImpactReportDto
+import dev.vulnlog.lib.codec.impact.dto.PackageDto
 import dev.vulnlog.lib.codec.report.formatGeneratedAt
 import dev.vulnlog.lib.codec.report.labelJustification
+import dev.vulnlog.lib.codec.report.labelPackageName
 import dev.vulnlog.lib.codec.report.labelSeverity
 import dev.vulnlog.lib.codec.report.labelVerdict
 import dev.vulnlog.lib.codec.report.sortInDeclaredOrder
+import dev.vulnlog.lib.codec.report.sortPackages
 import dev.vulnlog.lib.codec.report.sortTagValues
 import dev.vulnlog.lib.codec.report.sortVulnIdValues
 import dev.vulnlog.lib.codec.report.toProjectDto
 import dev.vulnlog.lib.core.canonical
 import dev.vulnlog.lib.core.filter.ResolvedFilter
 import dev.vulnlog.lib.core.reporting.ImpactReport
+import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.reporting.ImpactEntry
 
@@ -58,8 +62,17 @@ internal object ImpactReportMapper {
             disposition = entry.disposition?.let { canonical(it) },
             justification = labelJustification(entry.impact),
             description = entry.shortDescription,
+            packages = sortPackages(entry.packages).map(::toPackageDto),
             analysis = entry.analysis,
             releases = entry.reportFor.map { it.value },
             fixedIn = entry.fixedIn.map { it.value },
+        )
+
+    private fun toPackageDto(purl: Purl): PackageDto =
+        PackageDto(
+            purl = purl.value,
+            ecosystem = purl.ecosystem.value,
+            name = labelPackageName(purl),
+            version = purl.version,
         )
 }

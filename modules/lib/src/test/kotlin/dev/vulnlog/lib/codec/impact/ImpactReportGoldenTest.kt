@@ -6,6 +6,7 @@ package dev.vulnlog.lib.codec.impact
 import dev.vulnlog.lib.codec.readOrUpdateGolden
 import dev.vulnlog.lib.core.filter.ResolvedFilter
 import dev.vulnlog.lib.core.reporting.ImpactReport
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.model.Disposition
 import dev.vulnlog.lib.model.Project
 import dev.vulnlog.lib.model.Release
@@ -54,6 +55,7 @@ private fun goldenFixture() =
                     state = WorkState.OPEN,
                     aliases = setOf(VulnId.Ghsa("GHSA-aaaa-bbbb-cccc")),
                     shortDescription = "Critical RCE in example-lib",
+                    packages = setOf(purl("pkg:npm/example-lib@2.3.0"), purl("pkg:npm/%40acme/example-lib-core@2.3.0")),
                     impact = Impact.Affected(Severity.CRITICAL),
                     disposition = Disposition.WILL_FIX,
                     analysis = "Confirmed exploitable on the public ingress path; patch in progress.",
@@ -65,6 +67,7 @@ private fun goldenFixture() =
                     state = WorkState.NOT_APPLICABLE,
                     aliases = emptySet(),
                     shortDescription = null,
+                    packages = setOf(purl("pkg:maven/com.acme/xml-utils@1.4.0")),
                     impact = Impact.NotAffected(VexJustification.VULNERABLE_CODE_NOT_IN_EXECUTE_PATH),
                     disposition = null,
                     analysis = null,
@@ -76,6 +79,7 @@ private fun goldenFixture() =
                     state = WorkState.RESOLVED,
                     aliases = emptySet(),
                     shortDescription = "DoS via large payload",
+                    packages = setOf(purl("pkg:deb/debian/libssl3@3.0.11-1?arch=amd64")),
                     impact = Impact.Affected(Severity.MEDIUM),
                     disposition = null,
                     analysis = "Mitigated by request size limits at the edge.",
@@ -87,6 +91,7 @@ private fun goldenFixture() =
                     state = WorkState.ACCEPTED,
                     aliases = emptySet(),
                     shortDescription = "Prototype pollution in a build-time helper",
+                    packages = setOf(purl("pkg:npm/build-helper@0.9.1")),
                     impact = Impact.Affected(Severity.HIGH),
                     disposition = Disposition.WONT_FIX,
                     analysis = "Build-time only; no upstream fix and no runtime exposure.",
@@ -98,6 +103,7 @@ private fun goldenFixture() =
                     state = WorkState.UNDER_INVESTIGATION,
                     aliases = emptySet(),
                     shortDescription = "Unbounded recursion in the XML parser",
+                    packages = emptySet(),
                     impact = Impact.Unknown,
                     disposition = null,
                     analysis = null,

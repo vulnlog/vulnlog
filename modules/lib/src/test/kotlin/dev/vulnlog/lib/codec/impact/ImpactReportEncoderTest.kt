@@ -5,8 +5,10 @@ package dev.vulnlog.lib.codec.impact
 
 import dev.vulnlog.lib.core.filter.ResolvedFilter
 import dev.vulnlog.lib.core.reporting.ImpactReport
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.model.Disposition
 import dev.vulnlog.lib.model.Project
+import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.ReporterType
 import dev.vulnlog.lib.model.Severity
@@ -42,11 +44,13 @@ private fun entry(
     releases: Set<Release> = setOf(Release("1.0.0")),
     fixedIn: Set<Release> = emptySet(),
     description: String? = "RCE in example-lib",
+    packages: Set<Purl> = emptySet(),
 ) = ImpactEntry(
     primaryId = primaryId,
     state = state,
     aliases = aliases,
     shortDescription = description,
+    packages = packages,
     impact = impact,
     disposition = disposition,
     analysis = analysis,
@@ -220,6 +224,20 @@ class ImpactReportEncoderTest :
                 json["fixed_in"].texts() shouldContainExactly listOf("1.1.0", "2.0.1")
             }
 
+            test("writes each package as PURL, ecosystem, readable name and version") {
+                val packages = setOf(purl("pkg:npm/lodash@4.17.20"), purl("pkg:maven/com.google.guava/guava"))
+
+                val json = report(listOf(entry(packages = packages))).json()["entries"][0]["packages"]
+
+                json shouldBe
+                    readJson(
+                        """[{"purl":"pkg:maven/com.google.guava/guava","ecosystem":"maven",""" +
+                            """"name":"com.google.guava:guava","version":null},""" +
+                            """{"purl":"pkg:npm/lodash@4.17.20","ecosystem":"npm",""" +
+                            """"name":"lodash","version":"4.17.20"}]""",
+                    )
+            }
+
             test("names the applied filter under its canonical tokens, in declared order, the tags and IDs sorted") {
                 val filter =
                     ResolvedFilter(
@@ -348,6 +366,27 @@ class ImpactReportEncoderTest :
                     )
             }
 
+            test("counts the entries by the ecosystems of their packages, adding up to the total") {
+                val entries =
+                    listOf(
+                        entry(packages = setOf(purl("pkg:npm/a@1.0.0"), purl("pkg:npm/b@1.0.0"))),
+                        entry(packages = setOf(purl("pkg:npm/d@1.0.0"))),
+                        entry(packages = setOf(purl("pkg:npm/c@1.0.0"), purl("pkg:apk/alpine/musl@1.2.6-r2"))),
+                        entry(packages = setOf(purl("pkg:maven/org.example/lib@1.0.0"))),
+                        entry(packages = emptySet()),
+                    )
+
+                val counts = overview(report(entries).table())
+
+                counts["Ecosystem"] shouldBe "2 npm, 1 apk + npm, 1 maven, 1 without packages"
+            }
+
+            test("leaves out the ecosystem count when no entry names a package") {
+                val counts = overview(report(listOf(entry())).table())
+
+                counts.containsKey("Ecosystem") shouldBe false
+            }
+
             test("groups the entries under one heading per state, in report order") {
                 val entries =
                     listOf(
@@ -379,13 +418,16 @@ class ImpactReportEncoderTest :
                 ids(entry) shouldContainExactly listOf("CVE-2026-1234", "GHSA-abcd-1234-efgh")
             }
 
-            test("writes the description and the analysis beside the IDs, under the facts, as paragraphs") {
-                val entry =
-                    singleEntry(
-                        report(listOf(entry(description = "RCE in example-lib", analysis = "Reachable"))).table(),
-                    )
+            test("writes the description, the packages and the analysis under the facts, as paragraphs") {
+                val packages = setOf(purl("pkg:npm/lodash@4.17.20"), purl("pkg:maven/org.example/lib"))
+                val described = entry(description = "RCE in example-lib", packages = packages, analysis = "Reachable")
 
-                paragraphs(entry) shouldBe "RCE in example-lib\n\nAnalysis: Reachable"
+                val entry = singleEntry(report(listOf(described)).table())
+
+                paragraphs(entry) shouldBe
+                    "RCE in example-lib\n\n" +
+                    "Packages: org.example:lib (maven), lodash 4.17.20 (npm)\n\n" +
+                    "Analysis: Reachable"
             }
 
             test("gives the justification of an entry not affected under its impact, not among the paragraphs") {

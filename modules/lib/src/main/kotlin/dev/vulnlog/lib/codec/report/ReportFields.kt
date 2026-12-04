@@ -6,10 +6,15 @@ package dev.vulnlog.lib.codec.report
 import dev.vulnlog.lib.codec.report.dto.ProjectDto
 import dev.vulnlog.lib.core.canonical
 import dev.vulnlog.lib.core.reporting.severityOf
+import dev.vulnlog.lib.model.Ecosystem
 import dev.vulnlog.lib.model.Project
+import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.reporting.Impact
 import java.time.Instant
 import java.time.temporal.ChronoUnit
+
+// Their namespace names the distribution, not the package, so people know these packages by name alone.
+private val DISTRIBUTION_ECOSYSTEMS = listOf("alpm", "apk", "deb", "rpm").map(::Ecosystem).toSet()
 
 /*
  * The fields every report writes the same way, so a tool that reads one report also reads the other.
@@ -49,3 +54,23 @@ internal fun labelJustification(impact: Impact): String? =
         is Impact.NotAffected -> canonical(impact.justification)
         is Impact.Affected, Impact.Unknown -> null
     }
+
+/** The package name as its ecosystem writes it, such as `org.example:lib` for Maven or `@scope/lib` for npm. */
+internal fun labelPackageName(purl: Purl): String =
+    when {
+        purl.namespace == null || purl.ecosystem in DISTRIBUTION_ECOSYSTEMS -> purl.name
+        purl.ecosystem == Ecosystem("maven") -> "${purl.namespace}:${purl.name}"
+        else -> "${purl.namespace}/${purl.name}"
+    }
+
+/**
+ * Packages in a stable order, so the same input always gives the same report. By ecosystem, then by the name a reader
+ * sees, not by the PURL, where `musl-utils@` sorts before `musl@` because `-` comes before `@`.
+ */
+internal fun sortPackages(packages: Set<Purl>): List<Purl> =
+    packages.sortedWith(
+        compareBy<Purl> { it.ecosystem.value }
+            .thenBy { labelPackageName(it) }
+            .thenBy(nullsFirst()) { it.version }
+            .thenBy { it.value },
+    )

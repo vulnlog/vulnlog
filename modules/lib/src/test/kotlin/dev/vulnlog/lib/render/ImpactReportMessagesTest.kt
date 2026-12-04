@@ -31,6 +31,7 @@ private fun entry(release: String) =
         primaryId = VulnId.Cve("CVE-2026-0001"),
         aliases = emptySet(),
         shortDescription = null,
+        packages = emptySet(),
         impact = Impact.Affected(Severity.HIGH),
         disposition = null,
         analysis = null,

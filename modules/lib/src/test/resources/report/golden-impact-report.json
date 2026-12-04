@@ -26,6 +26,17 @@
     "disposition" : "will fix",
     "justification" : null,
     "description" : "Critical RCE in example-lib",
+    "packages" : [ {
+      "purl" : "pkg:npm/%40acme/example-lib-core@2.3.0",
+      "ecosystem" : "npm",
+      "name" : "@acme/example-lib-core",
+      "version" : "2.3.0"
+    }, {
+      "purl" : "pkg:npm/example-lib@2.3.0",
+      "ecosystem" : "npm",
+      "name" : "example-lib",
+      "version" : "2.3.0"
+    } ],
     "analysis" : "Confirmed exploitable on the public ingress path; patch in progress.",
     "releases" : [ "1.0.0", "1.1.0" ],
     "fixed_in" : [ "1.2.0" ]
@@ -38,6 +49,7 @@
     "disposition" : null,
     "justification" : null,
     "description" : "Unbounded recursion in the XML parser",
+    "packages" : [ ],
     "analysis" : null,
     "releases" : [ "1.1.0" ],
     "fixed_in" : [ ]
@@ -50,6 +62,12 @@
     "disposition" : "wont fix",
     "justification" : null,
     "description" : "Prototype pollution in a build-time helper",
+    "packages" : [ {
+      "purl" : "pkg:npm/build-helper@0.9.1",
+      "ecosystem" : "npm",
+      "name" : "build-helper",
+      "version" : "0.9.1"
+    } ],
     "analysis" : "Build-time only; no upstream fix and no runtime exposure.",
     "releases" : [ "1.1.0" ],
     "fixed_in" : [ ]
@@ -62,6 +80,12 @@
     "disposition" : null,
     "justification" : null,
     "description" : "DoS via large payload",
+    "packages" : [ {
+      "purl" : "pkg:deb/debian/libssl3@3.0.11-1?arch=amd64",
+      "ecosystem" : "deb",
+      "name" : "libssl3",
+      "version" : "3.0.11-1"
+    } ],
     "analysis" : "Mitigated by request size limits at the edge.",
     "releases" : [ "1.0.0" ],
     "fixed_in" : [ "1.0.1" ]
@@ -74,6 +98,12 @@
     "disposition" : null,
     "justification" : "vulnerable code not in execute path",
     "description" : null,
+    "packages" : [ {
+      "purl" : "pkg:maven/com.acme/xml-utils@1.4.0",
+      "ecosystem" : "maven",
+      "name" : "com.acme:xml-utils",
+      "version" : "1.4.0"
+    } ],
     "analysis" : null,
     "releases" : [ "1.1.0" ],
     "fixed_in" : [ ]

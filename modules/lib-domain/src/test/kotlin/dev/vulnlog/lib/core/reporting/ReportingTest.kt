@@ -3,10 +3,12 @@
 
 package dev.vulnlog.lib.core.reporting
 
+import dev.vulnlog.lib.fixtures.purl
 import dev.vulnlog.lib.fixtures.vulnerability
 import dev.vulnlog.lib.fixtures.vulnlogFile
 import dev.vulnlog.lib.model.Disposition
 import dev.vulnlog.lib.model.Project
+import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.Resolution
 import dev.vulnlog.lib.model.Severity
@@ -43,11 +45,13 @@ private fun impactEntry(
     reportFor: Set<Release> = setOf(releaseV1),
     fixedIn: Set<Release> = emptySet(),
     shortDescription: String? = null,
+    packages: Set<Purl> = emptySet(),
 ) = ImpactEntry(
     primaryId = primaryId,
     state = state,
     aliases = aliases,
     shortDescription = shortDescription,
+    packages = packages,
     impact = impact,
     disposition = disposition,
     analysis = analysis,
@@ -67,6 +71,14 @@ class ReportingTest :
 
                 entry.primaryId shouldBe cve1
                 entry.aliases shouldBe setOf(ghsa1)
+            }
+
+            test("carries the packages") {
+                val packages = listOf(purl("pkg:npm/lodash@4.17.20"), purl("pkg:apk/alpine/musl@1.2.6-r2"))
+
+                val entry = collected(vulnerability(id = cve1, packages = packages))
+
+                entry.packages shouldBe packages.toSet()
             }
 
             test("takes the fix release from the resolution, and none without one") {
@@ -108,12 +120,14 @@ class ReportingTest :
 
         context("mergeImpactEntries") {
 
-            test("merges the rows of one vulnerability, uniting aliases, releases and fixes") {
+            test("merges the rows of one vulnerability, uniting aliases, packages, releases and fixes") {
+                val lodash = purl("pkg:npm/lodash@4.17.20")
+                val musl = purl("pkg:apk/alpine/musl@1.2.6-r2")
                 val entries =
                     listOf(
-                        impactEntry(reportFor = setOf(releaseV1), fixedIn = setOf(releaseV1)),
+                        impactEntry(reportFor = setOf(releaseV1), fixedIn = setOf(releaseV1), packages = setOf(lodash)),
                         impactEntry(aliases = setOf(ghsa1), reportFor = setOf(releaseV2), fixedIn = setOf(releaseV2)),
-                        impactEntry(reportFor = setOf(releaseV3), fixedIn = setOf(releaseV3)),
+                        impactEntry(reportFor = setOf(releaseV3), fixedIn = setOf(releaseV3), packages = setOf(musl)),
                     )
 
                 val merged = mergeImpactEntries(entries)
@@ -124,6 +138,7 @@ class ReportingTest :
                             aliases = setOf(ghsa1),
                             reportFor = setOf(releaseV1, releaseV2, releaseV3),
                             fixedIn = setOf(releaseV1, releaseV2, releaseV3),
+                            packages = setOf(lodash, musl),
                         ),
                     )
             }
