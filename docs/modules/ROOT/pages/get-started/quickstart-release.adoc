@@ -45,20 +45,20 @@ The report includes 4.3.0 and every earlier release.
 A fix counts only if it shipped in 4.3.0 or earlier.
 
 Open `acme-shop-4.3.0.html` in your browser.
-Under *About*, the *Filter* line reads `as of=4.3.0`.
-Under *Summary*, the *State* line counts 1 _Open_, 1 _Investigating_ (the state `under investigation`), 1 _Accepted_, 1 _Resolved_, and 2 _Not applicable_.
+The _Filters_ of the report show _As of: 4.3.0_.
+In the _Summary_, _State_ counts 1 _Open_, 1 _Under investigation_, 1 _Accepted_, 1 _Resolved_, and 2 _Not applicable_.
 
-Look at the *State* column of the table:
+Look at the state groups of the table:
 
 * `CVE-2022-22965` (Spring4Shell) is _Open_, with severity _Medium_ and disposition _Will fix_.
 Acme Shop is affected and the team plans to fix it, but no release contains the fix yet.
-* `CVE-2023-32681` is _Investigating_.
+* `CVE-2023-32681` is _Under investigation_.
 Nobody has assessed yet whether the vulnerability affects Acme Shop.
 * `CVE-2021-23337` is _Accepted_.
 Acme Shop is affected, and the team accepted the risk instead of fixing it.
-The *Analysis* text explains why.
+The _Analysis_ explains why.
 * `CVE-2021-44228` (Log4Shell) is _Resolved_.
-The *Releases* column shows *Fixed in* 4.3.0.
+Its _Fixed in_ shows 4.3.0.
 * `CVE-2022-42889` and `CVE-2024-3094` are _Not applicable_, because they don't affect Acme Shop.
 
 == Compare with release 4.2.0

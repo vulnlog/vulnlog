@@ -110,7 +110,7 @@ On a small screen, each entry shows as a card.
 
 This is the report for `acme-shop.vl.yaml` without filters:
 
-image::impact-report.png["The impact report of Acme Shop. The About and Summary boxes are above a table with one row for each of the six vulnerabilities. Select the image to open it in full size.",link=self]
+image::impact-report.png["The impact report of Acme Shop. The report details and the summary are above a table with the six vulnerabilities grouped by state. Select the image to open it in full size.",link=self]
 
 === JSON
 

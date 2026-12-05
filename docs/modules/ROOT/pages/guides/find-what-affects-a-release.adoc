@@ -68,7 +68,7 @@ See xref:guides/generate-suppression-files.adoc[Generate suppression files].
 
 == Check the result
 
-* The *About* section of the report shows the release in the *Filter* line, for example `as of=4.3.0`.
+* The _Filters_ of the report show the release, for example _As of: 4.3.0_.
 * Pick an _Open_ entry and check it in the Vulnlog file.
 It has no `resolution`, or its `resolution.in` is a later release.
 
