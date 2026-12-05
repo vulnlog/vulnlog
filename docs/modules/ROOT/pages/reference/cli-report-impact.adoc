@@ -99,8 +99,14 @@ The HTML report is one file that opens offline in a browser.
 It shows:
 
 * The organisation, project, and author, the generation time, the input files, and the filters you applied.
-* A summary with the total number of entries, the number in each state, and the severities of the _Open_ (state `open`) and _Accepted_ (state `accepted`) entries.
-* A table with a row for each entry: its IDs, its state, the details (verdict, severity, disposition, justification, description, and analysis), and the affected releases.
+* A summary with the total number of entries, the number in each state, the severities of the _Open_ (state `open`) and _Accepted_ (state `accepted`) entries, and the number by ecosystem and by reporter, counted as in the table report.
+* A table with the entries grouped by state.
+Each entry has a row with its IDs, impact, disposition, affected releases, fix releases, ecosystems, and first report date.
+Below it are the details: the name and description, the analysis with its date, the resolutions, the packages, the reporters, and the tags.
+
+Each ID links to its public advisory: a CVE to the NVD, a GHSA ID to GitHub, a RUSTSEC ID to the RustSec database, and a Snyk ID to Snyk.
+The report shows dates and times in the language and time zone of your browser.
+On a small screen, each entry shows as a card.
 
 This is the report for `acme-shop.vl.yaml` without filters:
 

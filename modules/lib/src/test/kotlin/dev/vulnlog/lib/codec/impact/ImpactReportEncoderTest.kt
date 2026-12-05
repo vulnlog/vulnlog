@@ -188,7 +188,7 @@ private fun detailLines(entry: EntryBlock): List<String> =
 
 private fun details(entry: EntryBlock): String = detailLines(entry).joinToString("\n")
 
-private fun String.embeddedData(): String = substringAfter("var VULNLOG_DATA = ").substringBefore(";\n")
+private fun String.embeddedData(): String = substringAfter("const VULNLOG_DATA = ").substringBefore(";\n")
 
 class ImpactReportEncoderTest :
     FunSpec({
