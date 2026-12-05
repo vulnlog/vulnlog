@@ -114,6 +114,112 @@ You can now answer the questions people usually ask about Acme Shop:
 * Which risks has the team accepted? One low-severity vulnerability in the admin interface.
 * Is Log4Shell (`CVE-2021-44228`) fixed? Yes, in release 4.3.0. Users of 4.2.0 are still affected.
 
+== Read the report in a terminal
+
+The same report also fits in a terminal.
+Generate it as a table:
+
+[source,bash]
+----
+vulnlog report impact acme-shop.vl.yaml --format table
+----
+
+[source,subs="attributes+"]
+----
+Vulnerability Impact Report: Acme Shop
+Acme Corp, Acme Product Security Team
+
+Generated          2026-06-16 09:30:00 UTC
+Inputs             acme-shop.vl.yaml
+Filter             none
+Vulnlog            {vulnlog-version}
+
+Total              6 entries
+State              1 open, 1 under investigation, 1 accepted, 1 resolved, 2 not applicable
+Open severity      1 medium
+Accepted severity  1 low
+Ecosystem          3 maven, 1 deb, 1 npm, 1 pypi
+Reporter           1 dependency-check, 1 github-dependabot, 1 grype + other, 1 npm-audit, 1 other, 1 trivy
+
+┌─────────────────────┬───────────────────────────────┬─────────────┬──────────────┬──────────┬───────────┬────────────┐
+│ ID                  │ Impact                        │ Disposition │ Releases     │ Fixed in │ Ecosystem │ Reported   │
+╞═════════════════════╧═══════════════════════════════╧═════════════╧══════════════╧══════════╧═══════════╧════════════╡
+│ OPEN (1)                                                                                                             │
+├─────────────────────┬───────────────────────────────┬─────────────┬──────────────┬──────────┬───────────┬────────────┤
+│ CVE-2022-22965      │ medium                        │ will fix    │ 4.2.0, 4.3.0 │          │ maven     │ 2026-04-07 │
+├─────────────────────┴───────────────────────────────┴─────────────┴──────────────┴──────────┴───────────┴────────────┤
+│ Spring4Shell: Remote code execution through data binding in Spring Framework                                         │
+│ Tags        backend, container                                                                                       │
+│ Reporter    trivy                                                                                                    │
+│ Packages    org.springframework:spring-beans 5.3.15                                                                  │
+│ Analysis    Acme Shop runs as a Spring Boot executable JAR on JDK 17. The published exploit needs a WAR deployment   │
+│             on Apache Tomcat, but Spring advises all users to upgrade. (2026-04-08)                                  │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ UNDER INVESTIGATION (1)                                                                                              │
+├─────────────────────┬───────────────────────────────┬─────────────┬──────────────┬──────────┬───────────┬────────────┤
+│ CVE-2023-32681      │ not triaged                   │             │ 4.3.0        │          │ pypi      │ 2026-07-14 │
+├─────────────────────┴───────────────────────────────┴─────────────┴──────────────┴──────────┴───────────┴────────────┤
+│ Proxy-Authorization header leak in requests                                                                          │
+│ Tags        container, worker                                                                                        │
+│ Reporter    github-dependabot                                                                                        │
+│ Packages    requests 2.28.2                                                                                          │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ ACCEPTED (1)                                                                                                         │
+├─────────────────────┬───────────────────────────────┬─────────────┬──────────────┬──────────┬───────────┬────────────┤
+│ CVE-2021-23337      │ low                           │ wont fix    │ 4.2.0, 4.3.0 │          │ npm       │ 2026-03-10 │
+├─────────────────────┴───────────────────────────────┴─────────────┴──────────────┴──────────┴───────────┴────────────┤
+│ Command injection through the template function in lodash                                                            │
+│ Tags        frontend                                                                                                 │
+│ Reporter    npm-audit                                                                                                │
+│ Packages    lodash 4.17.20                                                                                           │
+│ Analysis    The template function is only used in the admin interface, with templates that administrators write.     │
+│             Administrators can already change the shop configuration, so the injection gives them no additional      │
+│             access. The admin interface is removed in Acme Shop 5.0. (2026-03-12)                                    │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ RESOLVED (1)                                                                                                         │
+├─────────────────────┬───────────────────────────────┬─────────────┬──────────────┬──────────┬───────────┬────────────┤
+│ CVE-2021-44228      │ critical                      │ will fix    │ 4.2.0        │ 4.3.0    │ maven     │ 2026-03-10 │
+│ GHSA-jfh8-c2jp-5v3q │                               │             │              │          │           │            │
+├─────────────────────┴───────────────────────────────┴─────────────┴──────────────┴──────────┴───────────┴────────────┤
+│ Log4Shell: Remote code execution through JNDI lookups in Apache Log4j                                                │
+│ Tags        backend, container                                                                                       │
+│ Reporter    grype, other (Customer support request)                                                                  │
+│ Packages    org.apache.logging.log4j:log4j-core 2.14.1                                                               │
+│ Analysis    The server logs the User-Agent header with log4j-core 2.14.1. A crafted header triggers a JNDI lookup    │
+│             and runs attacker-controlled code. (2026-03-11)                                                          │
+│ Resolution  in 4.3.0 on 2026-06-15. Updated log4j-core from 2.14.1 to 2.17.1                                         │
+├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ NOT APPLICABLE (2)                                                                                                   │
+├─────────────────────┬───────────────────────────────┬─────────────┬──────────────┬──────────┬───────────┬────────────┤
+│ CVE-2022-42889      │ not affected                  │             │ 4.2.0, 4.3.0 │          │ maven     │ 2026-05-20 │
+│                     │ vulnerable code not in        │             │              │          │           │            │
+│                     │ execute path                  │             │              │          │           │            │
+├─────────────────────┴───────────────────────────────┴─────────────┴──────────────┴──────────┴───────────┴────────────┤
+│ Text4Shell: Remote code execution through string interpolation in Apache Commons Text                                │
+│ Tags        backend, container                                                                                       │
+│ Reporter    dependency-check                                                                                         │
+│ Packages    org.apache.commons:commons-text 1.9                                                                      │
+│ Analysis    Acme Shop only uses StringEscapeUtils from Commons Text. The server never calls StringSubstitutor, which │
+│             performs the vulnerable interpolation. (2026-05-21)                                                      │
+├─────────────────────┬───────────────────────────────┬─────────────┬──────────────┬──────────┬───────────┬────────────┤
+│ CVE-2024-3094       │ not affected                  │             │ 4.3.0        │          │ deb       │ 2026-07-02 │
+│                     │ vulnerable code not present   │             │              │          │           │            │
+├─────────────────────┴───────────────────────────────┴─────────────┴──────────────┴──────────┴───────────┴────────────┤
+│ XZ Utils backdoor: Backdoor in the liblzma library of XZ Utils                                                       │
+│ Tags        container                                                                                                │
+│ Reporter    other (Customer inquiry)                                                                                 │
+│ Packages    xz-utils 5.4.1                                                                                           │
+│ Analysis    The container image is based on Debian 12, which ships xz-utils 5.4.1. The backdoor is only in the       │
+│             upstream releases 5.6.0 and 5.6.1. (2026-07-02)                                                          │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+----
+
+The table shows the same entries in the same order as the HTML report.
+Each entry has a row of facts, and its details follow below.
+Find Log4Shell: _Fixed in_ shows 4.3.0, as in the HTML report.
+
+In a terminal, the table fits the width of the window and uses colours.
+
 == What you've learned
 
 Now you can:
@@ -121,6 +227,7 @@ Now you can:
 * Check which entries a report covers before you draw conclusions.
 * Read the state of each vulnerability and the team's assessment behind it.
 * Answer common questions about a project from its impact report.
+* Read the report as a table in a terminal.
 
 == Next steps
 
