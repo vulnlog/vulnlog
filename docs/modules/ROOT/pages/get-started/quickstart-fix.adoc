@@ -258,7 +258,7 @@ Wrote: acme-shop-4.3.0.html
 ----
 
 Open `acme-shop-4.3.0.html`.
-Under *About*, the *Filter* line reads `as of=4.3.0`, and `CVE-2022-22965` is _Open_.
+The _Filters_ of the report show _As of: 4.3.0_, and `CVE-2022-22965` is _Open_.
 A fix in a later release doesn't help a user of 4.3.0.
 
 Generate the suppression file again:
