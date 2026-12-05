@@ -118,6 +118,41 @@ class GenerateSuppressionsTest :
             files.map { it.list } shouldContainExactly listOf(SuppressionList(SuppressionFormat.Trivy, emptySet()))
         }
 
+        test("an input without vulnerabilities has nothing to suppress without a reporter filter") {
+            generate(fileWith()).shouldBeInstanceOf<SuppressionOutcome.NothingToSuppress>()
+        }
+
+        test("an input without vulnerabilities gets an empty file for the reporter the filter names") {
+            val files = generate(fileWith(), FilterRequest(reporter = "trivy")).files()
+
+            files.map { it.list } shouldContainExactly listOf(SuppressionList(SuppressionFormat.Trivy, emptySet()))
+        }
+
+        test("a single file takes the empty file of the reporter the filter names") {
+            val files = generate(fileWith(), FilterRequest(reporter = "snyk"), singleFile = true).files()
+
+            files.map { it.list } shouldContainExactly listOf(SuppressionList(SuppressionFormat.Snyk, emptySet()))
+        }
+
+        test("an input without vulnerabilities has nothing to suppress for a reporter without a format") {
+            generate(fileWith(), FilterRequest(reporter = "other"))
+                .shouldBeInstanceOf<SuppressionOutcome.NothingToSuppress>()
+        }
+
+        test("the reporter the filter names gets an empty file even when other entries name other reporters") {
+            val file = fileWith(entry("CVE-2026-0001", report(ReporterType.TRIVY)))
+
+            val files = generate(file, FilterRequest(reporter = "snyk")).files()
+
+            files.map { it.list } shouldContainExactly listOf(SuppressionList(SuppressionFormat.Snyk, emptySet()))
+        }
+
+        test("an input that names only a reporter without a format has nothing to suppress") {
+            val file = fileWith(entry("CVE-2026-0001", report(ReporterType.OTHER)))
+
+            generate(file).shouldBeInstanceOf<SuppressionOutcome.NothingToSuppress>()
+        }
+
         test("reports what collecting and building left out") {
             val file =
                 fileWith(

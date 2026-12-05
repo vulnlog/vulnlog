@@ -69,7 +69,8 @@ The exact rules, including expiry and packages, are in xref:reference/suppressio
 
 Vulnlog writes a scanner's file even when it has nothing to suppress, so an outdated suppression can't stay behind after you resolve a vulnerability or a suppression expires.
 In Acme Shop, `grype.generic.json` is empty, because Grype only reported Log4Shell, which is resolved.
-If you remove the last report of a scanner from the file, Vulnlog stops writing that scanner's file, and you delete the old one yourself.
+If you remove the last report of a scanner from the file, Vulnlog stops writing that scanner's file.
+You delete the old file yourself, unless you pass `--reporter` for that scanner.
 
 Reports from `other`, such as a customer inquiry, don't name a scanner, so they don't get a suppression file.
 

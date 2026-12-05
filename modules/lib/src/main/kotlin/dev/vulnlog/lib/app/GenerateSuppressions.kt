@@ -104,16 +104,16 @@ fun generateSuppressions(
     }
 }
 
-/** Every reporter the input names, so a reporter with nothing left to suppress gets an empty file. */
+/** The reporter the filter names, otherwise every reporter the input names. */
 private fun targetReporters(
     vulnlogFile: VulnlogFile,
     filter: ResolvedFilter,
 ): Set<ReporterType> =
-    vulnlogFile.vulnerabilities
-        .flatMap { it.reports }
-        .map { it.reporter }
-        .filter { filter.reporter == null || it == filter.reporter }
-        .toSet()
+    filter.reporter?.let(::setOf)
+        ?: vulnlogFile.vulnerabilities
+            .flatMap { it.reports }
+            .map { it.reporter }
+            .toSet()
 
 private fun formatOf(
     reporter: ReporterType,

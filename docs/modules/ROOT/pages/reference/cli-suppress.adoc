@@ -53,6 +53,7 @@ For how `--as-of` treats resolved entries, see xref:reference/suppression.adoc#r
 
 For global options and standard input and output, see xref:reference/cli.adoc#global-options[Global options] and xref:reference/cli.adoc#stdin[Standard input and output].
 
+[[output]]
 == Output
 
 For the entries that go into a suppression file, see xref:reference/suppression.adoc#rules[Suppression rules].
@@ -61,7 +62,10 @@ For the file name and format of each scanner, see xref:reference/suppression.ado
 Every reporter that the Vulnlog file names gets a file, even when `--as-of` or `--tag` leaves it no entry.
 That file then lists no findings, so suppressions from an earlier run stop applying.
 `--reporter` limits the output to that reporter.
-If no entry names it, the command writes nothing and prints `Unchanged: no suppression entries applicable`.
+The command then always writes that reporter's file, even when no entry names it or the Vulnlog file has no entries.
+Reporters without a suppression format, such as `other`, don't get a file.
+Without `--reporter`, a Vulnlog file that names no reporter with a suppression format produces no file.
+The command then writes nothing and prints `Unchanged: no suppression entries applicable`.
 
 With `-v`, the command shows the entries it skipped and why.
 With `-vv`, it also shows every entry it included.

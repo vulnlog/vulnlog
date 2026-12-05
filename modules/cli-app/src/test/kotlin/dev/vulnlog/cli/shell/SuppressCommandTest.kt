@@ -203,6 +203,64 @@ class SuppressCommandTest :
             }
         }
 
+        context("input without vulnerabilities") {
+
+            test("writes no file without --reporter") {
+                withTempFile(content = vulnlogYamlWithoutVulnerabilities()) { input ->
+                    withTempDir(prefix = "suppress-out") { outputDir ->
+                        val result =
+                            SuppressCommand().test("${input.absolutePath} --output-dir ${outputDir.toAbsolutePath()}")
+
+                        result.statusCode shouldBe 0
+                        result.stderr shouldContain "Unchanged: no suppression entries applicable"
+                        outputDir
+                            .toFile()
+                            .list()
+                            .orEmpty()
+                            .toList() shouldBe emptyList()
+                    }
+                }
+            }
+
+            test("--reporter writes only the empty file of that reporter") {
+                withTempFile(content = vulnlogYamlWithoutVulnerabilities()) { input ->
+                    withTempDir(prefix = "suppress-out") { outputDir ->
+                        val result =
+                            SuppressCommand().test(
+                                "${input.absolutePath} --reporter trivy --output-dir ${outputDir.toAbsolutePath()}",
+                            )
+
+                        result.statusCode shouldBe 0
+                        outputDir
+                            .toFile()
+                            .list()
+                            .orEmpty()
+                            .toList() shouldBe listOf(".trivyignore.yaml")
+                        outputDir.resolve(".trivyignore.yaml").toFile().readText() shouldContain "vulnerabilities: []"
+                    }
+                }
+            }
+
+            test("-o with --reporter writes the empty file of that reporter") {
+                withTempFile(content = vulnlogYamlWithoutVulnerabilities()) { input ->
+                    val result = SuppressCommand().test("${input.absolutePath} --reporter trivy -o -")
+
+                    result.statusCode shouldBe 0
+                    result.stdout shouldContain "vulnerabilities: []"
+                }
+            }
+
+            test("-o without --reporter keeps succeeding and writes nothing") {
+                withTempFile(content = vulnlogYamlWithoutVulnerabilities()) { input ->
+                    val result = SuppressCommand().test("${input.absolutePath} -o -")
+
+                    result.statusCode shouldBe 0
+                    result.stdout shouldBe ""
+                    result.stderr shouldContain "Unchanged: no suppression entries applicable"
+                }
+            }
+        }
+
         context("output path validation") {
 
             test("--output-dir fails when the path is not a directory") {

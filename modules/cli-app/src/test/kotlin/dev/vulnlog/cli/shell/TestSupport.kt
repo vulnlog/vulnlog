@@ -71,6 +71,23 @@ internal fun vulnlogYamlOtherReporterOnly(): String =
         justification: vulnerable code not in execute path
     """.trimIndent()
 
+internal fun vulnlogYamlWithoutVulnerabilities(): String =
+    """
+    ---
+    schemaVersion: "1"
+
+    project:
+      organization: Acme Corp
+      name: Acme Web App
+      author: Acme Corp Security Team
+
+    releases:
+      - id: 1.0.0
+        published_at: 2026-01-15
+
+    vulnerabilities: []
+    """.trimIndent()
+
 /**
  * A YAML document missing required fields — used to exercise parse-failure paths.
  */

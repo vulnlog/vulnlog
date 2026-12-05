@@ -63,11 +63,7 @@ To generate them in CI, see xref:guides/run-in-ci.adoc[Run in CI pipelines].
 Which entries a file contains follows the suppression rules.
 See xref:reference/suppression.adoc[Suppression].
 Vulnlog writes a file for every scanner that the Vulnlog file names, even when no entry applies to it, so suppressions that no longer apply drop out.
-If you pass `--reporter` with a scanner that no entry names, Vulnlog writes no file and prints this:
-
-----
-Unchanged: no suppression entries applicable
-----
+For the rules on `--reporter` and on a Vulnlog file that names no scanner, see xref:reference/cli-suppress.adoc#output[vulnlog suppress].
 
 == Variants
 
