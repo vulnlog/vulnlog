@@ -66,8 +66,8 @@ Use these terms consistently.
 ## Conventions
 
 - Write field names, values, verdicts, and states in backticks: `not affected`, `open`. When a page describes the impact
-  report, use the label the report shows in italics, and give the state at the first mention: _Investigating_ (the state
-  `under investigation`).
+  report, use the label the report shows in italics, and give the state at the first mention: _Under investigation_ (the
+  state `under investigation`).
 - Explain OpenVEX at its first mention on a page: "OpenVEX documents, which tell your customers' tools whether a release
   is affected by a vulnerability". Explain PURL the same way: "package URL (PURL)".
 - Use the title of the target page as link text.
