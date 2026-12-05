@@ -33,7 +33,7 @@ class ImpactReportGoldenTest :
         test("matches golden HTML snapshot") {
             val actual = ImpactReportEncoder.encodeToHtml(goldenFixture())
 
-            actual shouldBe readOrUpdateGolden("golden-vulnlog-report-simple.html", actual)
+            actual shouldBe readOrUpdateGolden("golden-impact-report.html", actual)
         }
 
         test("matches golden JSON snapshot") {

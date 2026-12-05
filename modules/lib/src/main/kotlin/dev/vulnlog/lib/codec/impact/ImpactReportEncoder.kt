@@ -7,7 +7,7 @@ import dev.vulnlog.lib.codec.report.reportJsonMapper
 import dev.vulnlog.lib.codec.report.writeReportJson
 import dev.vulnlog.lib.core.reporting.ImpactReport
 
-private const val TEMPLATE_PATH = "report/vulnlog-report-simple.html"
+private const val TEMPLATE_PATH = "report/vulnerability-impact-report-simple.html"
 private const val DATA_PLACEHOLDER = "/*VULNLOG_DATA_PLACEHOLDER*/"
 
 object ImpactReportEncoder {
