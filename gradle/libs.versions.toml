@@ -3,7 +3,7 @@
 #detektVersion = "1.23.7"
 cliktVersion = "5.2.0"
 cyclonedxVersion = "3.5.1"
-graalvmNativeBuildToolsVersion = "1.1.19"
+graalvmNativeBuildToolsVersion = "1.1.20"
 jacksonVersion = "3.3.0"
 kotestVersion = "6.2.7"
 kotlinVersion = "2.4.21"
@@ -11,7 +11,7 @@ ktlintVersion = "14.2.0"
 mordantVersion = "3.1.1"
 packageUrlVersion = "1.5.0"
 snakeYamlEngineVersion = "3.2"
-spotlessVersion = "8.11.0"
+spotlessVersion = "8.12.0"
 
 [libraries]
 clikt = { module = "com.github.ajalt.clikt:clikt", version.ref = "cliktVersion" }
