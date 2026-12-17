@@ -3,6 +3,8 @@
 
 package dev.vulnlog.lib.document.validation
 
+import dev.vulnlog.lib.document.yaml.LocatedNode
+import dev.vulnlog.lib.document.yaml.walkValues
 import dev.vulnlog.lib.finding.FailureLocation
 import dev.vulnlog.lib.finding.ParseFailure
 import org.snakeyaml.engine.v2.api.LoadSettings
@@ -20,8 +22,11 @@ fun parseToNodeTree(content: String): NodeTreeResult =
         val node: Node? = Compose(nodeTreeSettings()).composeString(content).orElse(null)
         when {
             isEmpty(node) -> rejected("Empty YAML document")
-            node is MappingNode -> NodeTreeResult.Valid(node)
-            else -> rejected("Invalid YAML format")
+            node !is MappingNode -> rejected("Invalid YAML format")
+            else -> {
+                val duplicates = findDuplicateKeys(node)
+                if (duplicates.isEmpty()) NodeTreeResult.Valid(node) else NodeTreeResult.Rejected(duplicates)
+            }
         }
     } catch (e: MarkedYamlEngineException) {
         rejected(e.problem ?: "Invalid YAML", locationOf(e))
@@ -33,12 +38,29 @@ fun parseToNodeTree(content: String): NodeTreeResult =
 private fun isEmpty(node: Node?): Boolean =
     node == null || (node is ScalarNode && node.tag == Tag.NULL) || (node is MappingNode && node.value.isEmpty())
 
-/** Keeps marks and comments, and accepts duplicate keys so a rule can report them itself. */
+/** Construction would keep only the last of the repeated keys and silently drop the others. */
+private fun findDuplicateKeys(root: MappingNode): List<ParseFailure> =
+    (listOf(LocatedNode("", root)) + walkValues(root)).flatMap { (path, node) ->
+        (node as? MappingNode)
+            ?.value
+            .orEmpty()
+            .mapNotNull { it.keyNode as? ScalarNode }
+            .groupBy { it.value }
+            .filterValues { it.size > 1 }
+            .map { (key, keyNodes) ->
+                val lines = keyNodes.mapNotNull { locationOf(it)?.line }.joinToString(", ")
+                ParseFailure(
+                    message = "Duplicate key '$key' on lines $lines",
+                    path = if (path.isEmpty()) key else "$path.$key",
+                    location = locationOf(keyNodes.first()),
+                )
+            }
+    }
+
 internal fun nodeTreeSettings(): LoadSettings =
     LoadSettings
         .builder()
         .setUseMarks(true)
-        .setAllowDuplicateKeys(true)
         .setParseComments(true)
         .build()
 
