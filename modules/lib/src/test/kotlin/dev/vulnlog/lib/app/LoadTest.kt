@@ -83,6 +83,22 @@ class LoadTest :
                         "Unknown property 'bogus'. Try updating vulnlog.",
                     ) + List(4) { "Empty YAML document" }
             }
+
+            test("a date that does not exist or lacks hyphens stops the run, naming the field and the value") {
+                val contents =
+                    listOf("2026-02-30", "20260105").map { date ->
+                        vulnlogDocument(reportsBlock = "    analyzed_at: $date\n    reports:\n      - reporter: trivy")
+                    }
+
+                val outcomes = contents.map { parseDocument(document(it)) }
+
+                val problems = outcomes.map { it.shouldBeInstanceOf<InputRejected.Unparsable>().problems.single() }
+                problems.map { it.path to it.message } shouldBe
+                    listOf("2026-02-30", "20260105").map { date ->
+                        "vulnerabilities[CVE-2026-1234].analyzed_at" to
+                            "YAML parse error: Invalid date '$date', expected an existing date as YYYY-MM-DD"
+                    }
+            }
         }
 
         context("validateDocument") {
