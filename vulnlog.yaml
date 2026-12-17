@@ -117,6 +117,104 @@ releases:
 
 vulnerabilities:
 
+  - id: CVE-2026-38754
+    description: >-
+      A heap overflow in `ifsbreakup()` of the BusyBox `ash` shell lets crafted input crash the shell during word splitting.
+    releases: [0.19.0]
+    packages:
+      - "pkg:apk/alpine/busybox@1.37.0-r31"
+      - "pkg:apk/alpine/busybox-binsh@1.37.0-r31"
+      - "pkg:apk/alpine/ssl_client@1.37.0-r31"
+    reports:
+      - reporter: trivy
+        at: 2026-12-17
+    tags: [container]
+    analysis: >-
+      The image starts the Vulnlog native binary directly through an exec-form entrypoint, and Vulnlog starts no shell. `ash`
+      runs only when a user replaces the entrypoint, as the GitLab CI guide does. The shell then runs the pipeline author's own
+      script, and the documented Vulnlog commands split no variable that an outsider controls. The worst case is a crashed job
+      shell, with no memory disclosure.
+    analyzed_at: 2026-12-17
+    verdict: not affected
+    justification: vulnerable code cannot be controlled by adversary
+    resolution:
+      in: 0.20.0
+      at: 2026-12-17
+      note: Updated the Alpine base image to 3.25.1, which brings BusyBox 1.38.0-r9 with the fix.
+
+  - id: CVE-2026-140044
+    description: >-
+      The Alpine busybox-extras OpenRC service starts BusyBox `httpd` as root with `/` as its document root, which serves the
+      file system to unauthenticated clients.
+    releases: [0.19.0]
+    packages:
+      - "pkg:apk/alpine/busybox@1.37.0-r31"
+      - "pkg:apk/alpine/busybox-binsh@1.37.0-r31"
+      - "pkg:apk/alpine/ssl_client@1.37.0-r31"
+    reports:
+      - reporter: trivy
+        at: 2026-12-17
+    tags: [container]
+    analysis: >-
+      The flaw sits in the `httpd` init script of busybox-extras-openrc. The image ships neither busybox-extras nor OpenRC, has
+      no `/etc/init.d`, and its BusyBox is built without the `httpd` applet. The entrypoint is the Vulnlog native binary, which
+      starts no web server.
+    analyzed_at: 2026-12-17
+    verdict: not affected
+    justification: vulnerable code not present
+    resolution:
+      in: 0.20.0
+      at: 2026-12-17
+      note: Updated the Alpine base image to 3.25.1, which brings BusyBox 1.38.0-r9 with the fix.
+
+  - id: CVE-2026-124709
+    description: >-
+      An OpenSSL QUIC server keeps the state of a rejected stream that the peer resets first, so a client can grow server memory
+      without bound.
+    releases: [0.19.0]
+    packages:
+      - "pkg:apk/alpine/libssl3@3.5.9-r0"
+      - "pkg:apk/alpine/libcrypto3@3.5.9-r0"
+    reports:
+      - reporter: trivy
+        at: 2026-12-17
+    tags: [container]
+    analysis: >-
+      OpenSSL sits in the image as an Alpine base package. The Vulnlog binary links only libc and libz, so libssl is never
+      loaded. Vulnlog is an offline CLI that opens no sockets and runs no QUIC server. apk and BusyBox `ssl_client` load libssl
+      only for TLS over TCP and are not part of the entrypoint.
+    analyzed_at: 2026-12-17
+    verdict: not affected
+    justification: vulnerable code not in execute path
+    resolution:
+      in: 0.20.0
+      at: 2026-12-17
+      note: Updated the Alpine base image to 3.25.1, which brings OpenSSL 3.5.10-r0 with the fix.
+
+  - id: CVE-2026-107494
+    description: >-
+      OpenSSL QUIC queues a RETIRE_CONNECTION_ID frame for every retransmitted NEW_CONNECTION_ID frame, so a remote peer can
+      exhaust memory.
+    releases: [0.19.0]
+    packages:
+      - "pkg:apk/alpine/libssl3@3.5.9-r0"
+      - "pkg:apk/alpine/libcrypto3@3.5.9-r0"
+    reports:
+      - reporter: trivy
+        at: 2026-12-17
+    tags: [container]
+    analysis: >-
+      OpenSSL sits in the image as an Alpine base package. The Vulnlog binary links only libc and libz, so libssl is never
+      loaded. Vulnlog is an offline CLI that opens no sockets and speaks no QUIC, as client or server. apk and BusyBox
+      `ssl_client` load libssl only for TLS over TCP and are not part of the entrypoint.
+    analyzed_at: 2026-12-17
+    verdict: not affected
+    justification: vulnerable code not in execute path
+    resolution:
+      in: 0.20.0
+      at: 2026-12-17
+      note: Updated the Alpine base image to 3.25.1, which brings OpenSSL 3.5.10-r0 with the fix.
+
   - id: CVE-2026-107891
     description: >-
       Integer overflows in musl `regcomp()` can cause an out-of-bounds heap write when compiling an untrusted regular expression.

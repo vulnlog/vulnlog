@@ -3,8 +3,8 @@
   "@id": "https://vulnlog.dev/vex/bb0af4a6-415b-4fc7-b436-ce81e0e07b7e",
   "author": "Vulnlog Dev Team",
   "role": "Document Creator",
-  "timestamp": "2026-11-14T17:12:38Z",
-  "version": 8,
+  "timestamp": "2026-12-17T19:58:10Z",
+  "version": 9,
   "tooling": "Vulnlog Gradle plugin version 0.19.0, https://vulnlog.dev/",
   "statements": [
     {
@@ -85,6 +85,40 @@
         }
       ],
       "status": "fixed",
+      "supplier": "Vulnlog"
+    },
+    {
+      "vulnerability": {
+        "@id": "https://nvd.nist.gov/vuln/detail/CVE-2026-107494",
+        "name": "CVE-2026-107494",
+        "description": "OpenSSL QUIC queues a RETIRE_CONNECTION_ID frame for every retransmitted NEW_CONNECTION_ID frame, so a remote peer can exhaust memory."
+      },
+      "timestamp": "2026-12-17T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/vulnlog@sha256%3Af140eaa9ec6381d04d1f1d5cf4181034d8759e2358d6a97af45bcd05f72d459d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog",
+          "identifiers": {
+            "purl": "pkg:oci/vulnlog@sha256%3Af140eaa9ec6381d04d1f1d5cf4181034d8759e2358d6a97af45bcd05f72d459d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog"
+          },
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3@3.5.9-r0",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/libcrypto3@3.5.9-r0"
+              }
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3@3.5.9-r0",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/libssl3@3.5.9-r0"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "OpenSSL sits in the image as an Alpine base package. The Vulnlog binary links only libc and libz, so libssl is never loaded. Vulnlog is an offline CLI that opens no sockets and speaks no QUIC, as client or server. apk and BusyBox `ssl_client` load libssl only for TLS over TCP and are not part of the entrypoint.",
       "supplier": "Vulnlog"
     },
     {
@@ -377,6 +411,40 @@
     },
     {
       "vulnerability": {
+        "@id": "https://nvd.nist.gov/vuln/detail/CVE-2026-124709",
+        "name": "CVE-2026-124709",
+        "description": "An OpenSSL QUIC server keeps the state of a rejected stream that the peer resets first, so a client can grow server memory without bound."
+      },
+      "timestamp": "2026-12-17T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/vulnlog@sha256%3Af140eaa9ec6381d04d1f1d5cf4181034d8759e2358d6a97af45bcd05f72d459d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog",
+          "identifiers": {
+            "purl": "pkg:oci/vulnlog@sha256%3Af140eaa9ec6381d04d1f1d5cf4181034d8759e2358d6a97af45bcd05f72d459d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog"
+          },
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libcrypto3@3.5.9-r0",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/libcrypto3@3.5.9-r0"
+              }
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3@3.5.9-r0",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/libssl3@3.5.9-r0"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "OpenSSL sits in the image as an Alpine base package. The Vulnlog binary links only libc and libz, so libssl is never loaded. Vulnlog is an offline CLI that opens no sockets and runs no QUIC server. apk and BusyBox `ssl_client` load libssl only for TLS over TCP and are not part of the entrypoint.",
+      "supplier": "Vulnlog"
+    },
+    {
+      "vulnerability": {
         "@id": "https://nvd.nist.gov/vuln/detail/CVE-2026-13221",
         "name": "CVE-2026-13221",
         "description": "Perl matches incorrectly when an alternation of more than 65535 fixed strings is compiled into a trie."
@@ -453,6 +521,46 @@
         }
       ],
       "status": "fixed",
+      "supplier": "Vulnlog"
+    },
+    {
+      "vulnerability": {
+        "@id": "https://nvd.nist.gov/vuln/detail/CVE-2026-140044",
+        "name": "CVE-2026-140044",
+        "description": "The Alpine busybox-extras OpenRC service starts BusyBox `httpd` as root with `/` as its document root, which serves the file system to unauthenticated clients."
+      },
+      "timestamp": "2026-12-17T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/vulnlog@sha256%3Af140eaa9ec6381d04d1f1d5cf4181034d8759e2358d6a97af45bcd05f72d459d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog",
+          "identifiers": {
+            "purl": "pkg:oci/vulnlog@sha256%3Af140eaa9ec6381d04d1f1d5cf4181034d8759e2358d6a97af45bcd05f72d459d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog"
+          },
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh@1.37.0-r31",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/busybox-binsh@1.37.0-r31"
+              }
+            },
+            {
+              "@id": "pkg:apk/alpine/busybox@1.37.0-r31",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/busybox@1.37.0-r31"
+              }
+            },
+            {
+              "@id": "pkg:apk/alpine/ssl_client@1.37.0-r31",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/ssl_client@1.37.0-r31"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "The flaw sits in the `httpd` init script of busybox-extras-openrc. The image ships neither busybox-extras nor OpenRC, has no `/etc/init.d`, and its BusyBox is built without the `httpd` applet. The entrypoint is the Vulnlog native binary, which starts no web server.",
       "supplier": "Vulnlog"
     },
     {
@@ -1035,6 +1143,46 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "The flaw needs a `java.nio.file.Path` value bound from input. Vulnlog binds its input only to its own DTOs, whose fields are strings, dates, lists, maps and nested DTOs. None is a `Path`.",
+      "supplier": "Vulnlog"
+    },
+    {
+      "vulnerability": {
+        "@id": "https://nvd.nist.gov/vuln/detail/CVE-2026-38754",
+        "name": "CVE-2026-38754",
+        "description": "A heap overflow in `ifsbreakup()` of the BusyBox `ash` shell lets crafted input crash the shell during word splitting."
+      },
+      "timestamp": "2026-12-17T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/vulnlog@sha256%3Af140eaa9ec6381d04d1f1d5cf4181034d8759e2358d6a97af45bcd05f72d459d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog",
+          "identifiers": {
+            "purl": "pkg:oci/vulnlog@sha256%3Af140eaa9ec6381d04d1f1d5cf4181034d8759e2358d6a97af45bcd05f72d459d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog"
+          },
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh@1.37.0-r31",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/busybox-binsh@1.37.0-r31"
+              }
+            },
+            {
+              "@id": "pkg:apk/alpine/busybox@1.37.0-r31",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/busybox@1.37.0-r31"
+              }
+            },
+            {
+              "@id": "pkg:apk/alpine/ssl_client@1.37.0-r31",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/ssl_client@1.37.0-r31"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "The image starts the Vulnlog native binary directly through an exec-form entrypoint, and Vulnlog starts no shell. `ash` runs only when a user replaces the entrypoint, as the GitLab CI guide does. The shell then runs the pipeline author's own script, and the documented Vulnlog commands split no variable that an outsider controls. The worst case is a crashed job shell, with no memory disclosure.",
       "supplier": "Vulnlog"
     },
     {
