@@ -41,6 +41,7 @@ abstract class VulnlogImpactReportTask : DefaultTask() {
     abstract val files: ConfigurableFileCollection
 
     @get:Input
+    @get:Optional
     abstract val format: Property<String>
 
     @get:Input
@@ -90,7 +91,7 @@ abstract class VulnlogImpactReportTask : DefaultTask() {
                     ),
                 generatedAt = Instant.now(),
                 vulnlogVersion = BuildInfo.VERSION,
-                format = ImpactReportFormat.fromToken(format.get()),
+                format = ImpactReportFormat.fromToken(format.getOrElse(ImpactReportFormat.HTML.token)),
             )
 
         val outcome = generateImpactReport(projects, request)
