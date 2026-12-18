@@ -140,12 +140,10 @@ jobs:
           : "${BUNNY_ACCESS_KEY:?secret BUNNY_ACCESS_KEY is empty}"
           : "${BUNNY_STORAGE_ZONE_REGION_ENDPOINT:?secret BUNNY_STORAGE_ZONE_REGION_ENDPOINT is empty}"
           endpoint="${BUNNY_STORAGE_ZONE_REGION_ENDPOINT%/}"
-          find . -type f -print0 | while IFS= read -r -d '' file; do
-            path="${file#./}"
-            echo "Uploading ${path}"
-            curl --silent --show-error --fail-with-body \
+          echo "::add-mask::${endpoint}"
+          find . -type f -printf "upload-file = \"%p\"\nurl = \"${endpoint}/%P\"\n" |
+            curl --parallel --parallel-max 32 --retry 3 \
+              --silent --show-error --fail-with-body \
               --header "AccessKey: ${BUNNY_ACCESS_KEY}" \
-              --upload-file "${file}" \
-              "${endpoint}/${path}"
-            echo
-          done
+              --write-out ' %{url}\n' \
+              --config -
