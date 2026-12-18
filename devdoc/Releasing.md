@@ -1,13 +1,13 @@
 # Releasing
 
-You release by pushing a version tag. [GitHub Actions pipelines](GitHub-Action-Pipelines.md#release) explains what
-each tag publishes.
+You release by pushing a version tag. [GitHub Actions pipelines](GitHub-Action-Pipelines.md#release) explains what each
+tag publishes.
 
 ## Branches
 
 - `main` holds all development, including the docs of the next release.
-- `release/<major.minor>`, for example `release/0.19`, starts at the release commit of `v<major.minor>.0`. It holds
-  the published docs of that release line and the fixes for its patch releases.
+- `release/<major.minor>`, for example `release/0.19`, starts at the release commit of `v<major.minor>.0`. It holds the
+  published docs of that release line and the fixes for its patch releases.
 
 ## Developer builds
 
@@ -44,25 +44,15 @@ git switch -c release-prep/0.20.0
 
 Then:
 
-- In `docs/antora.yml`, set `version` to `0.20` and `vulnlog-version` to `0.20.0`.
+- In `docs/antora.yml`, remove the `prerelease` line and the `-SNAPSHOT` suffix of `vulnlog-version`. They then name
+  `0.20` and `0.20.0`.
 - In `antora-playbook.yml`, add `release/0.20` to the branches. Remove the oldest one if its docs shouldn't stay
   online.
-- Add the changelog section. The tag doesn't exist yet, so pass it with `--tag`:
-
-  ```terminal
-  git-cliff --config .github/changelog.toml \
-    --unreleased --tag v0.20.0 \
-    --github-token "$(gh auth token)" \
-    --prepend CHANGELOG.md
-  ```
-
-- Add the compare link at the top of the link block at the end of `CHANGELOG.md`:
+- In `CHANGELOG.md`, write the section for `0.20.0`. Add the compare link at the top of the link block at the end:
 
   ```
   [0.20.0]: https://github.com/vulnlog/vulnlog/compare/v0.19.0...v0.20.0
   ```
-
-- git-cliff copies the PR titles as they are, so fix typos in the new section. See [Pull Requests](Pull-Requests.md).
 
 Open the PR and merge it.
 
@@ -98,8 +88,7 @@ git push origin v0.20.0
 
 The release starts as pre-release. Its body has GitHub's generated list of changes and a link to `CHANGELOG.md`.
 
-- Edit the body: fix typos, add highlights, and link to the docs. For notes grouped by commit type, run
-  `git-cliff --config .github/release-notes.toml --latest --github-token "$(gh auth token)"` and paste the output.
+- Write the release notes and replace the generated body with them.
 - Untick "Set as a pre-release". For a patch of an older minor version, also untick "Set as the latest release".
 
 ### 5. Check the release
@@ -109,8 +98,23 @@ The release starts as pre-release. Its body has GitHub's generated list of chang
 - https://vulnlog.dev shows the new version.
 - The Docker image `:latest` and the [Gradle Plugin Portal](https://plugins.gradle.org/plugin/dev.vulnlog.plugin)
   have the new version.
-- Set `VULNLOG_VERSION` in `.github/workflows/security.yml` to the new version through a PR, so the security scan
-  uses it.
+
+### 6. Open `main` for the next version
+
+Make these changes in one PR:
+
+- In `build.gradle.kts`, set the version of `dev.vulnlog.plugin` to `0.20.0`.
+- In `.github/workflows/security.yml`, set `VULNLOG_VERSION` to `0.20.0`, so the security scan uses it.
+- In `vulnlog.yaml`, set `published_at` of release `0.20.0` and replace the version in its container PURL with the image
+  digest. Add the release `0.21.0` without `published_at`. This command prints the digest:
+
+  ```terminal
+  docker buildx imagetools inspect ghcr.io/vulnlog/vulnlog:0.20.0 --format '{{.Manifest.Digest}}'
+  ```
+
+- Run `./gradlew updateVexDocuments`, which updates `.vex/`.
+- In `docs/antora.yml`, set `version` to `0.21`, `prerelease` to `-SNAPSHOT`, and `vulnlog-version` to
+  `0.21.0-SNAPSHOT`. https://stage.vulnlog.dev then shows the docs as `0.21-SNAPSHOT`.
 
 ## Release a patch version
 
@@ -128,16 +132,8 @@ git cherry-pick <commit>
 Then:
 
 - In `docs/antora.yml`, set `vulnlog-version` to `0.19.1`. Leave `version` at `0.19`.
-- Add the changelog section from this branch, so git-cliff sees the cherry-picked commits:
-
-  ```terminal
-  git-cliff --config .github/changelog.toml \
-    --unreleased --tag v0.19.1 \
-    --github-token "$(gh auth token)" \
-    --prepend CHANGELOG.md
-  ```
-
-- Add the compare link `[0.19.1]: https://github.com/vulnlog/vulnlog/compare/v0.19.0...v0.19.1` and fix typos.
+- In `CHANGELOG.md`, write the section for `0.19.1` and add the compare link
+  `[0.19.1]: https://github.com/vulnlog/vulnlog/compare/v0.19.0...v0.19.1`.
 
 Open the PR against `release/0.19` and merge it.
 

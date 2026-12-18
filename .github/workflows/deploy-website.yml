@@ -14,7 +14,7 @@ on:
   workflow_call:
     inputs:
       version:
-        description: "Vulnlog version rendered into the website and install script. Defaults to vulnlog-version from docs/antora.yml."
+        description: "Vulnlog version rendered into the website and install script. Defaults to the latest GitHub release."
         type: string
         default: ''
       stage:
@@ -100,11 +100,9 @@ jobs:
         run: |
           VERSION="$VERSION_INPUT"
           if [ -z "$VERSION" ]; then
-            TAG=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" -q .tag_name 2>/dev/null || true)
+            # Fails the deploy when GitHub doesn't answer. `docs/antora.yml` on `main` names the next, unreleased version.
+            TAG=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" -q .tag_name)
             VERSION="${TAG#v}"
-          fi
-          if [ -z "$VERSION" ]; then
-            VERSION=$(awk -F"'" '/vulnlog-version:/{print $2; exit}' docs/antora.yml)
           fi
           mkdir -p _site/docs _site/schema _site/vex
           cp -r website/index.html website/css website/favicon.ico website/img website/robots.txt website/sitemap.xml website/.well-known website/bunnycdn_errors _site/

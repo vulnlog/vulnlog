@@ -3,9 +3,8 @@ import dev.vulnlog.gradle.VulnlogOpenVexTask
 import dev.vulnlog.gradle.VulnlogOpenVexUpdateTask
 
 plugins {
-    // For the `check` lifecycle task, which runs `checkVexDocuments`.
     base
-    id("dev.vulnlog.plugin") version "0.19.0"
+    id("dev.vulnlog.plugin") version "0.20.0"
     id("com.github.node-gradle.node") version "7.1.0"
 }
 

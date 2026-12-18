@@ -77,7 +77,7 @@ that started it:
 
 - A release deploys its tag, with its version.
 - A manual deploy, the weekly refresh after the security scan, and a `.vex/` change deploy `main`. They take the
-  version from the latest GitHub release, or from `vulnlog-version` in `docs/antora.yml`.
+  version from the latest GitHub release, and fail if GitHub doesn't return one.
 
 So a deploy outside a release also publishes the `website/`, `schema/`, and install script changes on `main`, even
 ones meant for the next release.
