@@ -26,7 +26,7 @@ The report includes the entries of 4.3.0 and every earlier release.
 It counts a resolution only if its release is 4.3.0 or earlier.
 
 . Open the report.
-The *State* column shows the state of each entry in 4.3.0.
+The table groups the entries by the state they have in 4.3.0.
 For the definition of each state, see xref:reference/verdicts-and-justifications.adoc#states[States].
 
 == List what the next release must fix

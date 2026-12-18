@@ -1,0 +1,117 @@
+= Write an analysis
+:description: Work out whether a vulnerability affects your software, choose the justification or severity, and write an analysis that others can check.
+
+An analysis says why a vulnerability affects your software, or why it doesn't.
+Write it so that a reader outside your team understands your verdict without asking you.
+
+== Before you start
+
+* An entry for the vulnerability in your Vulnlog file.
+To add one, see xref:guides/triage-a-finding.adoc[Triage a new scanner finding].
+* The advisory of the vulnerability, and access to the source code and build of your software.
+
+== Find the verdict
+
+. Read the advisory and note the vulnerable versions, the vulnerable function or feature, and what an attacker needs.
+
+. Compare these facts with every release the entry applies to.
+Go through the questions in order, and stop at the first answer that gives you a verdict:
++
+[cols="3,3"]
+|===
+| Question | Verdict
+
+| Does the software you ship contain the component?
+| If not, `not affected` with `component not present`.
+
+| Does your version of the component contain the vulnerable code?
+| If not, `not affected` with `vulnerable code not present`.
+
+| Does your software run the vulnerable code, directly or through another dependency?
+| If not, `not affected` with `vulnerable code not in execute path`.
+
+| Can an attacker control the input or the conditions the attack needs?
+| If not, `not affected` with `vulnerable code cannot be controlled by adversary`.
+
+| Does a control you already have prevent the attack?
+| If so, `not affected` with `inline mitigations already exist`.
+Otherwise, `affected`.
+|===
++
+Record `not affected` only if you can say what rules the vulnerability out.
+If you can't rule it out, record `affected`.
+
+. For `affected`, choose the severity for your software, not the one in the advisory.
+Ask who can reach the vulnerable code, what the attack needs, and what an attacker gains:
++
+[cols="1,1,4"]
+|===
+| Acme Shop entry | Severity | Reason
+
+| Log4Shell
+| `critical`
+| Anyone who sends a request can run code on the server.
+
+| Spring4Shell
+| `medium`
+| The published exploit doesn't work against Acme Shop, but another one might.
+
+| CVE-2021-23337 in lodash
+| `low`
+| Only administrators reach the function, and the attack gives them no additional access.
+|===
+
+For the meaning of each value, see xref:reference/verdicts-and-justifications.adoc[Verdicts and justifications].
+
+== Write the text
+
+. Say how your software uses the component.
+. Name the fact that decides the verdict, such as a function, a version, or a setting, so that others can check it.
+. If the verdict depends on something that can change, say so.
+The lodash analysis of Acme Shop says that the admin interface is removed in 5.0.
+
+Leave out what the advisory already says.
+
+Compare these analyses of Text4Shell, CVE-2022-42889:
+
+[cols="2,3"]
+|===
+| Analysis | What the reader learns
+
+| False positive.
+| Nothing.
+The reader can't check the verdict.
+
+| We don't use the vulnerable function.
+| The reason, but not which function to look for when the code changes.
+
+| Acme Shop only uses StringEscapeUtils from Commons Text.
+The server never calls StringSubstitutor, which performs the vulnerable interpolation.
+| How Acme Shop uses the component, and what decides the verdict.
+A search for `StringSubstitutor` confirms it.
+|===
+
+The analysis appears in impact reports, in suppression files, and in OpenVEX documents, which tell your customers' tools whether a release is affected by a vulnerability.
+Leave out internal host names, ticket links, and details that help an attacker while the vulnerability is open.
+Put notes for your team in `comment`, which Vulnlog never writes to generated output.
+Anyone who can read the Vulnlog file can still read them.
+
+To add the analysis, the verdict, and the date to the entry, see xref:guides/triage-a-finding.adoc#record-the-verdict[Record the verdict].
+
+== Variants
+
+=== If you can't finish the analysis yet
+
+Write down what you know in `analysis`, and leave out `verdict`.
+The entry stays `under investigation` until you record a verdict.
+
+=== If you analyse an entry again
+
+Rewrite the analysis so that it describes the current releases, and set `analyzed_at` to today.
+Don't append to the old text, because Git keeps it.
+If the verdict changes too, see xref:guides/triage-a-finding.adoc#verdict-changes[If your verdict changes].
+
+== Check the result
+
+Ask a colleague who didn't analyse the vulnerability to read only the entry.
+They should be able to tell which fact decides the verdict, where to check it, and which change to the software would make it wrong.

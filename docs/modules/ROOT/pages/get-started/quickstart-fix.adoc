@@ -113,13 +113,13 @@ vulnlog report impact vulnlog.yaml
 
 [source]
 ----
-Wrote: vulnlog-impact-report.html
+Wrote: /home/you/acme-shop/vulnlog-impact-report.html
 ----
 
 Open `vulnlog-impact-report.html` in your browser.
 The table has one row.
-`CVE-2022-22965` is _Open_, with *Severity* _Medium_ and *Disposition* _Will fix_.
-The *Releases* column shows 4.3.0.
+`CVE-2022-22965` is _Open_, with the _Impact_ _Medium_ and the _Disposition_ _Will fix_.
+The _Releases_ column shows 4.3.0.
 
 An entry is `open` when it affects you and no release fixes it yet.
 
@@ -236,11 +236,11 @@ vulnlog report impact vulnlog.yaml
 
 [source]
 ----
-Wrote: vulnlog-impact-report.html
+Wrote: /home/you/acme-shop/vulnlog-impact-report.html
 ----
 
 Reload the report in your browser.
-`CVE-2022-22965` is now _Resolved_, and the *Releases* column shows *Fixed in* 4.4.0.
+`CVE-2022-22965` is now _Resolved_, and the _Fixed in_ column shows 4.4.0.
 You didn't set the state.
 Vulnlog worked it out from the resolution.
 

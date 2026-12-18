@@ -108,6 +108,10 @@ Each ID links to its public advisory: a CVE to the NVD, a GHSA ID to GitHub, a R
 The report shows dates and times in the language and time zone of your browser.
 On a small screen, each entry shows as a card.
 
+The details show the values of the Vulnlog file as you wrote them, including the `source` of each report and every tag of the entry.
+The filters select entries, but they don't hide details of an entry.
+Before you share a report outside your team, see xref:guides/generate-reports.adoc#check-before-you-share[Check the report before you share it].
+
 This is the report for `acme-shop.vl.yaml` without filters:
 
 image::impact-report.png["The impact report of Acme Shop. The report details and the summary are above a table with the six vulnerabilities grouped by state. Select the image to open it in full size.",link=self]
@@ -273,7 +277,7 @@ Report every entry:
 [source,console]
 ----
 $ vulnlog report impact acme-shop.vl.yaml
-Wrote: vulnlog-impact-report.html
+Wrote: /home/dev/acme-shop/vulnlog-impact-report.html
 ----
 
 Report the entries that were still `open` when 4.3.0 shipped, and show what the filters matched:
@@ -324,7 +328,7 @@ Merge the files of two release lines of one project:
 [source,console]
 ----
 $ vulnlog report impact acme-shop.vl.yaml acme-shop-3.vl.yaml
-Wrote: vulnlog-impact-report.html
+Wrote: /home/dev/acme-shop/vulnlog-impact-report.html
 ----
 
 Pass the entries that are still `open` to another tool as JSON:

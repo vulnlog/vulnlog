@@ -97,7 +97,7 @@ Acme Corp / Acme Shop
   CVE-2022-22965 (medium) "Spring4Shell" Remote code execution through data binding in Spring Framework
     fix: Updated spring-beans from 5.3.15 to 5.3.18
 ----
-* The impact report shows the entry as _Resolved_ (the state `resolved`), with *Fixed in* 4.4.0 in the *Releases* column.
+* The impact report shows the entry as _Resolved_ (the state `resolved`), with 4.4.0 in the _Fixed in_ column.
 See xref:guides/generate-reports.adoc[Generate reports].
 * After you ship the fix, the scanner no longer reports the finding.
 If it still does, check that the scanner scans a build that contains the fix.

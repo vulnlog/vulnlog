@@ -137,15 +137,26 @@ Two entries have the same `id`.
 A Vulnlog file has one entry per vulnerability.
 Merge the two entries: keep one, and move the reports, releases, packages, and tags of the other into it.
 
-[[cannot-deserialize-localdate]]
-== `+Cannot deserialize value of type java.time.LocalDate+`
+[[duplicate-key]]
+== `+Duplicate key+`
 
 [source]
 ----
-error: acme-shop.vl.yaml: 23:19: releases[4.2.0].published_at: YAML parse error: Cannot deserialize value of type `java.time.LocalDate` from String "2026-3-2": ...
+error: acme-shop.vl.yaml: 111:5: vulnerabilities[CVE-2022-22965].analyzed_at: Duplicate key 'analyzed_at' on lines 111, 112
 ----
 
-A date isn't in the format `YYYY-MM-DD`.
+A key appears twice in the same block, often after a merge or a copy.
+Keep the line with the right value and delete the other one.
+
+[[invalid-date]]
+== `+Invalid date+`
+
+[source]
+----
+error: acme-shop.vl.yaml: 23:19: releases[4.2.0].published_at: YAML parse error: Invalid date '2026-3-2', expected an existing date as YYYY-MM-DD
+----
+
+A date isn't in the format `YYYY-MM-DD`, or the day doesn't exist, such as `2026-02-30`.
 Write the month and the day with two digits, for example `2026-03-02`.
 
 [[unsupported-reporter]]

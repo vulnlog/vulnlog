@@ -39,8 +39,9 @@ vulnlog version {vulnlog-version}
 ----
 
 Native binaries are available for Linux on x86-64, macOS on Apple silicon, and Windows on x86-64.
+The Linux binary needs glibc 2.34 or later and a processor with AVX2.
 On other platforms, the script installs the JVM distribution instead, which needs Java 21 or later.
-To install the JVM distribution on a platform that has a native binary, pass `--jvm`:
+To install the JVM distribution on a platform that has a native binary, for example on a Linux distribution with an older glibc, pass `--jvm`:
 
 [source,console]
 ----
@@ -90,6 +91,23 @@ It needs Java 21 or later.
 Extract it and add its `bin` directory to your `PATH`.
 --
 ======
+
+[[shell-completion]]
+== Set up shell completion
+
+The CLI can print a script that completes commands, options, and file names when you press Tab.
+For Bash, write the script to a file and load it in your shell configuration:
+
+[source,console]
+----
+$ _VULNLOG_COMPLETE=bash vulnlog > ~/.vulnlog-completion.bash
+$ echo 'source ~/.vulnlog-completion.bash' >> ~/.bashrc
+----
+
+For Zsh, use `zsh` in place of `bash`, and `~/.zshrc`.
+For Fish, write the output of `_VULNLOG_COMPLETE=fish vulnlog` to `~/.config/fish/completions/vulnlog.fish`.
+
+After you upgrade Vulnlog, write the script again to complete new options.
 
 == Run in Docker
 

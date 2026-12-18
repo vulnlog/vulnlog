@@ -81,17 +81,20 @@ It still reports the same ID in any other package, so you can analyse it.
 
 If the scanner writes the PURL differently, nothing matches and the scanner reports the finding again.
 To avoid this, copy the PURLs from your scanner's output into `packages`.
+This matters most for operating system packages, because their PURL has parts that the package name doesn't show.
+For example, `debian` in `pkg:deb/debian/xz-utils@5.4.1` is the distribution.
+
+Vulnlog writes each PURL in its standard form: special characters are percent-encoded, and the qualifiers are sorted by name.
+It can look different from the one in your file, for example `%2B` instead of `+` in a version, but it names the same package.
 
 An entry with an empty `packages` list suppresses the ID in every package.
 The files `.snyk` and `audit.toml` always suppress the ID in every package.
 
 === Trivy
 
-Vulnlog writes the PURLs unchanged as the `purls` of the ID.
-Trivy compares the type, namespace and name of a PURL.
-A PURL with a version matches only that version.
-A PURL without a version matches every version.
-Each qualifier in the PURL, such as `arch` or `distro`, must also be in the PURL of the finding.
+Vulnlog writes the PURLs as the `purls` of the ID.
+A PURL with a version covers only that version, and a PURL without a version covers every version.
+Each qualifier, such as `arch` or `distro`, limits the suppression further, so leave out the ones you don't need.
 
 === Dependency-Check
 
@@ -102,7 +105,7 @@ For a PURL without a version, Vulnlog writes a pattern with `regex="true"` that 
 
 === Generic suppression files
 
-Vulnlog writes the PURLs unchanged as the `purls` of the ID.
+Vulnlog writes the PURLs as the `purls` of the ID.
 No scanner reads a generic file.
 Your conversion or filter decides whether it uses the `purls`.
 See xref:guides/use-generic-suppression-files.adoc[Use generic suppression files].

@@ -269,9 +269,9 @@ Case doesn't matter.
 | Error
 | `Generic reporter without source specified.`
 
-| Dates use the format `YYYY-MM-DD`.
+| Dates exist and use the format `YYYY-MM-DD`.
 | Error
-| `YAML parse error: Cannot deserialize value of type ...`
+| `YAML parse error: Invalid date '2026-02-30', expected an existing date as YYYY-MM-DD`
 
 | `analyzed_at` isn't earlier than the earliest report `at`.
 | Warning

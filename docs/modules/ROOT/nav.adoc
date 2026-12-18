@@ -16,6 +16,7 @@
 ** xref:guides/tag-entries-by-component.adoc[Tag entries by component]
 ** xref:guides/support-several-release-lines.adoc[Support several release lines]
 ** xref:guides/triage-a-finding.adoc[Triage a new scanner finding]
+** xref:guides/write-an-analysis.adoc[Write an analysis]
 ** xref:guides/record-a-resolution.adoc[Record a resolution]
 ** xref:guides/validate-and-format.adoc[Validate and format files]
 ** xref:guides/generate-suppression-files.adoc[Generate suppression files]

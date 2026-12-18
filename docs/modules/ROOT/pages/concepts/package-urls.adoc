@@ -81,7 +81,7 @@ It doesn't check that the package exists or that a scanner writes it the same wa
 == How a scanner compares PURLs
 
 A scanner gives every package and artifact it scans a PURL, and compares it with the PURLs in an OpenVEX statement.
-Trivy and Grype compare two PURLs this way:
+It compares two PURLs this way:
 
 * The type, namespace, and name must be equal.
 * A PURL without a version matches every version.
@@ -92,8 +92,7 @@ Qualifiers that the statement leaves out don't matter.
 The statement for `pkg:oci/acme-shop@sha256%3A23a5...` matches the image although the scanner adds `repository_url`.
 
 The scanner decides which PURL a package gets.
-Two scanners can write the same package in different ways.
-For a Debian package with an epoch, for example, Trivy puts the epoch in the qualifier `epoch`, and Grype puts it in the version.
+Two scanners can write the same package in different ways, so copy the PURL from the scanner that reported the finding.
 The scanner also decides which PURL the scanned artifact gets.
 See xref:guides/add-and-publish-releases.adoc#choose-purls[Choose the PURL of each artifact].
 
