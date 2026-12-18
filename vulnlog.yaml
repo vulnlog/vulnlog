@@ -107,12 +107,21 @@ releases:
       - purl: "pkg:oci/vulnlog@sha256:f140eaa9ec6381d04d1f1d5cf4181034d8759e2358d6a97af45bcd05f72d459d?repository_url=ghcr.io/vulnlog/vulnlog"
         tags: [container]
   - id: 0.20.0
+    published_at: 2026-12-18
     purls:
       - purl: "pkg:generic/vulnlog@0.20.0"
         tags: [cli]
       - purl: "pkg:maven/dev.vulnlog/gradle-plugin@0.20.0"
         tags: [gradle plugin]
-      - purl: "pkg:oci/vulnlog@0.20.0?repository_url=ghcr.io/vulnlog/vulnlog"
+      - purl: "pkg:oci/vulnlog@sha256:e4ffbee7a3a5625f375d9ab2e47a2ccf5df9e9540df184a1d20df48ecc32695d?repository_url=ghcr.io/vulnlog/vulnlog"
+        tags: [container]
+  - id: 0.21.0
+    purls:
+      - purl: "pkg:generic/vulnlog@0.21.0"
+        tags: [cli]
+      - purl: "pkg:maven/dev.vulnlog/gradle-plugin@0.21.0"
+        tags: [gradle plugin]
+      - purl: "pkg:oci/vulnlog@0.21.0?repository_url=ghcr.io/vulnlog/vulnlog"
         tags: [container]
 
 vulnerabilities:
