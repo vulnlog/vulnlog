@@ -41,9 +41,9 @@
             }
         }
 
-        /* At least 60rem where the window allows, so the table fits on laptop screens. */
+        /* At least 70rem where the window allows, so the table fits on laptop screens. */
         body {
-            width: min(100rem, max(65%, min(100% - 2rem, 60rem)));
+            width: min(100rem, max(65%, min(100% - 2rem, 70rem)));
             margin: 0 auto;
             font: 1rem/1.6 system-ui, sans-serif;
             overflow-wrap: break-word;
@@ -143,8 +143,8 @@
             font-weight: 600;
         }
 
-        /* A wrapped fact costs a line per entry. */
-        tbody :is(th, td) {
+        /* A wrapped fact costs a line per entry, so only the long ones wrap. */
+        tbody td {
             white-space: nowrap;
         }
 
@@ -176,6 +176,7 @@
             font-weight: 500;
             font-family: ui-monospace, monospace;
             font-size: 0.85rem;
+            overflow-wrap: anywhere;
         }
 
         tbody tr > * {
@@ -183,7 +184,7 @@
         }
 
         /* The state, and for an open entry its severity, as the documentation describes. */
-        tbody tr > :first-child {
+        tr > :first-child {
             border-inline-start: 4px solid var(--vl-bar, transparent);
         }
 
@@ -216,12 +217,16 @@
             color: var(--vl-text-secondary);
         }
 
-        /* A long justification wraps rather than widen the column. */
-        .justification {
+        .wrapped {
             display: block;
-            width: 20ch;
+            width: max-content;
             white-space: normal;
         }
+
+        .justification { max-width: 20ch; }
+        .releases { max-width: 16ch; }
+        .fixed-in { max-width: 12ch; }
+        .ecosystems { max-width: 10ch; }
 
         /* The details belong to the facts above them. */
         td[headers] {
@@ -292,7 +297,7 @@
         }
 
         /* A card per entry, as a table doesn't fit a small screen. */
-        @media screen and (max-width: 60rem) {
+        @media screen and (max-width: 72rem) {
             .facts {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
@@ -360,6 +365,11 @@
                 display: none;
             }
 
+            .wrapped {
+                width: auto;
+                max-width: none;
+            }
+
             td[headers] dl {
                 grid-template-columns: var(--vl-label-width) minmax(0, 1fr);
             }
@@ -386,12 +396,17 @@
             }
 
             /* Paper can't scroll, so the facts wrap to fit it. */
-            tbody :is(th, td) {
+            tbody td {
                 white-space: normal;
             }
 
-            thead th:first-child {
+            thead th:first-child,
+            .wrapped {
                 width: auto;
+            }
+
+            th[scope="row"] {
+                overflow-wrap: break-word;
             }
 
             th {
@@ -699,9 +714,10 @@
             create('th', {scope: 'row', id: rowId}, ...buildIds(entry)),
             create('td', {}, ...buildImpact(entry)),
             create('td', {}, entry.disposition === null ? '' : capitalise(entry.disposition)),
-            create('td', {}, entry.releases.join(', ')),
-            create('td', {}, entry.fixed_in.join(', ')),
-            create('td', {}, [...new Set(entry.packages.map((pkg) => capitalise(pkg.ecosystem)))].sort().join(', ')),
+            create('td', {}, ...buildList('releases', entry.releases)),
+            create('td', {}, ...buildList('fixed-in', entry.fixed_in)),
+            create('td', {}, ...buildList('ecosystems',
+                [...new Set(entry.packages.map((pkg) => capitalise(pkg.ecosystem)))].sort())),
             create('td', {}, buildDate(entry.reports.find((report) => report.at)?.at)),
         );
         [...facts.cells].forEach((cell, index) => {
@@ -732,8 +748,12 @@
             ? capitalise(entry.verdict ?? 'not triaged')
             : buildSeverity(entry.severity);
         const justification = entry.justification
-            && create('span', {className: 'justification'}, capitalise(entry.justification));
+            && create('span', {className: 'wrapped justification'}, capitalise(entry.justification));
         return separateLines([label, justification].filter(Boolean));
+    }
+
+    function buildList(className, values) {
+        return values.length > 0 ? [create('span', {className: `wrapped ${className}`}, values.join(', '))] : [];
     }
 
     function buildSeverity(severity) {
