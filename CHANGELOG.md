@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.20.0] - 2026-12-18
+
+### ⚠ BREAKING CHANGES
+
+* **suppress:** limit Trivy and Dependency-Check suppressions to the `packages` of the entry. See [Packages](https://vulnlog.dev/docs/vulnlog/0.20/reference/suppression.html#packages) ([#374](https://github.com/vulnlog/vulnlog/pull/374))
+* **report:** show report sources, all tags and resolution notes in the HTML impact report. See [Check the report before you share it](https://vulnlog.dev/docs/vulnlog/0.20/guides/generate-reports.html#check-before-you-share) ([#396](https://github.com/vulnlog/vulnlog/pull/396), [#397](https://github.com/vulnlog/vulnlog/pull/397))
+* **validate:** reject repeated keys and dates that don't exist, which Vulnlog silently dropped or changed before ([#406](https://github.com/vulnlog/vulnlog/pull/406), [#407](https://github.com/vulnlog/vulnlog/pull/407))
+* **openvex:** write a `fixed` statement only for the release that fixes the vulnerability, and without packages ([#369](https://github.com/vulnlog/vulnlog/pull/369), [#371](https://github.com/vulnlog/vulnlog/pull/371))
+
+### Features
+
+* **report:** rebuild the HTML impact report, with more details for each entry and a layout for small screens ([#396](https://github.com/vulnlog/vulnlog/pull/396), [#397](https://github.com/vulnlog/vulnlog/pull/397))
+* **report:** write the impact report as JSON or a table, and the changelog as JSON, with `--format` ([#376](https://github.com/vulnlog/vulnlog/pull/376), [#396](https://github.com/vulnlog/vulnlog/pull/396))
+* **report:** filter the impact report with `--vuln-id` and `--ecosystem` ([#376](https://github.com/vulnlog/vulnlog/pull/376), [#396](https://github.com/vulnlog/vulnlog/pull/396))
+* **suppress:** support GHSA IDs in Dependency-Check suppression files ([#344](https://github.com/vulnlog/vulnlog/pull/344))
+* **suppress:** add the `purls` of each entry to generic suppression files ([#374](https://github.com/vulnlog/vulnlog/pull/374))
+* **docs:** add pages on [writing an analysis](https://vulnlog.dev/docs/vulnlog/0.20/guides/write-an-analysis.html), [scanning an SBOM with OpenVEX](https://vulnlog.dev/docs/vulnlog/0.20/get-started/quickstart-openvex-sbom.html) and [package URLs](https://vulnlog.dev/docs/vulnlog/0.20/concepts/package-urls.html) ([#382](https://github.com/vulnlog/vulnlog/pull/382), [#413](https://github.com/vulnlog/vulnlog/pull/413))
+
+### Bug Fixes
+
+* **suppress:** always write the file of the scanner named with `--reporter`, even without entries ([#394](https://github.com/vulnlog/vulnlog/pull/394))
+
+### Security
+
+* **install:** verify the checksum of the download in the install script ([#385](https://github.com/vulnlog/vulnlog/pull/385))
+* **container:** update the Alpine base image, which fixes four CVEs in BusyBox and OpenSSL. Vulnlog wasn't affected ([#408](https://github.com/vulnlog/vulnlog/pull/408))
+
+### New Contributors
+
+* @Beehtrix made their first contribution in [#394](https://github.com/vulnlog/vulnlog/pull/394)
+
 ## [0.19.0] - 2026-11-14
 
 ### ⚠ BREAKING CHANGES
@@ -541,6 +572,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Add default project setup by @ryru
 - Init by @ryru
 
+[0.20.0]: https://github.com/vulnlog/vulnlog/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/vulnlog/vulnlog/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/vulnlog/vulnlog/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/vulnlog/vulnlog/compare/v0.16.0...v0.17.0
