@@ -142,6 +142,10 @@ See xref:reference/tags.adoc[Tags].
 | Error
 | `References undefined tags 'backend'. Defined tags: container, frontend, worker`
 
+| `published_at` is an existing date in the format `YYYY-MM-DD`.
+| Error
+| `YAML parse error: Invalid date '2026-02-30', expected an existing date as YYYY-MM-DD`
+
 | Releases with `published_at` are listed oldest first.
 | Warning
 | `Release '4.3.0' published '2026-01-01' is declared after '4.2.0' published '2026-03-02'. Declare releases oldest first, because a release filter follows this order.`

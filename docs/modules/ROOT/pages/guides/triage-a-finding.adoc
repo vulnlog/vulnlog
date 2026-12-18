@@ -11,7 +11,7 @@ To add a release, see xref:guides/add-and-publish-releases.adoc[Add and publish 
 * From the scanner: the vulnerability ID, the package URL (PURL) of the affected package, and the scanner's name.
 A PURL identifies a package and its version, for example `pkg:maven/org.apache.commons/commons-text@1.9`.
 Copy it from the finding as the scanner writes it, because the suppression file uses it to match the finding.
-Most scanners show it with the finding.
+Some scanners show it only in their JSON output.
 
 In this guide, Dependency-Check reports Text4Shell (CVE-2022-42889) in Acme Shop 4.2.0 and 4.3.0, and `acme-shop.vl.yaml` doesn't have an entry for it yet.
 
@@ -56,10 +56,12 @@ For all options, see xref:reference/cli-add.adoc[vulnlog modify add].
 . Commit the entry.
 It has no verdict yet, so its state is `under investigation`, and the scanner keeps reporting the finding.
 
+[[record-the-verdict]]
 == Record the verdict
 
 . Analyse the finding.
 Commons Text is only vulnerable through `StringSubstitutor`, and Acme Shop never calls it.
+For how to reach a verdict and explain it, see xref:guides/write-an-analysis.adoc[Write an analysis].
 
 . Run `vulnlog modify add` again with the same `--vuln-id`.
 Vulnlog updates the existing entry and keeps the fields you don't pass:
@@ -139,6 +141,7 @@ include::example$acme-shop.vl.yaml[lines=117..135]
 
 For all suppression rules, see xref:reference/suppression.adoc#rules[Suppression rules].
 
+[[verdict-changes]]
 === If your verdict changes
 
 New information can change a verdict, for example a code change that now calls `StringSubstitutor`.

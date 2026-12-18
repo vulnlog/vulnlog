@@ -101,5 +101,3 @@ These steps install Java first:
 
 - uses: vulnlog/setup-vulnlog@v1
 ----
-
-Vulnlog releases don't publish checksums or build attestations, so the action doesn't verify the download.

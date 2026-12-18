@@ -2,7 +2,7 @@
 # The Gradle task docsBuild uses this playbook.
 # Everything from 'asciidoc:' down is the same in antora-playbook.yml. Change both files together.
 site:
-  title: Vulnlog Documentation (local)
+  title: Vulnlog Documentation (preview)
   url: https://vulnlog.dev/docs
   start_page: vulnlog::index.adoc
 

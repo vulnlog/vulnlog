@@ -81,7 +81,7 @@ Grype::
 An open-source vulnerability scanner by Anchore that also reads OpenVEX documents.
 Vulnlog writes a generic suppression file for it, and Grype reads the OpenVEX documents that Vulnlog generates.
 Vulnlog isn't affiliated with Grype or Anchore.
-See xref:get-started/quickstart-openvex-sbom.adoc[Scan an SBOM with OpenVEX].
+See xref:reference/suppression.adoc#supported-scanners[Supported scanners].
 
 Impact report::
 An HTML page that shows which releases each vulnerability affects, how severely, and its state.
@@ -169,7 +169,7 @@ See xref:reference/vulnerabilities.adoc[Vulnerabilities].
 
 SBOM::
 Software bill of materials, a list of the packages in an artifact, in a format such as CycloneDX.
-SBOM generators such as Syft and Trivy create SBOMs, and scanners read them.
+SBOM generators create SBOMs, and scanners read them.
 Vulnlog doesn't generate SBOMs.
 See xref:get-started/quickstart-openvex-sbom.adoc[Scan an SBOM with OpenVEX].
 
@@ -205,12 +205,6 @@ See xref:reference/suppression.adoc[Suppression].
 Suppression file::
 A file that Vulnlog generates so a scanner ignores a finding, for example `.trivyignore.yaml`.
 See xref:reference/suppression.adoc[Suppression].
-
-Syft::
-An open-source SBOM generator by Anchore.
-Grype reads the SBOMs it creates.
-Vulnlog isn't affiliated with Syft or Anchore.
-See xref:get-started/quickstart-openvex-sbom.adoc#scan-with-grype[Scan with Grype].
 
 Tag::
 A label you define in `tags` and attach to entries and release PURLs.

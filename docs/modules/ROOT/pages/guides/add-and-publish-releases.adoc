@@ -57,18 +57,18 @@ The changelog shows a release without `published_at` as `unreleased`, and OpenVE
 A scanner applies an OpenVEX statement only if the statement's product is the PURL that the scanner gives to what it scans.
 So use the PURL of the artifact your customers scan, written the way the scanner writes it.
 
-With Trivy 0.76.2, statements apply to these artifacts:
+These release PURLs suit the common kinds of artifact:
 
 [cols="2,3,3"]
 |===
 | Artifact | What your customers scan | Release PURL
 
 | Container image
-| The image, with `trivy image`
+| The image
 | `pkg:oci/<name>@sha256:<digest>`, where `<name>` is the last part of the repository name and `<digest>` is the digest of the image in the registry
 
 | Go program
-| The binary, built from a commit with a version tag, with `trivy rootfs`
+| The binary, built from a commit with a version tag
 | `pkg:golang/<module path>@<tag>`, for example `pkg:golang/github.com/acme/acme-shop-worker/v4@v4.3.0`
 
 | .NET application
@@ -98,28 +98,18 @@ ghcr.io/acme/acme-shop@sha256:350f97615163b67cbff8b015e60c77c2cbb954b4d9ffa9d482
 
 The release PURL is then `pkg:oci/acme-shop@sha256:350f97615163b67cbff8b015e60c77c2cbb954b4d9ffa9d48254e216e54899c8`.
 
-With Trivy 0.76.2, statements don't apply when a scan sees the artifact in one of these ways:
+Use the type `oci`, not `docker`, and leave out qualifiers such as `tag` or `repository_url`.
+The digest already identifies the image, and an extra qualifier can stop a scanner from applying the statements.
 
-* An image named with a `pkg:docker` PURL.
-* A JAR that contains its dependencies.
-* A project scanned from its `gradle.lockfile`, `requirements.txt`, or its own `package-lock.json`, `poetry.lock`, or `packages.lock.json`, because these files don't name the project.
-* Installed packages in `node_modules` or `site-packages` without a lock file.
-* A Go module in the `go.mod` of another project.
-* An image scanned from its software bill of materials (SBOM), the list of packages in the image, with `trivy sbom`.
-
-These limitations come from how Trivy identifies artifacts, not from the OpenVEX document.
-See xref:concepts/vulnlog-and-vex.adoc#scanner-support[What depends on the scanner].
-
-For a Gradle or npm application, publish it as a container image and use the image PURL.
+Scanners can't identify every artifact, for example a JAR that contains its dependencies.
+So for a Gradle or npm application, publish a container image and use the image PURL.
 The statements then apply to every package in the image, including the libraries in a JAR.
 
-If your customers scan the SBOM of the image, also list the PURL of your application under `purls`, with the same tag as the image.
+If your customers scan the software bill of materials (SBOM) of the image, the list of packages in it, also list the PURL of your application under `purls`, with the same tag as the image.
 Copy it from the SBOM.
-`trivy sbom` then applies the statements to the dependencies of your application, but not to the operating system packages of the image.
-This works only if the SBOM lists your application as a component with its dependencies under it.
 
-A scanner other than Trivy can identify artifacts differently.
-To check that a document applies, scan the artifact with it.
+Scanners can identify artifacts differently.
+To check that a document applies, scan the artifact with the scanner your customers use.
 See xref:guides/generate-openvex-documents.adoc#check-the-result[Check the result].
 
 == Check the result

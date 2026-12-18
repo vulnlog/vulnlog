@@ -135,6 +135,7 @@ See xref:reference/vulnerabilities.adoc[Vulnerabilities].
 
 * Keys that the format doesn't define fail with `Unknown property '<key>'. Try updating vulnlog.`
 This applies at every level of the file.
+* A key that appears twice in the same block fails with `Duplicate key '<key>' on lines <line>, <line>`.
 * An empty file fails with `Empty YAML document`.
 * The CLI accepts empty lists, such as the `releases: []` that `vulnlog init` writes.
 The JSON schema requires at least one item in every list, so an editor that checks the file against the schema marks an empty list.

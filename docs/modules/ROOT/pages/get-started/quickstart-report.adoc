@@ -35,7 +35,7 @@ vulnlog report impact acme-shop.vl.yaml
 
 [source]
 ----
-Wrote: vulnlog-impact-report.html
+Wrote: /home/you/acme-shop/vulnlog-impact-report.html
 ----
 
 == Open the report
