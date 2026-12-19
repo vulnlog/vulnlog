@@ -48,20 +48,6 @@ jobs:
             .snyk
             .trivyignore.yaml
 
-      - name: Generate impact report
-        run: vulnlog report impact vulnlog.yaml
-
-      - name: Generate changelog report
-        run: vulnlog report changelog vulnlog.yaml --output vulnlog-changelog-report.txt
-
-      - name: Upload reports
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: reports
-          path: |
-            vulnlog-impact-report.html
-            vulnlog-changelog-report.txt
-
   artifacts:
     name: Build release artifacts
     runs-on: ubuntu-latest

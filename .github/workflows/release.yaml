@@ -241,9 +241,6 @@ jobs:
     name: Deploy website and docs
     needs: [ version, publish-release ]
     if: needs.version.outputs.latest == 'true'
-    permissions:
-      contents: read
-      actions: read
     uses: ./.github/workflows/deploy-website.yml
     with:
       version: ${{ needs.version.outputs.version }}

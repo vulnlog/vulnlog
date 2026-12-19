@@ -5,9 +5,10 @@ tag publishes.
 
 ## Branches
 
-- `main` holds all development, including the docs of the next release.
+- `main` holds all development, including the docs and the website of the next release.
 - `release/<major.minor>`, for example `release/0.19`, starts at the release commit of `v<major.minor>.0`. It holds the
-  published docs of that release line and the fixes for its patch releases.
+  published docs of that release line and the fixes for its patch releases. The newest one also holds the published
+  website.
 
 ## Developer builds
 
@@ -73,7 +74,7 @@ candidates once the final release is out.
 
 ### 3. Create the release branch and tag
 
-Create the release branch first. The website deploy builds the docs from it.
+Create the release branch first. The website deploy uses it.
 
 ```terminal
 git switch main
@@ -105,8 +106,8 @@ Make these changes in one PR:
 
 - In `build.gradle.kts`, set the version of `dev.vulnlog.plugin` to `0.20.0`.
 - In `.github/workflows/security.yml`, set `VULNLOG_VERSION` to `0.20.0`, so the security scan uses it.
-- In `vulnlog.yaml`, set `published_at` of release `0.20.0` and replace the version in its container PURL with the image
-  digest. Add the release `0.21.0` without `published_at`. This command prints the digest:
+- In `vulnlog.yaml`, set `published_at` of release `0.20.0` and replace the version in its container package URL
+  (PURL) with the image digest. Add the release `0.21.0` without `published_at`. This command prints the digest:
 
   ```terminal
   docker buildx imagetools inspect ghcr.io/vulnlog/vulnlog:0.20.0 --format '{{.Manifest.Digest}}'
@@ -121,6 +122,11 @@ Make these changes in one PR:
 The examples release `v0.19.1`. Fixes land on `main` first and reach the release branch by cherry-pick.
 
 ### 1. Prepare the patch
+
+Add the release `0.19.1` to `vulnlog.yaml` on `main` through a PR. Put it after `0.19.0`, with its `purls` and without
+`published_at`. A patch of the newest minor version deploys the website, and the deploy fails without this release.
+
+Create the preparation branch:
 
 ```terminal
 git switch release/0.19
@@ -151,16 +157,16 @@ A release candidate, `v0.19.1-rc1`, works here too.
 ### 3. Finish
 
 - Publish the GitHub release as in step 4 of a minor version.
+- In `vulnlog.yaml` on `main`, set `published_at` and the image digest of `0.19.1`. Then run
+  `./gradlew updateVexDocuments`. Step 6 of a minor version shows how.
 - `CHANGELOG.md` on `main` records every release. Add the same section and compare link there through a PR.
 
-## Fix the live docs
+## Fix the live site
 
-The live docs come from the release branches.
+The live docs and the live website come from the newest release branch.
 
 1. Fix them on `main` through a PR. To see the change before you merge it, run
    [`deploy-stage.yaml`](../.github/workflows/deploy-stage.yaml) manually on your branch and check
    https://stage.vulnlog.dev.
 2. Cherry-pick the fix to the newest release branch through a PR.
 3. Run [`deploy-website.yml`](../.github/workflows/deploy-website.yml) manually in the Actions tab.
-
-A manual deploy also publishes `website/`, `schema/`, and the install script from `main`.
