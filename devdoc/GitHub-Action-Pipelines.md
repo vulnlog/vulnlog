@@ -87,8 +87,10 @@ The `version` job decides what a tag publishes. "Latest" means the highest final
 The release never writes to the repository. You prepare `CHANGELOG.md` and the docs version in a PR before you tag.
 
 The container SBOM combines what Syft finds in the image with the native image SBOM, because Syft can't read the
-dependencies inside a native binary. The image attestations go to GHCR as OCI referrers, so the version tag stays a
-single manifest.
+dependencies inside a native binary. Each Alpine package in it also names its source package in Trivy's own notation.
+Alpine's advisories use that name, so Trivy misses findings without it.
+
+The image attestations go to GHCR as OCI referrers, so the version tag stays a single manifest.
 
 ## Website deploy
 
