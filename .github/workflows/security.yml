@@ -1,6 +1,9 @@
 name: Security Scanning
 
 on:
+  push:
+    branches: [ main ]
+    paths: [ 'vulnlog.yaml' ]
   schedule:
     - cron: "0 12 * * 1"
   workflow_dispatch:
@@ -12,14 +15,13 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
-env:
-  VULNLOG_VERSION: "0.20.0"
-
 jobs:
   vulnlog:
     name: Generate Vulnlog files
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      release: ${{ steps.vulnlog.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,17 +29,22 @@ jobs:
           persist-credentials: false
 
       - name: Set up Vulnlog CLI
+        id: vulnlog
         uses: vulnlog/setup-vulnlog@50f94e5255fa62f3fbfa3204f17d4ade01723711 # v1.0.0
-        with:
-          version: ${{ env.VULNLOG_VERSION }}
 
       - name: Generate suppression files
-        run: vulnlog suppress vulnlog.yaml
+        env:
+          RELEASE: ${{ steps.vulnlog.outputs.version }}
+        run: |
+          mkdir release
+          vulnlog suppress vulnlog.yaml
+          vulnlog suppress vulnlog.yaml --reporter trivy --as-of "$RELEASE" --output-dir release
 
       - name: Ensure suppression files exist
         run: |
           [ -f .snyk ] || touch .snyk
           [ -f .trivyignore.yaml ] || touch .trivyignore.yaml
+          [ -f release/.trivyignore.yaml ] || touch release/.trivyignore.yaml
 
       - name: Upload suppression files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -47,6 +54,13 @@ jobs:
           path: |
             .snyk
             .trivyignore.yaml
+
+      - name: Upload suppression file of the release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: suppressions-release
+          include-hidden-files: true
+          path: release/.trivyignore.yaml
 
   artifacts:
     name: Build release artifacts
@@ -126,7 +140,7 @@ jobs:
           sarif_file: snyk-results.sarif
 
   trivy:
-    name: Trivy Release Artifacts
+    name: Trivy Main
     needs: [ vulnlog, artifacts ]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -169,40 +183,50 @@ jobs:
           sarif_file: trivy-results.sarif
           category: trivy
 
-  trivy-image:
-    name: Trivy Container Image
+  trivy-release:
+    name: Trivy Latest Release
     needs: [ vulnlog ]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
       contents: read
       security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        sbom: [ vulnlog, vulnlog-container, vulnlog-gradle-plugin ]
+    env:
+      VERSION: ${{ needs.vulnlog.outputs.release }}
+      SBOM_FILE: ${{ matrix.sbom }}-${{ needs.vulnlog.outputs.release }}.cdx.json
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Download suppression files
+      - name: Download suppression file
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: suppressions
+          name: suppressions-release
 
-      - name: Run Trivy image scan
+      - name: Download SBOM of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "v${VERSION}" --pattern "$SBOM_FILE"
+
+      - name: Run Trivy SBOM scan
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
-          scan-type: image
-          image-ref: ghcr.io/${{ github.repository }}:${{ env.VULNLOG_VERSION }}
+          # The action's default, 0.70.0, can't read CycloneDX 1.7.
+          version: v0.77.0
+          scan-type: sbom
+          scan-ref: ${{ env.SBOM_FILE }}
           format: sarif
-          output: trivy-image-results.sarif
+          output: trivy-release-results.sarif
           trivyignores: .trivyignore.yaml
-          severity: 'CRITICAL,HIGH'
-          limit-severities-for-sarif: true
-          # The Debian base carries many CVEs Debian has not fixed.
-          ignore-unfixed: true
 
-      - name: Upload Trivy image SARIF to GitHub
+      - name: Upload Trivy release SARIF to GitHub
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
-          sarif_file: trivy-image-results.sarif
-          category: trivy-image
+          sarif_file: trivy-release-results.sarif
+          category: trivy-release-${{ matrix.sbom }}

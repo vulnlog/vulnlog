@@ -35,6 +35,8 @@ The examples release `v0.20.0`.
 
 ### 1. Prepare the release
 
+Check the findings for `main` in the Security tab. Fix or analyse the open ones first.
+
 Create the preparation branch:
 
 ```terminal
@@ -105,7 +107,6 @@ The release starts as pre-release. Its body has GitHub's generated list of chang
 Make these changes in one PR:
 
 - In `build.gradle.kts`, set the version of `dev.vulnlog.plugin` to `0.20.0`.
-- In `.github/workflows/security.yml`, set `VULNLOG_VERSION` to `0.20.0`, so the security scan uses it.
 - In `vulnlog.yaml`, set `published_at` of release `0.20.0` and replace the version in its container package URL
   (PURL) with the image digest. Add the release `0.21.0` without `published_at`. This command prints the digest:
 

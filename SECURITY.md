@@ -39,6 +39,8 @@ and [Gradle plugin](https://vulnlog.dev/vex/vulnlog-gradle-plugin.openvex.json).
 findings that do not apply, for example
 `trivy image --vex vulnlog-container.openvex.json ghcr.io/vulnlog/vulnlog:<version>`.
 
+We scan and analyse the latest release only. Findings that appear later aren't analysed for older releases.
+
 ## SBOMs and release verification
 
 Each [GitHub release](https://github.com/vulnlog/vulnlog/releases) attaches [CycloneDX](https://cyclonedx.org) SBOMs
