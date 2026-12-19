@@ -12,7 +12,7 @@ and what you keep up by hand: repository settings, pinned versions, and conventi
 | [`lint-workflows.yaml`](../.github/workflows/lint-workflows.yaml) | Pull requests and pushes to `main` that change `.github/`  | Runs actionlint and zizmor                             |
 | [`release.yaml`](../.github/workflows/release.yaml)               | Version tags                                               | Publishes a release                                    |
 | [`deploy-website.yml`](../.github/workflows/deploy-website.yml)   | Releases, manual, `vulnlog.yaml` or `.vex/` changes        | Deploys https://vulnlog.dev                            |
-| [`deploy-stage.yaml`](../.github/workflows/deploy-stage.yaml)     | Pushes to `main` that change the site, manual              | Deploys https://stage.vulnlog.dev                      |
+| [`deploy-stage.yaml`](../.github/workflows/deploy-stage.yaml)     | Pushes to `main` that change the site, manual              | Deploys https://staging.vulnlog.dev                    |
 | [`security.yml`](../.github/workflows/security.yml)               | Weekly, manual                                             | Scans with Snyk and Trivy                              |
 
 The diagram shows what starts them and where the results go. It leaves out manual runs and the PR title check.
@@ -28,7 +28,7 @@ flowchart LR
     week([Every Monday]) --> security[security.yml]
 
     checks --> result[Checks passed or failed]
-    stage --> stagesite[stage.vulnlog.dev]
+    stage --> stagesite[staging.vulnlog.dev]
     website --> site[vulnlog.dev]
     release --> published["GitHub release<br>Docker image<br>Gradle plugin<br>Homebrew"]
     security --> alerts[Security tab]
@@ -105,7 +105,7 @@ if GitHub doesn't return one.
 
 ## Staging site
 
-`deploy-stage.yaml` deploys to https://stage.vulnlog.dev on every push to `main` that changes the site, and when you
+`deploy-stage.yaml` deploys to https://staging.vulnlog.dev on every push to `main` that changes the site, and when you
 run it manually, from any branch. A branch you deploy manually stays on staging until the next deploy. It calls the
 same deploy with `stage`, which changes these things:
 

@@ -1,6 +1,6 @@
 name: Deploy staging website
 
-# Deploys to https://stage.vulnlog.dev, to review the site before it reaches production.
+# Deploys to https://staging.vulnlog.dev, to review the site before it reaches production.
 # Pushes to `main` deploy automatically. Run it manually to preview another branch. That branch stays on staging until the next deploy.
 on:
   push:
