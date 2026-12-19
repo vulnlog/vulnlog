@@ -13,7 +13,7 @@ and what you keep up by hand: repository settings, pinned versions, and conventi
 | [`release.yaml`](../.github/workflows/release.yaml)               | Version tags                                               | Publishes a release                                    |
 | [`deploy-website.yml`](../.github/workflows/deploy-website.yml)   | Releases, manual, `vulnlog.yaml` or `.vex/` changes        | Deploys https://vulnlog.dev                            |
 | [`deploy-stage.yaml`](../.github/workflows/deploy-stage.yaml)     | Pushes to `main` that change the site, manual              | Deploys https://staging.vulnlog.dev                    |
-| [`security.yml`](../.github/workflows/security.yml)               | Weekly, manual                                             | Scans with Snyk and Trivy                              |
+| [`security.yml`](../.github/workflows/security.yml)               | Weekly, manual, `vulnlog.yaml` changes                     | Scans `main` and the latest release                    |
 
 The diagram shows what starts them and where the results go. It leaves out manual runs and the PR title check.
 
@@ -25,7 +25,8 @@ flowchart LR
     push -->|vulnlog.yaml or .vex/ changes| website[deploy-website.yml]
     tag([Version tag]) --> release[release.yaml]
     release -->|latest final version| website
-    week([Every Monday]) --> security[security.yml]
+    push -->|vulnlog.yaml changes| security[security.yml]
+    week([Every Monday]) --> security
 
     checks --> result[Checks passed or failed]
     stage --> stagesite[staging.vulnlog.dev]
@@ -121,9 +122,19 @@ Like production, staging never deletes the files the site no longer has.
 
 ## Scans
 
-`security.yml` generates the suppression files from `vulnlog.yaml` with the Vulnlog version in `VULNLOG_VERSION`, and
-runs Snyk and Trivy with them. Trivy scans the jars built from `main` and the Docker image of that version. All
-results go to code scanning in the Security tab.
+`security.yml` runs on `main` only and scans two targets. `vulnlog.yaml` on `main` supplies the suppression files for
+both, generated with the latest Vulnlog release.
+
+| Target         | Scanned                                                  | Suppression files           | Severities    |
+|----------------|----------------------------------------------------------|-----------------------------|---------------|
+| Latest release | SBOMs of the CLI, container image, and plugin with Trivy | `--as-of` with that release | All           |
+| `main`         | Built jars with Trivy, dependencies with Snyk            | Without `--as-of`           | Medium and up |
+
+The latest release comes from GitHub, so you don't set a version after a release. All results go to code scanning in the
+Security tab. An open finding in the category `trivy-release-*` is in the version users have. The other categories show
+what to fix or analyse before the next release.
+
+Older releases aren't scanned.
 
 ## Conventions
 
@@ -140,7 +151,6 @@ Dependabot doesn't bump these versions, so bump them yourself:
 - The Ubuntu version of the native builds, `ubuntu-26.04` in `ci.yaml` and `release.yaml`, and `ubuntu-26.04-arm` in
   `ci.yaml`, when a newer LTS is out. The binaries link against the glibc of the build system, so check that they
   still run on the systems you support.
-- `VULNLOG_VERSION` in `security.yml`, after each release.
 - actionlint in `lint-workflows.yaml`, now and then.
 - zizmor in `lint-workflows.yaml`, now and then. A new release can add audits, so expect new findings.
 
