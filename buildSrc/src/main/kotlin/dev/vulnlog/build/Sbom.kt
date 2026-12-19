@@ -15,6 +15,7 @@ import org.cyclonedx.model.LicenseChoice
 import org.cyclonedx.model.LifecycleChoice
 import org.cyclonedx.model.Lifecycles
 import org.cyclonedx.model.OrganizationalEntity
+import org.cyclonedx.model.Property
 import org.cyclonedx.model.metadata.ToolInformation
 import org.cyclonedx.parsers.JsonParser
 import java.io.File
@@ -127,6 +128,16 @@ fun Bom.replaceNativeImageComponentsWith(nativeBom: Bom) {
     addTools(*nativeBom.metadata.toolChoice?.components.orEmpty().toTypedArray())
 }
 
+// Trivy needs the source package to match Alpine's advisories, and ignores the purl's upstream qualifier.
+fun Bom.nameAlpineSourcePackages() {
+    components.filter { it.purl?.startsWith("pkg:apk/") == true }.forEach { component ->
+        val sourceName = PackageURL(component.purl).qualifiers?.get("upstream") ?: component.name
+        component.properties =
+            component.properties.orEmpty() +
+            listOf(Property(TRIVY_SOURCE_NAME, sourceName), Property(TRIVY_SOURCE_VERSION, component.version))
+    }
+}
+
 private fun Bom.addTools(vararg tools: Component) {
     metadata.toolChoice = (metadata.toolChoice ?: ToolInformation()).apply { components = components.orEmpty() + tools }
 }
@@ -140,6 +151,10 @@ private val VULNLOG =
     }
 
 private val UNKNOWN_PRODUCER = OrganizationalEntity().apply { name = "unknown" }
+
+private const val TRIVY_SOURCE_NAME = "aquasecurity:trivy:SrcName"
+
+private const val TRIVY_SOURCE_VERSION = "aquasecurity:trivy:SrcVersion"
 
 private const val NATIVE_IMAGE_CATALOGER = "graalvm-native-image-cataloger"
 

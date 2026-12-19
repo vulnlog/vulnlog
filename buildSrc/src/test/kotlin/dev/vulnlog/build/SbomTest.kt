@@ -220,6 +220,36 @@ class SbomTest :
             scan.dependencies.first().dependencies.map { it.ref } shouldBe listOf("apk-tools", "os")
         }
 
+        test("nameAlpineSourcePackages adds the upstream package, or the package itself, to Alpine packages only") {
+            fun packaged(
+                name: String,
+                purl: String,
+            ) = scanned(name, "cataloger").apply {
+                this.name = name
+                this.purl = purl
+                version = "1.0-r0"
+            }
+            val scan =
+                bom(
+                    packaged("libssl3", "pkg:apk/alpine/libssl3@1.0-r0?arch=x86_64&upstream=openssl"),
+                    packaged("zlib", "pkg:apk/alpine/zlib@1.0-r0"),
+                    packaged("library", LIBRARY_REF),
+                )
+
+            scan.nameAlpineSourcePackages()
+
+            scan.components.map { it.properties.associate { property -> property.name to property.value } } shouldBe
+                listOf("openssl", "zlib", null).map { source ->
+                    buildMap {
+                        put("syft:package:foundBy", "cataloger")
+                        source?.let {
+                            put("aquasecurity:trivy:SrcName", it)
+                            put("aquasecurity:trivy:SrcVersion", "1.0-r0")
+                        }
+                    }
+                }
+        }
+
         test("keepSha256HashesOnly drops every other algorithm and keeps components without hashes") {
             val bom = bom(component("MD5", "SHA-256", "SHA-512"), component())
 

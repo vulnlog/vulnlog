@@ -6,6 +6,7 @@ import dev.vulnlog.build.checkRootMatchesProductsOf
 import dev.vulnlog.build.connectOrphansToRoot
 import dev.vulnlog.build.identifyRootAs
 import dev.vulnlog.build.keepSha256HashesOnly
+import dev.vulnlog.build.nameAlpineSourcePackages
 import dev.vulnlog.build.replaceNativeImageComponentsWith
 import dev.vulnlog.build.versionedPurl
 import dev.vulnlog.build.writeBom
@@ -103,6 +104,7 @@ pluginManager.withPlugin("org.graalvm.buildtools.native") {
             // The digest is the image's SHA-256, the hash of the target component.
             bom.metadata.component.hashes = listOf(Hash("SHA-256", imageDigest.get().substringAfter("sha256:")))
             bom.connectOrphansToRoot()
+            bom.nameAlpineSourcePackages()
             bom.checkRootMatchesProductsOf(vexDocument.get().asFile)
             bom.attributeAuthorAndProducers(Phase.POST_BUILD)
             containerBomFile.get().asFile.writeBom(bom, schema.get())
