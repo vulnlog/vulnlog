@@ -115,7 +115,7 @@ Make these changes in one PR:
 
 - Run `./gradlew updateVexDocuments`, which updates `.vex/`.
 - In `docs/antora.yml`, set `version` to `0.21`, `prerelease` to `-SNAPSHOT`, and `vulnlog-version` to
-  `0.21.0-SNAPSHOT`. https://stage.vulnlog.dev then shows the docs as `0.21-SNAPSHOT`.
+  `0.21.0-SNAPSHOT`. https://staging.vulnlog.dev then shows the docs as `0.21-SNAPSHOT`.
 
 ## Release a patch version
 
@@ -167,6 +167,6 @@ The live docs and the live website come from the newest release branch.
 
 1. Fix them on `main` through a PR. To see the change before you merge it, run
    [`deploy-stage.yaml`](../.github/workflows/deploy-stage.yaml) manually on your branch and check
-   https://stage.vulnlog.dev.
+   https://staging.vulnlog.dev.
 2. Cherry-pick the fix to the newest release branch through a PR.
 3. Run [`deploy-website.yml`](../.github/workflows/deploy-website.yml) manually in the Actions tab.

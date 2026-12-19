@@ -2,7 +2,7 @@ name: Deploy website and docs
 
 # The single implementation of the website deploy. Four things start it:
 # - `release.yaml` on final release tags
-# - `deploy-stage.yaml` with `stage`, which deploys to https://stage.vulnlog.dev
+# - `deploy-stage.yaml` with `stage`, which deploys to https://staging.vulnlog.dev
 # - a manual run
 # - a push to `main` that changes `vulnlog.yaml` or `.vex/`, so new analyses go live
 
@@ -36,7 +36,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: ${{ inputs.stage && 'stage' || 'website' }}
-      url: ${{ inputs.stage && 'https://stage.vulnlog.dev' || 'https://vulnlog.dev' }}
+      url: ${{ inputs.stage && 'https://staging.vulnlog.dev' || 'https://vulnlog.dev' }}
     concurrency:
       group: ${{ inputs.stage && 'stage' || 'website' }}
       cancel-in-progress: false
