@@ -1,16 +1,15 @@
 name: Deploy website and docs
 
-# The single implementation of the website deploy. Five things start it:
+# The single implementation of the website deploy. Four things start it:
 # - `release.yaml` on final release tags
 # - `deploy-stage.yaml` with `stage`, which deploys to https://stage.vulnlog.dev
-# - a manual run, which deploys `main`
-# - the weekly security scan, to refresh the bundled reports
-# - a push to `main` that changes `.vex/`, so updated VEX documents go live without waiting for the next scan
+# - a manual run
+# - a push to `main` that changes `vulnlog.yaml` or `.vex/`, so new analyses go live
 
 on:
   push:
     branches: [ main ]
-    paths: [ '.vex/**' ]
+    paths: [ 'vulnlog.yaml', '.vex/**' ]
   workflow_call:
     inputs:
       version:
@@ -27,20 +26,12 @@ on:
       BUNNY_STORAGE_ZONE_REGION_ENDPOINT:
         required: true
   workflow_dispatch:
-  # Safe here: Security Scanning runs only on schedule and dispatch, never on pull requests, so the
-  # downloaded reports never come from untrusted code.
-  workflow_run: # zizmor: ignore[dangerous-triggers]
-    workflows: [ "Security Scanning" ]
-    types: [ completed ]
-    branches: [ main ]
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
   deploy:
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -50,60 +41,43 @@ jobs:
       group: ${{ inputs.stage && 'stage' || 'website' }}
       cancel-in-progress: false
     steps:
+      - name: Resolve version
+        id: version
+        env:
+          VERSION_INPUT: ${{ inputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION="$VERSION_INPUT"
+          if [ -z "$VERSION" ]; then
+            TAG=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" -q .tag_name)
+            VERSION="${TAG#v}"
+          fi
+          {
+            echo "version=${VERSION}"
+            echo "branch=release/${VERSION%.*}"
+          } >> "$GITHUB_OUTPUT"
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.stage && github.sha || steps.version.outputs.branch }}
           persist-credentials: false
           fetch-depth: 0
+      - name: Take the security data from main
+        if: ${{ !inputs.stage }}
+        run: |
+          # Antora leaves out the "Edit this Page" links of a checked-out branch.
+          git switch --detach
+          git checkout origin/main -- vulnlog.yaml .vex
       - name: Build docs
         uses: ./.github/actions/build-docs
         with:
           # Staging shows the docs of the deployed commit. Production shows the release branches.
           playbook: ${{ inputs.stage && 'antora-local-playbook.yml' || 'antora-playbook.yml' }}
-      - name: Resolve security report run id
-        id: report-run
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TRIGGER_RUN_ID: ${{ github.event.workflow_run.id }}
-        run: |
-          if [ "$GITHUB_EVENT_NAME" = "workflow_run" ]; then
-            echo "run-id=${TRIGGER_RUN_ID}" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          run_id=$(gh run list \
-            --repo "$GITHUB_REPOSITORY" \
-            --workflow=security.yml \
-            --status=success \
-            --branch=main \
-            --limit=1 \
-            --json databaseId \
-            -q '.[0].databaseId' || true)
-          if [ -z "$run_id" ] || [ "$run_id" = "null" ]; then
-            echo "No successful security run found; skipping report bundle."
-            echo "run-id=" >> "$GITHUB_OUTPUT"
-          else
-            echo "run-id=$run_id" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Download latest security reports
-        if: steps.report-run.outputs.run-id != ''
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: reports
-          path: _report
-          run-id: ${{ steps.report-run.outputs.run-id }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Compose site
         env:
-          VERSION_INPUT: ${{ inputs.version }}
+          VERSION: ${{ steps.version.outputs.version }}
           STAGE: ${{ inputs.stage }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VERSION="$VERSION_INPUT"
-          if [ -z "$VERSION" ]; then
-            # Fails the deploy when GitHub doesn't answer. `docs/antora.yml` on `main` names the next, unreleased version.
-            TAG=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" -q .tag_name)
-            VERSION="${TAG#v}"
-          fi
           mkdir -p _site/docs _site/schema _site/vex
           cp -r website/index.html website/css website/favicon.ico website/img website/robots.txt website/sitemap.xml website/.well-known website/bunnycdn_errors _site/
           cp -r build/docs/* _site/docs/
@@ -111,16 +85,6 @@ jobs:
           sed -i 's|<meta charset="utf-8">|&<base href="/docs/">|' _site/docs/index.html
           cp schema/*.json _site/schema/
           cp .vex/*.json _site/vex/
-          if [ -f _report/vulnlog-impact-report.html ]; then
-            cp _report/vulnlog-impact-report.html _site/security-report.html
-          else
-            echo "Skipping impact report bundle (no artifact downloaded)."
-          fi
-          if [ -f _report/vulnlog-changelog-report.txt ]; then
-            cp _report/vulnlog-changelog-report.txt _site/security-changelog.txt
-          else
-            echo "Skipping changelog report bundle (no artifact downloaded)."
-          fi
           # Staging leaves out the install scripts, so no untested install script runs from the vulnlog.dev domain.
           if [ "$STAGE" != true ]; then
             sed "s|^VERSION=\".*\"|VERSION=\"${VERSION}\"|" \
@@ -128,6 +92,19 @@ jobs:
             cp install/uninstall.sh.template _site/uninstall
           fi
           sed -i "s/VULNLOG_VERSION/${VERSION}/g" _site/index.html
+      - name: Set up Vulnlog CLI
+        uses: vulnlog/setup-vulnlog@50f94e5255fa62f3fbfa3204f17d4ade01723711 # v1.0.0
+      - name: Generate security reports
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          STAGE: ${{ inputs.stage }}
+        run: |
+          AS_OF=()
+          if [ "$STAGE" != true ]; then
+            AS_OF=(--as-of "$VERSION")
+          fi
+          vulnlog report impact vulnlog.yaml "${AS_OF[@]}" --output _site/security-report.html
+          vulnlog report changelog vulnlog.yaml "${AS_OF[@]}" --output _site/security-changelog.txt
       - name: Upload site to Bunny Storage
         env:
           BUNNY_ACCESS_KEY: ${{ secrets.BUNNY_ACCESS_KEY }}

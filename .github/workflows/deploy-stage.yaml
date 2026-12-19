@@ -9,6 +9,7 @@ on:
       - 'website/**'
       - 'docs/**'
       - 'schema/**'
+      - 'vulnlog.yaml'
       - '.vex/**'
       - 'antora-local-playbook.yml'
       - 'package.json'
@@ -23,9 +24,6 @@ permissions:
 
 jobs:
   deploy:
-    permissions:
-      contents: read
-      actions: read
     uses: ./.github/workflows/deploy-website.yml
     with:
       stage: true
