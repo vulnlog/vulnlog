@@ -129,12 +129,20 @@ both, generated with the latest Vulnlog release.
 |----------------|----------------------------------------------------------|-----------------------------|---------------|
 | Latest release | SBOMs of the CLI, container image, and plugin with Trivy | `--as-of` with that release | All           |
 | `main`         | Built jars with Trivy, dependencies with Snyk            | Without `--as-of`           | Medium and up |
+| `main`         | Built CLI jars with OWASP Dependency-Check               | Without `--as-of`           | All           |
 
 The latest release comes from GitHub, so you don't set a version after a release. All results go to code scanning in the
 Security tab. An open finding in the category `trivy-release-*` is in the version users have. The other categories show
 what to fix or analyse before the next release.
 
 Older releases aren't scanned.
+
+Dependency-Check downloads its vulnerability data on each run from a mirror of the National Vulnerability Database (NVD)
+that the project updates daily. So the scanner version stays pinned, the data stays current, and you don't need an API
+key. The scan fails if the mirror is down.
+
+Dependency-Check doesn't know the package URL (PURL) of every jar, such as `kotlin-reflect`. Write `packages: []` in the
+entry for such a finding, or the suppression doesn't match.
 
 ## Conventions
 
@@ -151,6 +159,7 @@ Dependabot doesn't bump these versions, so bump them yourself:
 - The Ubuntu version of the native builds, `ubuntu-26.04` in `ci.yaml` and `release.yaml`, and `ubuntu-26.04-arm` in
   `ci.yaml`, when a newer LTS is out. The binaries link against the glibc of the build system, so check that they
   still run on the systems you support.
+- `owasp/dependency-check` in `security.yml`, the version and the digest, now and then.
 - actionlint in `lint-workflows.yaml`, now and then.
 - zizmor in `lint-workflows.yaml`, now and then. A new release can add audits, so expect new findings.
 
