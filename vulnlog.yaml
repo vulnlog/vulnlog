@@ -126,6 +126,100 @@ releases:
 
 vulnerabilities:
 
+  - id: CVE-2026-53914
+    description: >-
+      Kotlin before 2.4.20 reads build cache data unsafely, so a manipulated build cache can run code during a build.
+    releases: [0.20.0]
+    packages: ["pkg:maven/org.jetbrains.kotlin/kotlin-reflect@2.2.21"]
+    reports:
+      - reporter: dependency-check
+        at: 2026-12-20
+    tags:
+      - cli
+      - gradle plugin
+      - container
+    analysis: >-
+      Vulnlog ships the Kotlin runtime library `kotlin-reflect` 2.2.21. The flaw isn't in this library, but in the Kotlin build
+      tools. Dependency-Check reports the library because the CVE covers every Kotlin version before 2.4.20.
+    analyzed_at: 2026-12-20
+    verdict: not affected
+    justification: vulnerable code not present
+    comment: Dependency-Check finds no PURL for this jar, so it ignores the suppression and still reports the finding.
+
+  - id: CVE-2026-38755
+    description: A script with endlessly recursive functions crashes the BusyBox shell `ash`.
+    releases: [0.20.0]
+    packages:
+      - "pkg:apk/alpine/busybox@1.38.0-r9"
+      - "pkg:apk/alpine/busybox-binsh@1.38.0-r9"
+      - "pkg:apk/alpine/ssl_client@1.38.0-r9"
+    reports:
+      - reporter: trivy
+        at: 2026-12-20
+    tags: [container]
+    analysis: >-
+      The image starts Vulnlog directly, without a shell. A shell runs only if you replace the entrypoint, as in the GitLab CI
+      guide. It then runs the script of your own pipeline. Only the script itself can trigger the flaw, not the data it
+      processes. The worst case is a failed job.
+    analyzed_at: 2026-12-20
+    verdict: not affected
+    justification: vulnerable code cannot be controlled by adversary
+    comment: Alpine 3.25 fixes it in BusyBox 1.38.0-r13. No Alpine base image includes that version yet.
+
+  - id: CVE-2026-38753
+    description: A crafted AWK script crashes the BusyBox `awk` command.
+    releases: [0.20.0]
+    packages:
+      - "pkg:apk/alpine/busybox@1.38.0-r9"
+      - "pkg:apk/alpine/busybox-binsh@1.38.0-r9"
+      - "pkg:apk/alpine/ssl_client@1.38.0-r9"
+    reports:
+      - reporter: trivy
+        at: 2026-12-20
+    tags: [container]
+    analysis: "`awk` is part of the Alpine base image. Vulnlog doesn't use it and starts no other programs."
+    analyzed_at: 2026-12-20
+    verdict: not affected
+    justification: vulnerable code not in execute path
+    comment: Alpine 3.25 fixes it in BusyBox 1.38.0-r10. No Alpine base image includes that version yet.
+
+  - id: CVE-2025-60876
+    description: >-
+      BusyBox `wget` accepts control characters in a URL, so a crafted URL can add headers to the HTTP request.
+    releases: [0.20.0]
+    packages:
+      - "pkg:apk/alpine/busybox@1.38.0-r9"
+      - "pkg:apk/alpine/busybox-binsh@1.38.0-r9"
+      - "pkg:apk/alpine/ssl_client@1.38.0-r9"
+    reports:
+      - reporter: trivy
+        at: 2026-12-20
+    tags: [container]
+    analysis: >-
+      `wget` is part of the Alpine base image. Vulnlog doesn't use it, starts no other programs, and works offline.
+    analyzed_at: 2026-12-20
+    verdict: not affected
+    justification: vulnerable code not in execute path
+    comment: Alpine 3.25 fixes it in BusyBox 1.38.0-r11. No Alpine base image includes that version yet.
+
+  - id: CVE-2026-124747
+    description: A malicious FTP server can crash BusyBox `wget` or run code in it when `wget` resumes a download.
+    releases: [0.20.0]
+    packages:
+      - "pkg:apk/alpine/busybox@1.38.0-r9"
+      - "pkg:apk/alpine/busybox-binsh@1.38.0-r9"
+      - "pkg:apk/alpine/ssl_client@1.38.0-r9"
+    reports:
+      - reporter: trivy
+        at: 2026-12-18
+    tags: [container]
+    analysis: >-
+      `wget` is part of the Alpine base image. Vulnlog doesn't use it, starts no other programs, and works offline.
+    analyzed_at: 2026-12-20
+    verdict: not affected
+    justification: vulnerable code not in execute path
+    comment: Alpine 3.25 fixes it in BusyBox 1.38.0-r12. No Alpine base image includes that version yet.
+
   - id: CVE-2026-38754
     description: >-
       A heap overflow in `ifsbreakup()` of the BusyBox `ash` shell lets crafted input crash the shell during word splitting.

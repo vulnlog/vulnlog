@@ -3,8 +3,8 @@
   "@id": "https://vulnlog.dev/vex/849578f8-e757-4385-82a3-6aa017494e99",
   "author": "Vulnlog Dev Team",
   "role": "Document Creator",
-  "timestamp": "2026-12-18T15:41:29Z",
-  "version": 8,
+  "timestamp": "2026-12-20T13:37:36Z",
+  "version": 9,
   "tooling": "Vulnlog Gradle plugin version 0.20.0, https://vulnlog.dev/",
   "statements": [
     {
@@ -374,6 +374,34 @@
         }
       ],
       "status": "fixed",
+      "supplier": "Vulnlog"
+    },
+    {
+      "vulnerability": {
+        "@id": "https://nvd.nist.gov/vuln/detail/CVE-2026-53914",
+        "name": "CVE-2026-53914",
+        "description": "Kotlin before 2.4.20 reads build cache data unsafely, so a manipulated build cache can run code during a build."
+      },
+      "timestamp": "2026-12-20T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:maven/dev.vulnlog/gradle-plugin@0.20.0",
+          "identifiers": {
+            "purl": "pkg:maven/dev.vulnlog/gradle-plugin@0.20.0"
+          },
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.jetbrains.kotlin/kotlin-reflect@2.2.21",
+              "identifiers": {
+                "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-reflect@2.2.21"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Vulnlog ships the Kotlin runtime library `kotlin-reflect` 2.2.21. The flaw isn't in this library, but in the Kotlin build tools. Dependency-Check reports the library because the CVE covers every Kotlin version before 2.4.20.",
       "supplier": "Vulnlog"
     },
     {
