@@ -122,11 +122,20 @@ Like production, staging never deletes the files the site no longer has.
 
 ## Scans
 
-`security.yml` scans two targets, `main` and the latest release. `vulnlog.yaml` on `main` supplies the suppression files
-for both, generated with the latest Vulnlog release.
+`security.yml` scans two targets, `main` and the latest release:
 
-It runs on `main` every Monday, after a push that changes `vulnlog.yaml`, and when you start it manually. Each of these
-runs scans both targets. The highlighted commits show what a run scans at that time:
+| Scanner                | Target         | Scans                                                | Severities    |
+|------------------------|----------------|------------------------------------------------------|---------------|
+| Trivy                  | Latest release | SBOMs of the CLI, container image, and Gradle plugin | All           |
+| Trivy                  | `main`         | Built jars of the CLI and Gradle plugin              | Medium and up |
+| Snyk                   | `main`         | Gradle dependencies that ship in a release           | Medium and up |
+| OWASP Dependency-Check | `main`         | Built jars of the CLI                                | All           |
+
+`vulnlog.yaml` on `main` supplies the suppression files for both, generated with the latest Vulnlog release. For the
+latest release, they're generated with `--as-of` and its version.
+
+The scan runs on `main` every Monday, after a push that changes `vulnlog.yaml`, and when you start it manually. Each of
+these runs scans both targets. The highlighted commits show what a run scans at that time:
 
 ```mermaid
 gitGraph LR:
@@ -147,12 +156,6 @@ A manual run on a release branch scans only the latest release. It doesn't scan 
 released. GitHub uses the workflow file of the branch you start it on, so cherry-pick changes of `security.yml` to the
 newest release branch.
 
-| Target         | Scanned                                                  | Suppression files           | Severities    |
-|----------------|----------------------------------------------------------|-----------------------------|---------------|
-| Latest release | SBOMs of the CLI, container image, and plugin with Trivy | `--as-of` with that release | All           |
-| `main`         | Built jars with Trivy, dependencies with Snyk            | Without `--as-of`           | Medium and up |
-| `main`         | Built CLI jars with OWASP Dependency-Check               | Without `--as-of`           | All           |
-
 The latest release comes from GitHub, so you don't set a version after a release. All results go to code scanning in the
 Security tab, filed under the branch they belong to. The tab shows `main` unless you change the filter:
 
@@ -165,8 +168,8 @@ Dependency-Check downloads its vulnerability data on each run from a mirror of t
 that the project updates daily. So the scanner version stays pinned, the data stays current, and you don't need an API
 key. The scan fails if the mirror is down.
 
-Dependency-Check doesn't know the package URL (PURL) of every jar, such as `kotlin-reflect`. Write `packages: []` in the
-entry for such a finding, or the suppression doesn't match.
+Dependency-Check doesn't know the package URL (PURL) of every jar, such as `kotlin-reflect`. It ignores the suppression
+of such a finding, so the finding stays open until you update the dependency.
 
 ## Conventions
 
