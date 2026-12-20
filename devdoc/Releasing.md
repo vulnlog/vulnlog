@@ -139,6 +139,8 @@ git cherry-pick <commit>
 Then:
 
 - In `docs/antora.yml`, set `vulnlog-version` to `0.19.1`. Leave `version` at `0.19`.
+- A tag runs the workflow files of its own branch. If `release.yaml` or `deploy-website.yml` changed on `main` since the
+  last release, check whether the patch needs the change.
 - In `CHANGELOG.md`, write the section for `0.19.1` and add the compare link
   `[0.19.1]: https://github.com/vulnlog/vulnlog/compare/v0.19.0...v0.19.1`.
 
