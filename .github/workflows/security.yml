@@ -22,15 +22,32 @@ jobs:
     timeout-minutes: 10
     outputs:
       release: ${{ steps.vulnlog.outputs.version }}
+      branch: ${{ steps.branch.outputs.name }}
+      sha: ${{ steps.branch.outputs.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Release branches have an outdated `vulnlog.yaml`.
+          ref: ${{ startsWith(github.ref, 'refs/heads/release/') && 'main' || github.sha }}
           persist-credentials: false
 
       - name: Set up Vulnlog CLI
         id: vulnlog
         uses: vulnlog/setup-vulnlog@50f94e5255fa62f3fbfa3204f17d4ade01723711 # v1.0.0
+
+      - name: Resolve release branch
+        id: branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ steps.vulnlog.outputs.version }}
+        run: |
+          BRANCH="release/${RELEASE%.*}"
+          SHA=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${BRANCH}" -q .object.sha)
+          {
+            echo "name=${BRANCH}"
+            echo "sha=${SHA}"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Generate suppression files
         env:
@@ -68,6 +85,7 @@ jobs:
 
   artifacts:
     name: Build release artifacts
+    if: ${{ !startsWith(github.ref, 'refs/heads/release/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -97,6 +115,7 @@ jobs:
 
   snyk:
     name: Snyk Open Source
+    if: ${{ !startsWith(github.ref, 'refs/heads/release/') }}
     needs: [ vulnlog ]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -145,6 +164,7 @@ jobs:
 
   trivy:
     name: Trivy Main
+    if: ${{ !startsWith(github.ref, 'refs/heads/release/') }}
     needs: [ vulnlog, artifacts ]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -189,6 +209,7 @@ jobs:
 
   dependency-check:
     name: OWASP Dependency-Check Main
+    if: ${{ !startsWith(github.ref, 'refs/heads/release/') }}
     needs: [ vulnlog, artifacts ]
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -233,6 +254,7 @@ jobs:
 
   trivy-release:
     name: Trivy Latest Release
+    if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/') }}
     needs: [ vulnlog ]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -278,3 +300,5 @@ jobs:
         with:
           sarif_file: trivy-release-results.sarif
           category: trivy-release-${{ matrix.sbom }}
+          ref: refs/heads/${{ needs.vulnlog.outputs.branch }}
+          sha: ${{ needs.vulnlog.outputs.sha }}

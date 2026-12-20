@@ -122,11 +122,11 @@ Like production, staging never deletes the files the site no longer has.
 
 ## Scans
 
-`security.yml` runs on `main` only and scans two targets. `vulnlog.yaml` on `main` supplies the suppression files for
-both, generated with the latest Vulnlog release.
+`security.yml` scans two targets, `main` and the latest release. `vulnlog.yaml` on `main` supplies the suppression files
+for both, generated with the latest Vulnlog release.
 
-It runs every Monday, after a push to `main` that changes `vulnlog.yaml`, and when you start it manually. Each run scans
-both targets. The highlighted commits show what a run scans at that time:
+It runs on `main` every Monday, after a push that changes `vulnlog.yaml`, and when you start it manually. Each of these
+runs scans both targets. The highlighted commits show what a run scans at that time:
 
 ```mermaid
 gitGraph LR:
@@ -143,7 +143,9 @@ gitGraph LR:
     commit id: "scan: main, 0.21.0" type: HIGHLIGHT
 ```
 
-No scan runs on a release branch. A commit there is scanned once it's released.
+A manual run on a release branch scans only the latest release. It doesn't scan the commits on the branch, only what's
+released. GitHub uses the workflow file of the branch you start it on, so cherry-pick changes of `security.yml` to the
+newest release branch.
 
 | Target         | Scanned                                                  | Suppression files           | Severities    |
 |----------------|----------------------------------------------------------|-----------------------------|---------------|
@@ -152,8 +154,10 @@ No scan runs on a release branch. A commit there is scanned once it's released.
 | `main`         | Built CLI jars with OWASP Dependency-Check               | Without `--as-of`           | All           |
 
 The latest release comes from GitHub, so you don't set a version after a release. All results go to code scanning in the
-Security tab. An open finding in the category `trivy-release-*` is in the version users have. The other categories show
-what to fix or analyse before the next release.
+Security tab, filed under the branch they belong to. The tab shows `main` unless you change the filter:
+
+- `is:open branch:main` shows what to fix or analyse before the next release.
+- `is:open branch:release/0.20` shows what's in the version users have. Use the newest release branch.
 
 Older releases aren't scanned.
 
