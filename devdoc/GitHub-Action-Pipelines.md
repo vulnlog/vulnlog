@@ -125,6 +125,26 @@ Like production, staging never deletes the files the site no longer has.
 `security.yml` runs on `main` only and scans two targets. `vulnlog.yaml` on `main` supplies the suppression files for
 both, generated with the latest Vulnlog release.
 
+It runs every Monday, after a push to `main` that changes `vulnlog.yaml`, and when you start it manually. Each run scans
+both targets. The highlighted commits show what a run scans at that time:
+
+```mermaid
+gitGraph LR:
+    commit id: "release" tag: "v0.20.0"
+    branch release/0.20
+    checkout main
+    commit id: "scan: main, 0.20.0" type: HIGHLIGHT
+    commit id: "fix"
+    checkout release/0.20
+    commit id: "same fix" tag: "v0.20.1"
+    checkout main
+    commit id: "scan: main, 0.20.1" type: HIGHLIGHT
+    commit id: "next release" tag: "v0.21.0"
+    commit id: "scan: main, 0.21.0" type: HIGHLIGHT
+```
+
+No scan runs on a release branch. A commit there is scanned once it's released.
+
 | Target         | Scanned                                                  | Suppression files           | Severities    |
 |----------------|----------------------------------------------------------|-----------------------------|---------------|
 | Latest release | SBOMs of the CLI, container image, and plugin with Trivy | `--as-of` with that release | All           |
