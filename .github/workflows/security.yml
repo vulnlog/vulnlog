@@ -1,6 +1,9 @@
 name: Security Scanning
 
 on:
+  push:
+    branches: [ main ]
+    paths: [ 'vulnlog.yaml' ]
   schedule:
     - cron: "0 12 * * 1"
   workflow_dispatch:
@@ -12,32 +15,56 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
-env:
-  VULNLOG_VERSION: "0.19.0"
-
 jobs:
   vulnlog:
     name: Generate Vulnlog files
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      release: ${{ steps.vulnlog.outputs.version }}
+      branch: ${{ steps.branch.outputs.name }}
+      sha: ${{ steps.branch.outputs.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Release branches have an outdated `vulnlog.yaml`.
+          ref: ${{ startsWith(github.ref, 'refs/heads/release/') && 'main' || github.sha }}
           persist-credentials: false
 
       - name: Set up Vulnlog CLI
+        id: vulnlog
         uses: vulnlog/setup-vulnlog@50f94e5255fa62f3fbfa3204f17d4ade01723711 # v1.0.0
-        with:
-          version: ${{ env.VULNLOG_VERSION }}
+
+      - name: Resolve release branch
+        id: branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ steps.vulnlog.outputs.version }}
+        run: |
+          BRANCH="release/${RELEASE%.*}"
+          SHA=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${BRANCH}" -q .object.sha)
+          {
+            echo "name=${BRANCH}"
+            echo "sha=${SHA}"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Generate suppression files
-        run: vulnlog suppress vulnlog.yaml
+        env:
+          RELEASE: ${{ steps.vulnlog.outputs.version }}
+        run: |
+          mkdir release
+          vulnlog suppress vulnlog.yaml
+          vulnlog suppress vulnlog.yaml --reporter trivy --as-of "$RELEASE" --output-dir release
 
       - name: Ensure suppression files exist
         run: |
           [ -f .snyk ] || touch .snyk
           [ -f .trivyignore.yaml ] || touch .trivyignore.yaml
+          [ -f dependency-check-suppressions.xml ] ||
+            echo '<suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd"/>' \
+              > dependency-check-suppressions.xml
+          [ -f release/.trivyignore.yaml ] || touch release/.trivyignore.yaml
 
       - name: Upload suppression files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -47,23 +74,18 @@ jobs:
           path: |
             .snyk
             .trivyignore.yaml
+            dependency-check-suppressions.xml
 
-      - name: Generate impact report
-        run: vulnlog report impact vulnlog.yaml
-
-      - name: Generate changelog report
-        run: vulnlog report changelog vulnlog.yaml --output vulnlog-changelog-report.txt
-
-      - name: Upload reports
+      - name: Upload suppression file of the release
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: reports
-          path: |
-            vulnlog-impact-report.html
-            vulnlog-changelog-report.txt
+          name: suppressions-release
+          include-hidden-files: true
+          path: release/.trivyignore.yaml
 
   artifacts:
     name: Build release artifacts
+    if: ${{ !startsWith(github.ref, 'refs/heads/release/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -93,6 +115,7 @@ jobs:
 
   snyk:
     name: Snyk Open Source
+    if: ${{ !startsWith(github.ref, 'refs/heads/release/') }}
     needs: [ vulnlog ]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -140,7 +163,8 @@ jobs:
           sarif_file: snyk-results.sarif
 
   trivy:
-    name: Trivy Release Artifacts
+    name: Trivy Main
+    if: ${{ !startsWith(github.ref, 'refs/heads/release/') }}
     needs: [ vulnlog, artifacts ]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -183,11 +207,12 @@ jobs:
           sarif_file: trivy-results.sarif
           category: trivy
 
-  trivy-image:
-    name: Trivy Container Image
-    needs: [ vulnlog ]
+  dependency-check:
+    name: OWASP Dependency-Check Main
+    if: ${{ !startsWith(github.ref, 'refs/heads/release/') }}
+    needs: [ vulnlog, artifacts ]
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: read
       security-events: write
@@ -202,21 +227,78 @@ jobs:
         with:
           name: suppressions
 
-      - name: Run Trivy image scan
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      - name: Download release artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          scan-type: image
-          image-ref: ghcr.io/${{ github.repository }}:${{ env.VULNLOG_VERSION }}
-          format: sarif
-          output: trivy-image-results.sarif
-          trivyignores: .trivyignore.yaml
-          severity: 'CRITICAL,HIGH'
-          limit-severities-for-sarif: true
-          # The Debian base carries many CVEs Debian has not fixed.
-          ignore-unfixed: true
+          name: release-artifacts
+          path: release-artifacts
 
-      - name: Upload Trivy image SARIF to GitHub
+      # Without the plugin jar, which gets mistaken for Gradle itself.
+      - name: Run Dependency-Check
+        env:
+          IMAGE: owasp/dependency-check:13.1.0@sha256:7b11ea0e9f693df5f1659ed2cc55efcced4febcf577f019aa0d43ccd89204a85
+          NVD_MIRROR: https://dependency-check.github.io/DependencyCheck_Builder/nvd_cache/nvdcve-{0}.json.gz
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" --volume "$PWD:$PWD" "$IMAGE" \
+            --project vulnlog \
+            --scan "$PWD/release-artifacts/cli" \
+            --suppression "$PWD/dependency-check-suppressions.xml" \
+            --format SARIF --out "$PWD/dependency-check-results.sarif" \
+            --data /tmp/data --nvdDatafeed "$NVD_MIRROR" --disableCentral
+
+      - name: Upload Dependency-Check SARIF to GitHub
         uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
-          sarif_file: trivy-image-results.sarif
-          category: trivy-image
+          sarif_file: dependency-check-results.sarif
+          category: dependency-check
+
+  trivy-release:
+    name: Trivy Latest Release
+    if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/') }}
+    needs: [ vulnlog ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        sbom: [ vulnlog, vulnlog-container, vulnlog-gradle-plugin ]
+    env:
+      VERSION: ${{ needs.vulnlog.outputs.release }}
+      SBOM_FILE: ${{ matrix.sbom }}-${{ needs.vulnlog.outputs.release }}.cdx.json
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download suppression file
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: suppressions-release
+
+      - name: Download SBOM of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "v${VERSION}" --pattern "$SBOM_FILE"
+
+      - name: Run Trivy SBOM scan
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          # The action's default, 0.70.0, can't read CycloneDX 1.7.
+          version: v0.77.0
+          scan-type: sbom
+          scan-ref: ${{ env.SBOM_FILE }}
+          format: sarif
+          output: trivy-release-results.sarif
+          trivyignores: .trivyignore.yaml
+
+      - name: Upload Trivy release SARIF to GitHub
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: trivy-release-results.sarif
+          category: trivy-release-${{ matrix.sbom }}
+          ref: refs/heads/${{ needs.vulnlog.outputs.branch }}
+          sha: ${{ needs.vulnlog.outputs.sha }}
