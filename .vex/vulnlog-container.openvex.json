@@ -3,10 +3,50 @@
   "@id": "https://vulnlog.dev/vex/bb0af4a6-415b-4fc7-b436-ce81e0e07b7e",
   "author": "Vulnlog Dev Team",
   "role": "Document Creator",
-  "timestamp": "2026-12-18T15:54:04Z",
-  "version": 10,
+  "timestamp": "2026-12-20T13:37:36Z",
+  "version": 11,
   "tooling": "Vulnlog Gradle plugin version 0.20.0, https://vulnlog.dev/",
   "statements": [
+    {
+      "vulnerability": {
+        "@id": "https://nvd.nist.gov/vuln/detail/CVE-2025-60876",
+        "name": "CVE-2025-60876",
+        "description": "BusyBox `wget` accepts control characters in a URL, so a crafted URL can add headers to the HTTP request."
+      },
+      "timestamp": "2026-12-20T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/vulnlog@sha256%3Ae4ffbee7a3a5625f375d9ab2e47a2ccf5df9e9540df184a1d20df48ecc32695d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog",
+          "identifiers": {
+            "purl": "pkg:oci/vulnlog@sha256%3Ae4ffbee7a3a5625f375d9ab2e47a2ccf5df9e9540df184a1d20df48ecc32695d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog"
+          },
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh@1.38.0-r9",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/busybox-binsh@1.38.0-r9"
+              }
+            },
+            {
+              "@id": "pkg:apk/alpine/busybox@1.38.0-r9",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/busybox@1.38.0-r9"
+              }
+            },
+            {
+              "@id": "pkg:apk/alpine/ssl_client@1.38.0-r9",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/ssl_client@1.38.0-r9"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "`wget` is part of the Alpine base image. Vulnlog doesn't use it, starts no other programs, and works offline.",
+      "supplier": "Vulnlog"
+    },
     {
       "vulnerability": {
         "@id": "https://nvd.nist.gov/vuln/detail/CVE-2026-103111",
@@ -353,6 +393,46 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "OpenSSL sits in the image as an Alpine base package. The Vulnlog binary links only libc and libz, so libssl is never loaded. Vulnlog is an offline CLI that opens no sockets and runs no QUIC server. apk and BusyBox `ssl_client` load libssl only for TLS over TCP and are not part of the entrypoint.",
+      "supplier": "Vulnlog"
+    },
+    {
+      "vulnerability": {
+        "@id": "https://nvd.nist.gov/vuln/detail/CVE-2026-124747",
+        "name": "CVE-2026-124747",
+        "description": "A malicious FTP server can crash BusyBox `wget` or run code in it when `wget` resumes a download."
+      },
+      "timestamp": "2026-12-20T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/vulnlog@sha256%3Ae4ffbee7a3a5625f375d9ab2e47a2ccf5df9e9540df184a1d20df48ecc32695d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog",
+          "identifiers": {
+            "purl": "pkg:oci/vulnlog@sha256%3Ae4ffbee7a3a5625f375d9ab2e47a2ccf5df9e9540df184a1d20df48ecc32695d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog"
+          },
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh@1.38.0-r9",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/busybox-binsh@1.38.0-r9"
+              }
+            },
+            {
+              "@id": "pkg:apk/alpine/busybox@1.38.0-r9",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/busybox@1.38.0-r9"
+              }
+            },
+            {
+              "@id": "pkg:apk/alpine/ssl_client@1.38.0-r9",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/ssl_client@1.38.0-r9"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "`wget` is part of the Alpine base image. Vulnlog doesn't use it, starts no other programs, and works offline.",
       "supplier": "Vulnlog"
     },
     {
@@ -877,6 +957,46 @@
     },
     {
       "vulnerability": {
+        "@id": "https://nvd.nist.gov/vuln/detail/CVE-2026-38753",
+        "name": "CVE-2026-38753",
+        "description": "A crafted AWK script crashes the BusyBox `awk` command."
+      },
+      "timestamp": "2026-12-20T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/vulnlog@sha256%3Ae4ffbee7a3a5625f375d9ab2e47a2ccf5df9e9540df184a1d20df48ecc32695d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog",
+          "identifiers": {
+            "purl": "pkg:oci/vulnlog@sha256%3Ae4ffbee7a3a5625f375d9ab2e47a2ccf5df9e9540df184a1d20df48ecc32695d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog"
+          },
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh@1.38.0-r9",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/busybox-binsh@1.38.0-r9"
+              }
+            },
+            {
+              "@id": "pkg:apk/alpine/busybox@1.38.0-r9",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/busybox@1.38.0-r9"
+              }
+            },
+            {
+              "@id": "pkg:apk/alpine/ssl_client@1.38.0-r9",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/ssl_client@1.38.0-r9"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "`awk` is part of the Alpine base image. Vulnlog doesn't use it and starts no other programs.",
+      "supplier": "Vulnlog"
+    },
+    {
+      "vulnerability": {
         "@id": "https://nvd.nist.gov/vuln/detail/CVE-2026-38754",
         "name": "CVE-2026-38754",
         "description": "A heap overflow in `ifsbreakup()` of the BusyBox `ash` shell lets crafted input crash the shell during word splitting."
@@ -931,6 +1051,46 @@
       "status": "not_affected",
       "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
       "impact_statement": "The image starts the Vulnlog native binary directly through an exec-form entrypoint, and Vulnlog starts no shell. `ash` runs only when a user replaces the entrypoint, as the GitLab CI guide does. The shell then runs the pipeline author's own script, and the documented Vulnlog commands split no variable that an outsider controls. The worst case is a crashed job shell, with no memory disclosure.",
+      "supplier": "Vulnlog"
+    },
+    {
+      "vulnerability": {
+        "@id": "https://nvd.nist.gov/vuln/detail/CVE-2026-38755",
+        "name": "CVE-2026-38755",
+        "description": "A script with endlessly recursive functions crashes the BusyBox shell `ash`."
+      },
+      "timestamp": "2026-12-20T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/vulnlog@sha256%3Ae4ffbee7a3a5625f375d9ab2e47a2ccf5df9e9540df184a1d20df48ecc32695d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog",
+          "identifiers": {
+            "purl": "pkg:oci/vulnlog@sha256%3Ae4ffbee7a3a5625f375d9ab2e47a2ccf5df9e9540df184a1d20df48ecc32695d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog"
+          },
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh@1.38.0-r9",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/busybox-binsh@1.38.0-r9"
+              }
+            },
+            {
+              "@id": "pkg:apk/alpine/busybox@1.38.0-r9",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/busybox@1.38.0-r9"
+              }
+            },
+            {
+              "@id": "pkg:apk/alpine/ssl_client@1.38.0-r9",
+              "identifiers": {
+                "purl": "pkg:apk/alpine/ssl_client@1.38.0-r9"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_cannot_be_controlled_by_adversary",
+      "impact_statement": "The image starts Vulnlog directly, without a shell. A shell runs only if you replace the entrypoint, as in the GitLab CI guide. It then runs the script of your own pipeline. Only the script itself can trigger the flaw, not the data it processes. The worst case is a failed job.",
       "supplier": "Vulnlog"
     },
     {
@@ -1397,6 +1557,34 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "util-linux enters the image through the Debian base only; the entrypoint is the Vulnlog native binary, which links just libc and libz and never invokes `mount(8)`. An unprivileged user reaches the SUID binary only through an `/etc/fstab` entry, which the image does not have, and a default container holds no `CAP_SYS_ADMIN` to mount with either.",
+      "supplier": "Vulnlog"
+    },
+    {
+      "vulnerability": {
+        "@id": "https://nvd.nist.gov/vuln/detail/CVE-2026-53914",
+        "name": "CVE-2026-53914",
+        "description": "Kotlin before 2.4.20 reads build cache data unsafely, so a manipulated build cache can run code during a build."
+      },
+      "timestamp": "2026-12-20T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/vulnlog@sha256%3Ae4ffbee7a3a5625f375d9ab2e47a2ccf5df9e9540df184a1d20df48ecc32695d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog",
+          "identifiers": {
+            "purl": "pkg:oci/vulnlog@sha256%3Ae4ffbee7a3a5625f375d9ab2e47a2ccf5df9e9540df184a1d20df48ecc32695d?repository_url=ghcr.io%2Fvulnlog%2Fvulnlog"
+          },
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.jetbrains.kotlin/kotlin-reflect@2.2.21",
+              "identifiers": {
+                "purl": "pkg:maven/org.jetbrains.kotlin/kotlin-reflect@2.2.21"
+              }
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "impact_statement": "Vulnlog ships the Kotlin runtime library `kotlin-reflect` 2.2.21. The flaw isn't in this library, but in the Kotlin build tools. Dependency-Check reports the library because the CVE covers every Kotlin version before 2.4.20.",
       "supplier": "Vulnlog"
     },
     {
