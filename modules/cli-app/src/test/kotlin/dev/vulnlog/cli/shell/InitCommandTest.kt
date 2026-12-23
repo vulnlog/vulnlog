@@ -33,6 +33,15 @@ class InitCommandTest :
                 result.stdout shouldContain "acme"
             }
 
+            test("accepts the short flags") {
+                val result = InitCommand().test("--org acme -n widget -a alice")
+
+                result.statusCode shouldBe 0
+                result.stdout shouldContain "organization: acme"
+                result.stdout shouldContain "name: widget"
+                result.stdout shouldContain "author: alice"
+            }
+
             test("does not print a status message when writing to stdout") {
                 val result = InitCommand().test(REQUIRED_OPTIONS)
 

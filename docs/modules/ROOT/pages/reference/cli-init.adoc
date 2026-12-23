@@ -18,17 +18,17 @@ vulnlog init --organization <text> --name <text> --author <text> [-o <path>] [--
 |===
 | Name | Value | Default | Description
 
-| `--organization`
+| `--org`, `--organization`
 | Text
 | required
 | Organisation that owns the project. Written to `project.organization`.
 
-| `--name`
+| `-n`, `--name`
 | Text
 | required
 | Project name. Written to `project.name`.
 
-| `--author`
+| `-a`, `--author`
 | Text
 | required
 | Author of the Vulnlog file, for example a team. Written to `project.author`.
