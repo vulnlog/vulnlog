@@ -5,150 +5,92 @@ package dev.vulnlog.cli.shell
 
 import com.github.ajalt.clikt.testing.test
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldBeEmpty
 import io.kotest.matchers.string.shouldContain
+import io.kotest.matchers.string.shouldEndWith
 import io.kotest.matchers.string.shouldNotContain
 
-private const val REQUIRED_OPTIONS = "--organization acme --name widget --author alice"
+private const val PROJECT_OPTIONS = "--organization acme --name widget --author alice"
 
 class InitCommandTest :
     FunSpec({
 
-        context("happy path") {
+        context("project values") {
 
-            test("writes YAML to stdout when no output is specified") {
-                val result = InitCommand().test(REQUIRED_OPTIONS)
+            test("writes the values of the long and the short flags") {
+                val flags = listOf(PROJECT_OPTIONS, "--org acme -n widget -a alice")
 
-                result.statusCode shouldBe 0
-                result.stdout shouldContain "schemaVersion:"
-                result.stdout shouldContain "organization:"
-                result.stdout shouldContain "acme"
-            }
+                val results = flags.map { InitCommand().test("$it -o -") }
 
-            test("writes YAML to stdout with explicit -o -") {
-                val result = InitCommand().test("$REQUIRED_OPTIONS -o -")
-
-                result.statusCode shouldBe 0
-                result.stdout shouldContain "schemaVersion:"
-                result.stdout shouldContain "acme"
-            }
-
-            test("accepts the short flags") {
-                val result = InitCommand().test("--org acme -n widget -a alice")
-
-                result.statusCode shouldBe 0
-                result.stdout shouldContain "organization: acme"
-                result.stdout shouldContain "name: widget"
-                result.stdout shouldContain "author: alice"
-            }
-
-            test("does not print a status message when writing to stdout") {
-                val result = InitCommand().test(REQUIRED_OPTIONS)
-
-                result.statusCode shouldBe 0
-                result.stdout shouldNotContain "Created: "
-            }
-
-            test("writes YAML to a file when -o path is specified") {
-                withTempFile(prefix = "vulnlog-init", suffix = ".yaml") { output ->
-                    output.delete()
-                    val result =
-                        InitCommand().test(
-                            listOf(
-                                "--organization",
-                                "acme",
-                                "--name",
-                                "widget",
-                                "--author",
-                                "alice",
-                                "-o",
-                                output.absolutePath,
-                            ),
-                        )
-
+                results.forEach { result ->
                     result.statusCode shouldBe 0
-                    result.stderr shouldContain "Created: "
-                    output.readText() shouldContain "acme"
-                }
-            }
-
-            test("refuses to overwrite existing file without --force") {
-                withTempFile(prefix = "vulnlog-init", suffix = ".yaml") { output ->
-                    output.writeText("existing content")
-                    val result =
-                        InitCommand().test(
-                            listOf(
-                                "--organization",
-                                "acme",
-                                "--name",
-                                "widget",
-                                "--author",
-                                "alice",
-                                "-o",
-                                output.absolutePath,
-                            ),
-                        )
-
-                    result.statusCode shouldBe 1
-                    result.stderr shouldContain "error: the file ${output.toPath()} already exists"
-                    result.stderr shouldContain "hint: pass --force to replace it"
-                    output.readText() shouldBe "existing content"
-                }
-            }
-
-            test("overwrites existing file when --force is passed") {
-                withTempFile(prefix = "vulnlog-init", suffix = ".yaml") { output ->
-                    output.writeText("existing content")
-                    val result =
-                        InitCommand().test(
-                            listOf(
-                                "--organization",
-                                "acme",
-                                "--name",
-                                "widget",
-                                "--author",
-                                "alice",
-                                "-o",
-                                output.absolutePath,
-                                "--force",
-                            ),
-                        )
-
-                    result.statusCode shouldBe 0
-                    result.stderr shouldContain "Created: "
-                    output.readText() shouldContain "acme"
+                    result.stdout shouldContain "organization: acme"
+                    result.stdout shouldContain "name: widget"
+                    result.stdout shouldContain "author: alice"
                 }
             }
         }
 
-        context("argument validation") {
+        context("output") {
 
-            test("fails when no options are provided") {
-                val result = InitCommand().test("")
+            test("creates vulnlog.yaml with placeholders when no option is given") {
+                val directory = tempdir()
 
-                result.statusCode shouldBe 1
-                result.stderr shouldContain "missing"
+                val result = InitCommand(directory.toPath()).test("")
+
+                result.statusCode shouldBe 0
+                result.stdout.shouldBeEmpty()
+                result.stderr shouldContain "Created: "
+                result.stderr shouldContain "hint: replace the placeholders in project: organization, name, author"
+                directory.resolve("vulnlog.yaml").readText() shouldContain "name: My Project"
             }
 
-            test("fails when --organization is missing") {
-                val result = InitCommand().test("--name widget --author alice")
+            test("writes to the file named with -o") {
+                val directory = tempdir()
+                val output = directory.resolve("acme.vl.yaml")
 
-                result.statusCode shouldBe 1
-                result.stderr shouldContain "--organization"
+                val result = InitCommand(directory.toPath()).test("$PROJECT_OPTIONS -o ${output.absolutePath}")
+
+                result.statusCode shouldBe 0
+                result.stderr shouldContain "Created: $output"
+                result.stderr shouldNotContain "hint:"
+                directory.list() shouldBe arrayOf("acme.vl.yaml")
             }
 
-            test("fails when --name is missing") {
-                val result = InitCommand().test("--organization acme --author alice")
+            test("writes only the YAML with -o -") {
+                val directory = tempdir()
 
-                result.statusCode shouldBe 1
-                result.stderr shouldContain "--name"
+                val result = InitCommand(directory.toPath()).test("-o -")
+
+                result.statusCode shouldBe 0
+                result.stdout shouldContain "name: My Project"
+                result.stdout shouldEndWith "vulnerabilities: []\n"
+                result.stderr.shouldBeEmpty()
+                directory.list() shouldBe emptyArray<String>()
             }
 
-            test("fails when --author is missing") {
-                val result = InitCommand().test("--organization acme --name widget")
+            test("refuses to replace an existing file without --force") {
+                val directory = tempdir()
+                val existing = directory.resolve("vulnlog.yaml").apply { writeText("existing content") }
+
+                val result = InitCommand(directory.toPath()).test("")
 
                 result.statusCode shouldBe 1
-                result.stderr shouldContain "--author"
+                result.stderr shouldContain "error: the file $existing already exists"
+                result.stderr shouldContain "hint: pass --force to replace it"
+                existing.readText() shouldBe "existing content"
+            }
+
+            test("replaces an existing file with --force") {
+                val directory = tempdir()
+                val existing = directory.resolve("vulnlog.yaml").apply { writeText("existing content") }
+
+                val result = InitCommand(directory.toPath()).test("--force")
+
+                result.statusCode shouldBe 0
+                existing.readText() shouldContain "name: My Project"
             }
         }
     })

@@ -152,7 +152,7 @@ See xref:reference/cli-fmt.adoc[vulnlog fmt].
 
 == Examples
 
-`vulnlog init` writes the smallest file that the CLI accepts:
+The smallest file that the CLI accepts, as `vulnlog init` writes it:
 
 [source,yaml]
 ----

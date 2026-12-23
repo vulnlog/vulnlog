@@ -14,3 +14,16 @@ fun renderInitFailure(
     when (failed) {
         InitOutcome.AlreadyExists -> Failure("the file $target already exists", "pass $forceOption to replace it")
     }
+
+/** After the write. Names the placeholders, because reports and OpenVEX documents would show them as the project. */
+fun renderCreated(
+    created: InitOutcome.Created,
+    target: String,
+): List<Message> =
+    listOfNotNull(
+        renderWritten(target),
+        Message.Status(formatStatus(StatusVerb.CREATED, target)),
+        created.placeholderFields
+            .takeIf { it.isNotEmpty() }
+            ?.let { Message.Status(formatHint("replace the placeholders in project: ${it.joinToString(", ")}")) },
+    )

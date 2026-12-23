@@ -10,29 +10,29 @@ import dev.vulnlog.lib.app.InitOutcome
 import dev.vulnlog.lib.app.InitRequest
 import dev.vulnlog.lib.app.initDocument
 import dev.vulnlog.lib.io.writeOutput
-import dev.vulnlog.lib.render.Message
-import dev.vulnlog.lib.render.StatusVerb
-import dev.vulnlog.lib.render.formatStatus
-import dev.vulnlog.lib.render.renderWritten
+import dev.vulnlog.lib.render.renderCreated
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
-import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.options.Option
+import org.gradle.work.DisableCachingByDefault
 
-@CacheableTask
+@DisableCachingByDefault(because = "Creates a file the user edits")
 abstract class VulnlogInitTask : DefaultTask() {
     @get:Input
+    @get:Optional
     abstract val organization: Property<String>
 
     @get:Input
+    @get:Optional
     abstract val projectName: Property<String>
 
     @get:Input
+    @get:Optional
     abstract val author: Property<String>
 
     @get:OutputFile
@@ -48,9 +48,9 @@ abstract class VulnlogInitTask : DefaultTask() {
         val file = outputFile.get().asFile
         val request =
             InitRequest(
-                organization = organization.get(),
-                name = projectName.get(),
-                author = author.get(),
+                organization = organization.orNull,
+                name = projectName.orNull,
+                author = author.orNull,
                 targetExists = file.exists(),
                 force = force.getOrElse(false),
             )
@@ -60,8 +60,7 @@ abstract class VulnlogInitTask : DefaultTask() {
 
             is InitOutcome.Created -> {
                 writeOrFail(writeOutput(file.toPath(), outcome.content))
-                logger.log(renderWritten(file.path))
-                logger.log(Message.Status(formatStatus(StatusVerb.CREATED, file.absolutePath)))
+                renderCreated(outcome, file.path).forEach(logger::log)
             }
         }
     }

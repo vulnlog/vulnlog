@@ -122,32 +122,27 @@ For what they do, see xref:reference/cli.adoc#filters[Filter options].
 Creates a Vulnlog file.
 It takes its values from project properties:
 
-[cols="2,1,2,4"]
+[cols="2,2,4"]
 |===
-| Property | Required | Default | Description
+| Property | Default | Description
 
 | `vulnlog.organization`
-| yes
-| none
+| `My Organisation`
 | Written to `project.organization`.
 
 | `vulnlog.name`
-| yes
-| none
+| `My Project`
 | Written to `project.name`.
 
 | `vulnlog.author`
-| yes
-| none
+| `My Team`
 | Written to `project.author`.
 
 | `vulnlog.output`
-| yes
-| none
+| `vulnlog.yaml`
 | File to create, relative to the project directory.
 
 | `vulnlog.force`
-| no
 | `false`
 | Replace the file if it exists. The task option `--force` does the same.
 |===

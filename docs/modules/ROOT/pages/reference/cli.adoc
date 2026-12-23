@@ -120,7 +120,7 @@ You can pass `-` once, and not together with file names.
 In messages, stdin appears as `<stdin>`.
 
 `-o -` writes the output to stdout.
-`init` and `report changelog` write to stdout by default.
+`report changelog` writes to stdout by default.
 
 [source,console]
 ----

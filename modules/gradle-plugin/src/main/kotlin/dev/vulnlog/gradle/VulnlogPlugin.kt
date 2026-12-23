@@ -20,7 +20,7 @@ class VulnlogPlugin : Plugin<Project> {
             task.projectName.convention(project.propertyOrNull("vulnlog.name"))
             task.author.convention(project.propertyOrNull("vulnlog.author"))
             task.outputFile.convention(
-                project.propertyOrNull("vulnlog.output")?.let { project.layout.projectDirectory.file(it) },
+                project.layout.projectDirectory.file(project.propertyOrNull("vulnlog.output") ?: "vulnlog.yaml"),
             )
             task.force.convention(
                 project.propertyOrNull("vulnlog.force")?.toBoolean() ?: false,
