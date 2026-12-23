@@ -8,6 +8,7 @@ import dev.vulnlog.gradle.internal.log
 import dev.vulnlog.gradle.internal.writeOrFail
 import dev.vulnlog.lib.app.InitOutcome
 import dev.vulnlog.lib.app.InitRequest
+import dev.vulnlog.lib.app.InitTemplate
 import dev.vulnlog.lib.app.initDocument
 import dev.vulnlog.lib.io.writeOutput
 import dev.vulnlog.lib.render.renderCreated
@@ -53,6 +54,7 @@ abstract class VulnlogInitTask : DefaultTask() {
                 author = author.orNull,
                 targetExists = file.exists(),
                 force = force.getOrElse(false),
+                template = InitTemplate.MINIMAL,
             )
 
         when (val outcome = initDocument(request)) {

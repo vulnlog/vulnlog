@@ -241,6 +241,7 @@ Now you can:
 
 == Next steps
 
+* Look at a file with entries in several states. Run `vulnlog init --demo -o demo.vl.yaml` to create it.
 * Record a finding that does affect your software and follow it until a release fixes it in xref:get-started/quickstart-fix.adoc[Track a vulnerability to its fix].
 * Point your scanner at the generated file and decide whether to commit it with xref:guides/generate-suppression-files.adoc[Generate suppression files].
 * Find out which releases a vulnerability affects in xref:get-started/quickstart-release.adoc[Find what affects your release].

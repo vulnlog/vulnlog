@@ -11,6 +11,7 @@ import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
 import dev.vulnlog.lib.app.InitOutcome
 import dev.vulnlog.lib.app.InitRequest
+import dev.vulnlog.lib.app.InitTemplate
 import dev.vulnlog.lib.app.initDocument
 import dev.vulnlog.lib.io.FileOutputOption
 import dev.vulnlog.lib.io.writeOutput
@@ -25,7 +26,8 @@ class InitCommand(
     workingDirectory: Path = Path.of(""),
 ) : CliktCommand(name = "init") {
     override fun help(context: Context): String =
-        "Creates a Vulnlog file with the required sections. Project values you leave out become placeholders."
+        "Creates a Vulnlog file with the required sections. " +
+            "Project values you leave out become placeholders, or sample values with --demo."
 
     val organization: String? by option(
         "--org",
@@ -52,6 +54,10 @@ class InitCommand(
         "--force",
         help = "Overwrite output file if it already exists.",
     ).flag(default = false)
+    val demo: Boolean by option(
+        "--demo",
+        help = "Add sample releases and vulnerabilities to learn from.",
+    ).flag(default = false)
 
     override fun run() {
         val file = (output as? FileOutputOption.File)?.path
@@ -62,6 +68,7 @@ class InitCommand(
                 author = author,
                 targetExists = file?.exists() ?: false,
                 force = force,
+                template = if (demo) InitTemplate.DEMO else InitTemplate.MINIMAL,
             )
 
         when (val outcome = initDocument(request)) {

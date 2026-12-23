@@ -31,6 +31,14 @@ class InitCommandTest :
                     result.stdout shouldContain "author: alice"
                 }
             }
+
+            test("adds sample data with --demo") {
+                val result = InitCommand().test("--demo -o -")
+
+                result.statusCode shouldBe 0
+                result.stdout shouldContain "name: Acme Shop"
+                result.stdout shouldContain "id: CVE-2021-44228"
+            }
         }
 
         context("output") {

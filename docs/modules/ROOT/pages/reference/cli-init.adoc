@@ -3,13 +3,14 @@
 :description: Reference for vulnlog init, which creates a new Vulnlog file.
 
 `vulnlog init` creates a Vulnlog file with the required sections only: the schema header, `schemaVersion`, `project`, an empty `releases` list, and an empty `vulnerabilities` list.
+With `--demo`, it adds sample releases and entries.
 Without options, it creates `vulnlog.yaml` in the current directory, with placeholders for the project values.
 
 == Synopsis
 
 [source]
 ----
-vulnlog init [--org <text>] [-n <text>] [-a <text>] [-o <path>] [--force]
+vulnlog init [--org <text>] [-n <text>] [-a <text>] [-o <path>] [--force] [--demo]
 ----
 
 == Options
@@ -44,6 +45,12 @@ The directory must exist.
 | off
 | Replace the output file if it exists.
 Without it, `init` doesn't overwrite a file.
+
+| `--demo`
+| none
+| off
+| Add two releases and three entries of the Acme Shop example project.
+The project values you leave out are those of Acme Shop.
 |===
 
 For the fields of the `project` block, see xref:reference/project-and-releases.adoc[Project and releases].
@@ -93,6 +100,16 @@ Set the project values and the file name:
 $ vulnlog init --org "Acme Corp" -n "Acme Shop" -a "Acme Product Security Team" -o acme-shop.vl.yaml
 Created: acme-shop.vl.yaml
 ----
+
+Create a file with sample data to try the other commands on:
+
+[source,console]
+----
+$ vulnlog init --demo
+Created: vulnlog.yaml
+----
+
+The states of the three entries are `under investigation`, `not applicable`, and `resolved`.
 
 Print the file to stdout instead:
 
