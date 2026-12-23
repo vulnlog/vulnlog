@@ -27,14 +27,17 @@ class InitCommand : CliktCommand(name = "init") {
         "Scaffolds a minimal Vulnlog file containing only the required sections."
 
     val organization: String by option(
+        "--org",
         "--organization",
         help = "Organization name for this Vulnlog project.",
     ).required()
     val project: String by option(
+        "-n",
         "--name",
         help = "Name for this Vulnlog project.",
     ).required()
     val author: String by option(
+        "-a",
         "--author",
         help = "Author name for this Vulnlog project.",
     ).required()
