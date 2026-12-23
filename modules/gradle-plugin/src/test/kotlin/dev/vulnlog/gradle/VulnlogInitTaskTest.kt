@@ -8,95 +8,75 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import org.gradle.testkit.runner.TaskOutcome
 
-private val REQUIRED_PROPS =
+private val PROJECT_PROPS =
     arrayOf(
         "-Pvulnlog.organization=Acme Corp",
         "-Pvulnlog.name=Widget",
         "-Pvulnlog.author=Alice",
-        "-Pvulnlog.output=vulnlog.yaml",
+        "-Pvulnlog.output=acme.vl.yaml",
     )
 
 class VulnlogInitTaskTest :
     FunSpec({
 
-        context("happy path") {
+        context("new output file") {
 
             test("creates a Vulnlog file with the configured values") {
                 val dir = gradleProject(buildFile())
 
-                val result = runner(dir, "vulnlogInit", *REQUIRED_PROPS).build()
+                val result = runner(dir, "vulnlogInit", *PROJECT_PROPS).build()
 
                 result.task(":vulnlogInit")?.outcome shouldBe TaskOutcome.SUCCESS
-                val content = dir.resolve("vulnlog.yaml").readText()
+                val content = dir.resolve("acme.vl.yaml").readText()
                 content shouldContain "Acme Corp"
                 content shouldContain "Widget"
                 content shouldContain "Alice"
                 content shouldContain "schemaVersion:"
             }
 
-            test("overwrites output file when --force is passed") {
+            test("creates vulnlog.yaml with placeholders when no property is set") {
                 val dir = gradleProject(buildFile())
-                dir.resolve("vulnlog.yaml").writeText("existing content")
 
-                val result = runner(dir, "vulnlogInit", *REQUIRED_PROPS, "--force").build()
+                val result = runner(dir, "vulnlogInit").build()
 
                 result.task(":vulnlogInit")?.outcome shouldBe TaskOutcome.SUCCESS
-                val content = dir.resolve("vulnlog.yaml").readText()
-                content shouldContain "Acme Corp"
-            }
-
-            test("overwrites output file when -Pvulnlog.force=true is passed") {
-                val dir = gradleProject(buildFile())
-                dir.resolve("vulnlog.yaml").writeText("existing content")
-
-                val result = runner(dir, "vulnlogInit", *REQUIRED_PROPS, "-Pvulnlog.force=true").build()
-
-                result.task(":vulnlogInit")?.outcome shouldBe TaskOutcome.SUCCESS
-                val content = dir.resolve("vulnlog.yaml").readText()
-                content shouldContain "Acme Corp"
+                result.output shouldContain "hint: replace the placeholders in project: organization, name, author"
+                dir.resolve("vulnlog.yaml").readText() shouldContain "name: My Project"
             }
         }
 
-        context("argument validation") {
+        context("existing output file") {
 
             test("fails when output file already exists without --force") {
                 val dir = gradleProject(buildFile())
-                dir.resolve("vulnlog.yaml").writeText("existing content")
+                dir.resolve("acme.vl.yaml").writeText("existing content")
 
-                val result = runner(dir, "vulnlogInit", *REQUIRED_PROPS).buildAndFail()
+                val result = runner(dir, "vulnlogInit", *PROJECT_PROPS).buildAndFail()
 
                 result.task(":vulnlogInit")?.outcome shouldBe TaskOutcome.FAILED
                 result.output shouldContain "already exists. Pass --force to replace it."
             }
 
-            test("fails when -Pvulnlog.organization is missing") {
+            test("overwrites output file when --force is passed") {
                 val dir = gradleProject(buildFile())
+                dir.resolve("acme.vl.yaml").writeText("existing content")
 
-                val result =
-                    runner(
-                        dir,
-                        "vulnlogInit",
-                        "-Pvulnlog.name=Widget",
-                        "-Pvulnlog.author=Alice",
-                        "-Pvulnlog.output=vulnlog.yaml",
-                    ).buildAndFail()
+                val result = runner(dir, "vulnlogInit", *PROJECT_PROPS, "--force").build()
 
-                result.task(":vulnlogInit")?.outcome shouldBe TaskOutcome.FAILED
+                result.task(":vulnlogInit")?.outcome shouldBe TaskOutcome.SUCCESS
+                val content = dir.resolve("acme.vl.yaml").readText()
+                content shouldContain "Acme Corp"
             }
 
-            test("fails when -Pvulnlog.output is missing") {
+            test("overwrites output file when -Pvulnlog.force=true is passed") {
                 val dir = gradleProject(buildFile())
+                dir.resolve("acme.vl.yaml").writeText("existing content")
 
-                val result =
-                    runner(
-                        dir,
-                        "vulnlogInit",
-                        "-Pvulnlog.organization=Acme Corp",
-                        "-Pvulnlog.name=Widget",
-                        "-Pvulnlog.author=Alice",
-                    ).buildAndFail()
+                val result = runner(dir, "vulnlogInit", *PROJECT_PROPS, "-Pvulnlog.force=true").build()
 
-                result.task(":vulnlogInit")?.outcome shouldBe TaskOutcome.FAILED
+                result.task(":vulnlogInit")?.outcome shouldBe TaskOutcome.SUCCESS
+                val content = dir.resolve("acme.vl.yaml").readText()
+                content shouldContain "Acme Corp"
             }
         }
     })

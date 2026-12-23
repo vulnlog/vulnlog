@@ -9,44 +9,45 @@ import com.github.ajalt.clikt.parameters.options.convert
 import com.github.ajalt.clikt.parameters.options.default
 import com.github.ajalt.clikt.parameters.options.flag
 import com.github.ajalt.clikt.parameters.options.option
-import com.github.ajalt.clikt.parameters.options.required
 import dev.vulnlog.lib.app.InitOutcome
 import dev.vulnlog.lib.app.InitRequest
 import dev.vulnlog.lib.app.initDocument
 import dev.vulnlog.lib.io.FileOutputOption
 import dev.vulnlog.lib.io.writeOutput
-import dev.vulnlog.lib.render.Message
-import dev.vulnlog.lib.render.StatusVerb
-import dev.vulnlog.lib.render.formatStatus
+import dev.vulnlog.lib.render.renderCreated
 import dev.vulnlog.lib.render.renderInitFailure
-import dev.vulnlog.lib.render.renderWritten
+import java.nio.file.Path
 import kotlin.io.path.exists
 
-class InitCommand : CliktCommand(name = "init") {
-    override fun help(context: Context): String =
-        "Scaffolds a minimal Vulnlog file containing only the required sections."
+private const val DEFAULT_FILE_NAME = "vulnlog.yaml"
 
-    val organization: String by option(
+class InitCommand(
+    workingDirectory: Path = Path.of(""),
+) : CliktCommand(name = "init") {
+    override fun help(context: Context): String =
+        "Creates a Vulnlog file with the required sections. Project values you leave out become placeholders."
+
+    val organization: String? by option(
         "--org",
         "--organization",
         help = "Organization name for this Vulnlog project.",
-    ).required()
-    val project: String by option(
+    )
+    val project: String? by option(
         "-n",
         "--name",
         help = "Name for this Vulnlog project.",
-    ).required()
-    val author: String by option(
+    )
+    val author: String? by option(
         "-a",
         "--author",
         help = "Author name for this Vulnlog project.",
-    ).required()
+    )
     val output: FileOutputOption by option(
         "-o",
         "--output",
-        help = "Output path for the generated file. Defaults to stdout. Use '-' for explicit stdout.",
+        help = "Output path for the generated file. Defaults to $DEFAULT_FILE_NAME. Use '-' for stdout.",
     ).convert { toOutputFileOption(it) }
-        .default(FileOutputOption.Stdout)
+        .default(FileOutputOption.File(workingDirectory.resolve(DEFAULT_FILE_NAME)))
     val force: Boolean by option(
         "--force",
         help = "Overwrite output file if it already exists.",
@@ -65,19 +66,18 @@ class InitCommand : CliktCommand(name = "init") {
 
         when (val outcome = initDocument(request)) {
             is InitOutcome.Failed -> failWith(listOf(renderInitFailure(outcome, "$file", "--force")), exitCode(outcome))
-            is InitOutcome.Created -> write(outcome.content)
+            is InitOutcome.Created -> write(outcome)
         }
     }
 
-    private fun write(content: String) {
+    private fun write(created: InitOutcome.Created) {
         when (val target = output) {
             is FileOutputOption.File -> {
-                writeOrFail(writeOutput(target.path, content))
-                echoMessage(Message.Status(formatStatus(StatusVerb.CREATED, target.path.toString())))
-                echoMessage(renderWritten(target.path.toString()))
+                writeOrFail(writeOutput(target.path, created.content))
+                renderCreated(created, target.path.toString()).forEach(::echoMessage)
             }
 
-            is FileOutputOption.Stdout -> echo(content)
+            is FileOutputOption.Stdout -> echo(created.content, trailingNewline = false)
         }
     }
 }

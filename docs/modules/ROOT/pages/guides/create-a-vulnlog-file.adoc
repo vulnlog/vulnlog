@@ -15,12 +15,26 @@ See xref:get-started/install.adoc[Install Vulnlog].
 +
 [source,console]
 ----
-$ vulnlog init --organization "Acme Corp" --name "Acme Shop" --author "Acme Product Security Team" -o acme-shop.vl.yaml
+$ vulnlog init -o acme-shop.vl.yaml
 Created: acme-shop.vl.yaml
+  hint: replace the placeholders in project: organization, name, author
 ----
 +
 Name the file `vulnlog.yaml`, or give it a name that ends in `.vl.yaml`.
 `init` writes any name, but the other commands only read these names and `.yml` variants.
+
+. Replace the placeholders in `project` with your values:
++
+[source,yaml]
+----
+project:
+  organization: Acme Corp
+  name: Acme Shop
+  author: Acme Product Security Team
+----
++
+You can also pass the values to `init`.
+See xref:reference/cli-init.adoc[vulnlog init].
 
 . Replace `releases: []` with the releases you support, oldest first:
 +
@@ -73,15 +87,17 @@ For the plugin setup, see xref:reference/gradle-plugin.adoc[Gradle plugin].
 
 === If you use Docker
 
-Mount the repository to `/work`:
+Print the file to stdout with `-o -`, and let your shell write it:
 
 [source,console,subs="attributes+"]
 ----
-$ docker run --rm -v "$PWD:/work" ghcr.io/vulnlog/vulnlog:{vulnlog-version} init \
-    --organization "Acme Corp" --name "Acme Shop" --author "Acme Product Security Team" -o acme-shop.vl.yaml
+$ docker run --rm ghcr.io/vulnlog/vulnlog:{vulnlog-version} init -o - > acme-shop.vl.yaml
 ----
 
-For the user ID the container runs as, see xref:get-started/install.adoc[Install Vulnlog].
+The file belongs to your user, and you don't need to mount the repository.
+Without `-o -`, `init` writes the file inside the container, and it's lost when the container stops.
+
+To run the other commands in Docker, see xref:get-started/install.adoc[Install Vulnlog].
 
 === If you support several release lines or products
 

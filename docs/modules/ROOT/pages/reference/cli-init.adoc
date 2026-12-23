@@ -3,13 +3,13 @@
 :description: Reference for vulnlog init, which creates a new Vulnlog file.
 
 `vulnlog init` creates a Vulnlog file with the required sections only: the schema header, `schemaVersion`, `project`, an empty `releases` list, and an empty `vulnerabilities` list.
-It writes to stdout unless you name an output file.
+Without options, it creates `vulnlog.yaml` in the current directory, with placeholders for the project values.
 
 == Synopsis
 
 [source]
 ----
-vulnlog init --organization <text> --name <text> --author <text> [-o <path>] [--force]
+vulnlog init [--org <text>] [-n <text>] [-a <text>] [-o <path>] [--force]
 ----
 
 == Options
@@ -20,22 +20,22 @@ vulnlog init --organization <text> --name <text> --author <text> [-o <path>] [--
 
 | `--org`, `--organization`
 | Text
-| required
+| `My Organisation`
 | Organisation that owns the project. Written to `project.organization`.
 
 | `-n`, `--name`
 | Text
-| required
+| `My Project`
 | Project name. Written to `project.name`.
 
 | `-a`, `--author`
 | Text
-| required
+| `My Team`
 | Author of the Vulnlog file, for example a team. Written to `project.author`.
 
 | `-o`, `--output`
 | A file path, or `-`
-| stdout
+| `vulnlog.yaml`
 | File to write. `-` writes to stdout.
 The directory must exist.
 
@@ -65,11 +65,40 @@ For the general errors, see xref:reference/exit-codes-and-messages.adoc#exit-cod
 
 == Examples
 
-Print a new file to stdout:
+Create `vulnlog.yaml` with placeholders:
 
 [source,console]
 ----
-$ vulnlog init --organization "Acme Corp" --name "Acme Shop" --author "Acme Product Security Team"
+$ vulnlog init
+Created: vulnlog.yaml
+  hint: replace the placeholders in project: organization, name, author
+----
+
+Reports and OpenVEX documents, which tell your customers' tools whether a release is affected by a vulnerability, show the `project` values.
+Replace the placeholders before you share them.
+
+Run the same command again, and `init` refuses to replace the file:
+
+[source,console]
+----
+$ vulnlog init
+error: the file vulnlog.yaml already exists
+  hint: pass --force to replace it
+----
+
+Set the project values and the file name:
+
+[source,console]
+----
+$ vulnlog init --org "Acme Corp" -n "Acme Shop" -a "Acme Product Security Team" -o acme-shop.vl.yaml
+Created: acme-shop.vl.yaml
+----
+
+Print the file to stdout instead:
+
+[source,console]
+----
+$ vulnlog init --org "Acme Corp" -n "Acme Shop" -a "Acme Product Security Team" -o -
 # $schema: https://vulnlog.dev/schema/vulnlog-v1.json
 ---
 schemaVersion: "1"
@@ -82,23 +111,6 @@ project:
 releases: []
 
 vulnerabilities: []
-----
-
-Write it to `vulnlog.yaml`:
-
-[source,console]
-----
-$ vulnlog init --organization "Acme Corp" --name "Acme Shop" --author "Acme Product Security Team" -o vulnlog.yaml
-Created: vulnlog.yaml
-----
-
-Run the same command again, and `init` refuses to replace the file:
-
-[source,console]
-----
-$ vulnlog init --organization "Acme Corp" --name "Acme Shop" --author "Acme Product Security Team" -o vulnlog.yaml
-error: the file vulnlog.yaml already exists
-  hint: pass --force to replace it
 ----
 
 The file `init` creates passes `vulnlog validate` and `vulnlog fmt --check` as it is.

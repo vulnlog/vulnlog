@@ -4,6 +4,7 @@
 package dev.vulnlog.lib.app
 
 import dev.vulnlog.lib.document.InputDocument
+import dev.vulnlog.lib.model.Project
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
@@ -36,6 +37,21 @@ class InitDocumentTest :
                 |vulnerabilities: []
                 |
                 """.trimMargin()
+        }
+
+        test("fills in and lists a placeholder for each project value left out") {
+            val none = InitRequest(null, null, null, targetExists = false, force = false)
+            val nameOnly = none.copy(name = "widget")
+
+            val outcomes = listOf(none, nameOnly).map { initDocument(it).shouldBeInstanceOf<InitOutcome.Created>() }
+
+            outcomes.map { it.vulnlogFile.project } shouldBe
+                listOf(
+                    Project("My Organisation", "My Project", "My Team"),
+                    Project("My Organisation", "widget", "My Team"),
+                )
+            outcomes.map { it.placeholderFields } shouldBe
+                listOf(listOf("organization", "name", "author"), listOf("organization", "author"))
         }
 
         test("the created file passes validation without a finding") {
