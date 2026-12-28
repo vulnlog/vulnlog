@@ -126,6 +126,70 @@ releases:
 
 vulnerabilities:
 
+  - id: CVE-2026-145165
+    description: >-
+      domutils `removeSubsets()` takes excessive CPU time on many nodes from deeply nested or wide documents.
+    aliases: [GHSA-42h4-gpjh-8xhf]
+    releases: [0.20.0]
+    packages: ["pkg:npm/domutils@3.2.2"]
+    reports:
+      - reporter: github-dependabot
+        at: 2026-12-22
+        vuln_ids: [GHSA-42h4-gpjh-8xhf]
+    tags: [dev dependency]
+    analysis: >-
+      Only the documentation build uses domutils, through the search extension `@antora/lunr-extension`. No release artifact
+      ships it. The extension never calls `removeSubsets()`.
+    analyzed_at: 2026-12-28
+    verdict: not affected
+    justification: vulnerable code not in execute path
+    comment: >-
+      Fixed in domutils 4.1.0, with no fix for 3.x. The latest `@antora/lunr-extension` (1.0.0-alpha.13) still needs 3.x
+      through htmlparser2 9.1.
+
+  - id: CVE-2026-145168
+    description: >-
+      domutils `find()` and `findAll()` take quadratic time on deeply nested documents.
+    aliases: [GHSA-qx47-vpjg-465w]
+    releases: [0.20.0]
+    packages: ["pkg:npm/domutils@3.2.2"]
+    reports:
+      - reporter: github-dependabot
+        at: 2026-12-22
+        vuln_ids: [GHSA-qx47-vpjg-465w]
+    tags: [dev dependency]
+    analysis: >-
+      Only the documentation build uses domutils, through the search extension `@antora/lunr-extension`. No release artifact
+      ships it. The extension calls `find()`, but only on the documentation pages built from this repository. The worst case is
+      a slow documentation build.
+    analyzed_at: 2026-12-28
+    verdict: not affected
+    justification: vulnerable code cannot be controlled by adversary
+    comment: >-
+      Fixed in domutils 4.1.0, with no fix for 3.x. The latest `@antora/lunr-extension` (1.0.0-alpha.13) still needs 3.x
+      through htmlparser2 9.1.
+
+  - id: CVE-2026-145158
+    description: >-
+      domutils `compareDocumentPosition()` and `uniqueSort()` take quadratic time on deeply nested nodes.
+    aliases: [GHSA-pvqx-4ghw-x6gp]
+    releases: [0.20.0]
+    packages: ["pkg:npm/domutils@3.2.2"]
+    reports:
+      - reporter: github-dependabot
+        at: 2026-12-22
+        vuln_ids: [GHSA-pvqx-4ghw-x6gp]
+    tags: [dev dependency]
+    analysis: >-
+      Only the documentation build uses domutils, through the search extension `@antora/lunr-extension`. No release artifact
+      ships it. The extension never calls `compareDocumentPosition()` or `uniqueSort()`.
+    analyzed_at: 2026-12-28
+    verdict: not affected
+    justification: vulnerable code not in execute path
+    comment: >-
+      Fixed in domutils 4.1.0, with no fix for 3.x. The latest `@antora/lunr-extension` (1.0.0-alpha.13) still needs 3.x
+      through htmlparser2 9.1.
+
   - id: CVE-2026-53914
     description: >-
       Kotlin before 2.4.20 reads build cache data unsafely, so a manipulated build cache can run code during a build.
