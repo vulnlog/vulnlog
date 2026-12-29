@@ -14,6 +14,7 @@ class ReportCommand : CliktCommand(name = "report") {
         subcommands(
             ImpactReportCommand(),
             ChangelogReportCommand(),
+            CompareReportCommand(),
         )
     }
 

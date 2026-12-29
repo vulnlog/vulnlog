@@ -12,6 +12,9 @@ import dev.vulnlog.lib.app.SuppressionOutcome
 import dev.vulnlog.lib.app.report.ChangelogFilterRejected
 import dev.vulnlog.lib.app.report.ChangelogOutcome
 import dev.vulnlog.lib.app.report.ChangelogProjectsDiffer
+import dev.vulnlog.lib.app.report.CompareReportFilterRejected
+import dev.vulnlog.lib.app.report.CompareReportOutcome
+import dev.vulnlog.lib.app.report.CompareReportProjectsDiffer
 import dev.vulnlog.lib.app.report.ImpactReportFilterRejected
 import dev.vulnlog.lib.app.report.ImpactReportOutcome
 import dev.vulnlog.lib.app.report.ImpactReportProjectsDiffer
@@ -44,6 +47,12 @@ fun exitCode(failed: ChangelogOutcome.Failed): ExitCode =
     when (failed) {
         is ChangelogProjectsDiffer -> ExitCode.VALIDATION_ERROR
         is ChangelogFilterRejected -> ExitCode.INVALID_FLAG_VALUE
+    }
+
+fun exitCode(failed: CompareReportOutcome.Failed): ExitCode =
+    when (failed) {
+        is CompareReportProjectsDiffer -> ExitCode.VALIDATION_ERROR
+        is CompareReportFilterRejected -> ExitCode.INVALID_FLAG_VALUE
     }
 
 fun exitCode(failed: AddOutcome.Failed): ExitCode =

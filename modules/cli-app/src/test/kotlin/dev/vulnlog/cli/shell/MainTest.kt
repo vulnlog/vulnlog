@@ -110,6 +110,8 @@ class MainTest :
                 val (_, out) = withCapturedStdout { runVulnlog(vulnlogCommand(), listOf("report")) }
 
                 out shouldContain "impact"
+                out shouldContain "changelog"
+                out shouldContain "compare"
             }
 
             test("asking for help is not an error") {
