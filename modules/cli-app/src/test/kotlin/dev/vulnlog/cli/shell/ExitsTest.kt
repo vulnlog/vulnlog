@@ -11,6 +11,9 @@ import dev.vulnlog.lib.app.SuppressionOutcome
 import dev.vulnlog.lib.app.report.ChangelogFilterRejected
 import dev.vulnlog.lib.app.report.ChangelogOutcome
 import dev.vulnlog.lib.app.report.ChangelogProjectsDiffer
+import dev.vulnlog.lib.app.report.CompareReportFilterRejected
+import dev.vulnlog.lib.app.report.CompareReportOutcome
+import dev.vulnlog.lib.app.report.CompareReportProjectsDiffer
 import dev.vulnlog.lib.app.report.ImpactReportFilterRejected
 import dev.vulnlog.lib.app.report.ImpactReportOutcome
 import dev.vulnlog.lib.app.report.ImpactReportProjectsDiffer
@@ -41,22 +44,18 @@ class ExitsTest :
             codes shouldContainExactly listOf(ExitCode.INVALID_FLAG_VALUE, ExitCode.GENERAL_ERROR)
         }
 
-        test("in both reports, differing projects are a validation error and a rejected filter a bad flag value") {
-            val failedImpactReport =
+        test("in every report, differing projects are a validation error and a rejected filter a bad flag value") {
+            val impact: List<ImpactReportOutcome.Failed> =
                 listOf(ImpactReportProjectsDiffer(emptyList()), ImpactReportFilterRejected(emptyList()))
-            val failedChangelog = listOf(ChangelogProjectsDiffer(emptyList()), ChangelogFilterRejected(emptyList()))
-            val impact: List<ImpactReportOutcome.Failed> = failedImpactReport
-            val changelog: List<ChangelogOutcome.Failed> = failedChangelog
+            val changelog: List<ChangelogOutcome.Failed> =
+                listOf(ChangelogProjectsDiffer(emptyList()), ChangelogFilterRejected(emptyList()))
+            val compare: List<CompareReportOutcome.Failed> =
+                listOf(CompareReportProjectsDiffer(emptyList()), CompareReportFilterRejected(emptyList()))
 
-            val codes = impact.map { exitCode(it) } + changelog.map { exitCode(it) }
+            val codes =
+                listOf(impact.map { exitCode(it) }, changelog.map { exitCode(it) }, compare.map { exitCode(it) })
 
-            codes shouldContainExactly
-                listOf(
-                    ExitCode.VALIDATION_ERROR,
-                    ExitCode.INVALID_FLAG_VALUE,
-                    ExitCode.VALIDATION_ERROR,
-                    ExitCode.INVALID_FLAG_VALUE,
-                )
+            codes shouldContainExactly List(3) { listOf(ExitCode.VALIDATION_ERROR, ExitCode.INVALID_FLAG_VALUE) }
         }
 
         test("unknown references in add are a general error") {
