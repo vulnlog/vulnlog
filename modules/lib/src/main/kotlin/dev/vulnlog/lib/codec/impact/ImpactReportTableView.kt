@@ -18,6 +18,7 @@ import com.github.ajalt.mordant.table.table
 import com.github.ajalt.mordant.terminal.Terminal
 import com.github.ajalt.mordant.terminal.TerminalRecorder
 import dev.vulnlog.lib.codec.impact.FactColumn.REPORTED
+import dev.vulnlog.lib.codec.report.sanitize
 import dev.vulnlog.lib.codec.report.sortEcosystemValues
 import dev.vulnlog.lib.codec.report.sortInDeclaredOrder
 import dev.vulnlog.lib.codec.report.sortTagValues

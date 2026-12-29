@@ -7,6 +7,7 @@ import dev.vulnlog.lib.codec.report.ReportSummary
 import dev.vulnlog.lib.codec.report.labelImpact
 import dev.vulnlog.lib.codec.report.labelJustification
 import dev.vulnlog.lib.codec.report.labelPackageName
+import dev.vulnlog.lib.codec.report.sanitize
 import dev.vulnlog.lib.codec.report.sortPackages
 import dev.vulnlog.lib.codec.report.sortResolutions
 import dev.vulnlog.lib.codec.report.sortTagValues

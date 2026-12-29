@@ -3,6 +3,7 @@
 
 package dev.vulnlog.cli.shell
 
+import com.github.ajalt.clikt.core.ParameterHolder
 import com.github.ajalt.clikt.parameters.groups.OptionGroup
 import com.github.ajalt.clikt.parameters.options.multiple
 import com.github.ajalt.clikt.parameters.options.option
@@ -46,16 +47,7 @@ class ImpactFilterOptions : OptionGroup() {
     ).multiple()
         .unique()
 
-    val vulnIdsRequest: Set<String> by option(
-        "--vuln-id",
-        metavar = "<vuln-id>",
-        help =
-            """
-            Filter on vulnerability ID, matching the ID or an alias of an entry.
-            Use multiple times to filter on multiple IDs.
-            """.trimIndent(),
-    ).multiple()
-        .unique()
+    val vulnIdsRequest: Set<String> by vulnIdFilterOption()
 
     val ecosystemsRequest: Set<String> by option(
         "--ecosystem",
@@ -69,3 +61,15 @@ class ImpactFilterOptions : OptionGroup() {
     ).multiple()
         .unique()
 }
+
+fun ParameterHolder.vulnIdFilterOption() =
+    option(
+        "--vuln-id",
+        metavar = "<vuln-id>",
+        help =
+            """
+            Filter on vulnerability ID, matching the ID or an alias of an entry.
+            Use multiple times to filter on multiple IDs.
+            """.trimIndent(),
+    ).multiple()
+        .unique()
