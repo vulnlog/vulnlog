@@ -3,32 +3,15 @@
 
 package dev.vulnlog.lib.codec.impact
 
+import dev.vulnlog.lib.codec.report.sanitize
+
 private const val ESC = "\u001B"
-private const val BEL = "\u0007"
 
 // Mordant writes styles as SGR codes (Select Graphic Rendition), for example ESC [1m for bold.
 private const val STYLE_CODE = "$ESC\\[[0-9;]*m"
 
-// A CSI sequence (Control Sequence Introducer) starts with ESC [. It styles text, moves the cursor or clears the
-// screen.
-private const val CSI = "\\[[0-?]*[ -/]*[@-~]"
-
-// An OSC sequence (Operating System Command) starts with ESC ] and ends with BEL or ESC \. It sets the window title or
-// turns text into a link.
-private const val OSC = "\\][^$BEL$ESC]*(?:$BEL|$ESC\\\\)?"
-
 private val styleCode = Regex(STYLE_CODE)
-private val escapeSequence = Regex("$ESC(?:$CSI|$OSC|.?)")
-private val controlCharacter = Regex("[\u0000-\u0008\u000B-\u001F\u007F-\u009F]")
 private val trailingPadding = Regex(" +((?:$STYLE_CODE)*)$")
-
-/**
- * Text from a Vulnlog file, made safe for a terminal. With escape sequences, a file could style, hide or link text in
- * the report. Other control characters would move the cursor and break the table. Escape sequences are removed. Any
- * other control character except a line break or a tab shows as U+FFFD.
- */
-internal fun sanitize(text: String): String =
-    text.replace("\r\n", "\n").replace(escapeSequence, "").replace(controlCharacter, "\uFFFD")
 
 /** The [text] made safe by [sanitize] and trimmed, or null when nothing is left to show. */
 internal fun cleanText(text: String?): String? = text?.let(::sanitize)?.trim()?.takeIf { it.isNotEmpty() }

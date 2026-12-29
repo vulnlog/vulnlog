@@ -3,6 +3,7 @@
 
 package dev.vulnlog.cli.shell
 
+import com.github.ajalt.clikt.core.ParameterHolder
 import com.github.ajalt.clikt.parameters.groups.OptionGroup
 import com.github.ajalt.clikt.parameters.options.multiple
 import com.github.ajalt.clikt.parameters.options.option
@@ -32,13 +33,16 @@ class FilterOptions : OptionGroup() {
             """.trimIndent(),
     )
 
-    val tagsRequest: Set<String> by option(
+    val tagsRequest: Set<String> by tagFilterOption()
+}
+
+fun ParameterHolder.tagFilterOption() =
+    option(
         "--tag",
         metavar = "<tag>",
         help = "Filter on tags. Use multiple times to filter on multiple tags.",
     ).multiple()
         .unique()
-}
 
 // TODO remove with 1.0.0
 
