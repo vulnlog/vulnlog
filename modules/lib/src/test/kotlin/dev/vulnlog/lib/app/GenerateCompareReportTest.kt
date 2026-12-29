@@ -4,6 +4,7 @@
 package dev.vulnlog.lib.app
 
 import dev.vulnlog.lib.app.report.CompareReportFilterRejected
+import dev.vulnlog.lib.app.report.CompareReportFormat
 import dev.vulnlog.lib.app.report.CompareReportOutcome
 import dev.vulnlog.lib.app.report.CompareReportProjectsDiffer
 import dev.vulnlog.lib.app.report.CompareReportRequest
@@ -29,9 +30,15 @@ import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import java.nio.file.Path
+import java.time.Instant
 
 private val ACME = Project("Acme Corp", "Acme Shop", "Acme Product Security Team")
-private val REQUEST = CompareReportRequest()
+private val REQUEST =
+    CompareReportRequest(
+        format = CompareReportFormat.TABLE,
+        generatedAt = Instant.parse("2026-05-02T10:30:00Z"),
+        vulnlogVersion = "1.2.3-test",
+    )
 
 private fun entry(
     id: String,
@@ -97,13 +104,19 @@ class GenerateCompareReportTest :
             report.filter.vulnIds shouldBe setOf(cve("CVE-2026-0001"))
         }
 
-        test("encodes the report as a table") {
+        test("encodes the report in the requested format") {
             val projects = listOf(loadProject("3.vl.yaml", older), loadProject("4.vl.yaml", newer))
 
-            val outcome = generateCompareReport(projects, REQUEST)
+            val outcomes =
+                CompareReportFormat.entries
+                    .map { format -> generateCompareReport(projects, REQUEST.copy(format = format)) }
+                    .map { it.shouldBeInstanceOf<CompareReportOutcome.Generated>() }
 
-            val generated = outcome.shouldBeInstanceOf<CompareReportOutcome.Generated>()
-            generated.content shouldBe CompareReportEncoder.encodeToTable(generated.report)
+            outcomes.map { it.content } shouldContainExactly
+                listOf(
+                    CompareReportEncoder.encodeToTable(outcomes.first().report),
+                    CompareReportEncoder.encodeToJson(outcomes.first().report),
+                )
         }
 
         test("names a file by its path only when another one has the same file name") {

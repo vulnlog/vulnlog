@@ -16,6 +16,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
+import java.time.Instant
 
 private val ACME = Project("Acme Corp", "Acme Shop", "Acme Product Security Team")
 
@@ -29,7 +30,10 @@ class CompareReportMessagesTest :
                     inputs = listOf("a.vl.yaml", "b.vl.yaml"),
                     vulnerabilities = emptyList(),
                     summary = CompareSummary(compared = 0, differing = 0),
+                    listAll = false,
                     filter = ResolvedFilter(tags = setOf(Tag("app"))),
+                    generatedAt = Instant.EPOCH,
+                    vulnlogVersion = "1.2.3",
                 )
 
             val messages = renderCompareReportMessages(CompareReportOutcome.Generated(report, ""))

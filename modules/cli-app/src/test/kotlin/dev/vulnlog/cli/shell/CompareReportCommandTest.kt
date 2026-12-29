@@ -10,6 +10,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldNotContain
+import io.kotest.matchers.string.shouldStartWith
 import kotlin.io.path.writeText
 
 private val OLD_LINE = changelogDocument()
@@ -49,6 +50,14 @@ class CompareReportCommandTest :
 
             result.statusCode shouldBe 0
             result.stdout shouldContain "CVE-2026-1111  resolved in 1.1.0  resolved in 1.1.0"
+        }
+
+        test("--format json prints a JSON document") {
+            val result = runCompare("--format json")
+
+            result.statusCode shouldBe 0
+            result.stdout shouldStartWith "{"
+            result.stdout shouldContain "\"differences\" : [ \"verdict\" ]"
         }
 
         test("--vuln-id selects by an alias, repeatable") {
