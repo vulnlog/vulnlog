@@ -1,0 +1,70 @@
+{
+  "format_version" : 1,
+  "project" : {
+    "organization" : "Acme Corp",
+    "name" : "Acme Shop",
+    "author" : "Acme Product Security Team"
+  },
+  "generated_at" : "2026-05-02T10:30:00Z",
+  "vulnlog_version" : "1.2.3-test",
+  "inputs" : [ "acme-shop-3.vl.yaml", "acme-shop.vl.yaml" ],
+  "filter" : {
+    "all" : true,
+    "tags" : [ "cli", "web" ],
+    "vuln_ids" : [ "CVE-2026-0001" ]
+  },
+  "summary" : {
+    "compared" : 2,
+    "differing" : 2
+  },
+  "vulnerabilities" : [ {
+    "primary_id" : "CVE-2026-0001",
+    "aliases" : [ "GHSA-aaaa-bbbb-cccc" ],
+    "differences" : [ "verdict", "fix" ],
+    "files" : [ {
+      "file" : "acme-shop-3.vl.yaml",
+      "entries" : [ {
+        "primary_id" : "CVE-2026-0001",
+        "state" : "resolved",
+        "verdict" : "affected",
+        "severity" : "high",
+        "justification" : null,
+        "disposition" : "will fix",
+        "fixed_in" : "3.9.1",
+        "analysis" : "Reviewed."
+      } ]
+    }, {
+      "file" : "acme-shop.vl.yaml",
+      "entries" : [ {
+        "primary_id" : "CVE-2026-0001",
+        "state" : "not applicable",
+        "verdict" : "not affected",
+        "severity" : null,
+        "justification" : "vulnerable code not present",
+        "disposition" : null,
+        "fixed_in" : null,
+        "analysis" : "Reviewed."
+      } ]
+    } ]
+  }, {
+    "primary_id" : "CVE-2026-0002",
+    "aliases" : [ ],
+    "differences" : [ "missing" ],
+    "files" : [ {
+      "file" : "acme-shop-3.vl.yaml",
+      "entries" : [ {
+        "primary_id" : "CVE-2026-0002",
+        "state" : "open",
+        "verdict" : "affected",
+        "severity" : "high",
+        "justification" : null,
+        "disposition" : "will fix",
+        "fixed_in" : null,
+        "analysis" : "Reviewed."
+      } ]
+    }, {
+      "file" : "acme-shop.vl.yaml",
+      "entries" : [ ]
+    } ]
+  } ]
+}

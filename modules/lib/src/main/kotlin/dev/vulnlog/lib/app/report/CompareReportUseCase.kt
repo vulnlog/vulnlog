@@ -36,9 +36,18 @@ fun generateCompareReport(
             inputs = displayNames,
             vulnerabilities = if (request.listAll) compared else differing,
             summary = summarizeComparison(compared),
+            listAll = request.listAll,
             filter = filter,
+            generatedAt = request.generatedAt,
+            vulnlogVersion = request.vulnlogVersion,
         )
-    return CompareReportOutcome.Generated(report, CompareReportEncoder.encodeToTable(report))
+
+    val content =
+        when (request.format) {
+            CompareReportFormat.TABLE -> CompareReportEncoder.encodeToTable(report)
+            CompareReportFormat.JSON -> CompareReportEncoder.encodeToJson(report)
+        }
+    return CompareReportOutcome.Generated(report, content)
 }
 
 /** Release branches often all call their file `vulnlog.yaml`. Only the path tells these files apart. */

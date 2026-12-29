@@ -3,15 +3,19 @@
 
 package dev.vulnlog.lib.codec.compare
 
+import dev.vulnlog.lib.codec.readOrUpdateGolden
 import dev.vulnlog.lib.core.filter.ResolvedFilter
 import dev.vulnlog.lib.core.reporting.CompareReport
 import dev.vulnlog.lib.core.reporting.summarizeComparison
 import dev.vulnlog.lib.fixtures.cve
+import dev.vulnlog.lib.fixtures.ghsa
 import dev.vulnlog.lib.fixtures.release
+import dev.vulnlog.lib.fixtures.tag
 import dev.vulnlog.lib.model.Disposition
 import dev.vulnlog.lib.model.Project
 import dev.vulnlog.lib.model.Severity
 import dev.vulnlog.lib.model.VexJustification
+import dev.vulnlog.lib.model.VulnId
 import dev.vulnlog.lib.model.reporting.ComparedEntry
 import dev.vulnlog.lib.model.reporting.ComparedVulnerability
 import dev.vulnlog.lib.model.reporting.Difference
@@ -20,6 +24,7 @@ import dev.vulnlog.lib.model.reporting.Impact
 import dev.vulnlog.lib.model.reporting.WorkState
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.shouldBe
+import java.time.Instant
 
 private const val OLD_LINE = "acme-shop-3.vl.yaml"
 private const val NEW_LINE = "acme-shop.vl.yaml"
@@ -48,9 +53,10 @@ private fun compared(
     old: List<ComparedEntry>,
     new: List<ComparedEntry>,
     differences: Set<Difference> = emptySet(),
+    aliases: Set<VulnId> = emptySet(),
 ) = ComparedVulnerability(
     primaryId = cve(id),
-    aliases = emptySet(),
+    aliases = aliases,
     entriesByFile =
         listOf(
             FileEntries(OLD_LINE, old.map { it.copy(primaryId = cve(id)) }),
@@ -65,7 +71,10 @@ private fun report(vararg vulnerabilities: ComparedVulnerability) =
         inputs = listOf(OLD_LINE, NEW_LINE),
         vulnerabilities = vulnerabilities.toList(),
         summary = summarizeComparison(vulnerabilities.toList()),
-        filter = ResolvedFilter(),
+        listAll = true,
+        filter = ResolvedFilter(tags = setOf(tag("web"), tag("cli")), vulnIds = setOf(cve("CVE-2026-0001"))),
+        generatedAt = Instant.parse("2026-05-02T10:30:00.123Z"),
+        vulnlogVersion = "1.2.3-test",
     )
 
 class CompareReportEncoderTest :
@@ -130,5 +139,24 @@ class CompareReportEncoderTest :
             val row = CompareReportEncoder.encodeToTable(report).lines()[1]
 
             row shouldBe "CVE-2026-0001  resolved in 3.9 1    open               fix"
+        }
+
+        test("matches golden JSON snapshot") {
+            val fixed = entry(WorkState.RESOLVED, disposition = Disposition.WILL_FIX, fixedIn = "3.9.1")
+            val report =
+                report(
+                    compared(
+                        "CVE-2026-0001",
+                        listOf(fixed),
+                        listOf(notApplicable),
+                        setOf(Difference.FIX, Difference.VERDICT),
+                        aliases = setOf(ghsa("GHSA-aaaa-bbbb-cccc")),
+                    ),
+                    compared("CVE-2026-0002", listOf(open), emptyList(), setOf(Difference.MISSING)),
+                )
+
+            val actual = CompareReportEncoder.encodeToJson(report)
+
+            actual shouldBe readOrUpdateGolden("golden-compare-report.json", actual)
         }
     })
