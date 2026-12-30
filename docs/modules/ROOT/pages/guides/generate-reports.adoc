@@ -102,6 +102,7 @@ Wrote: all-lines.html
 ----
 
 For how Vulnlog combines the files, see xref:reference/cli.adoc#input-files[Input files].
+To see where the files differ instead, see xref:guides/support-several-release-lines.adoc[Support several release lines].
 
 === If another tool reads the report
 

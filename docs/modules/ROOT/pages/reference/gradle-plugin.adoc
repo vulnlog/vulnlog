@@ -34,7 +34,7 @@ vulnlog {
 | File collection
 | empty
 | The Vulnlog files the tasks read. Every task except `vulnlogInit` and `vulnlogOpenVexUpdate` reads it, and fails if it's empty.
-`vulnlogSuppress` and `vulnlogOpenVex` accept one file only.
+`vulnlogSuppress` and `vulnlogOpenVex` accept one file only, and `vulnlogCompareReport` needs at least two.
 |===
 
 The settings of each task go in a nested block of `vulnlog`, shown in the Settings column of <<tasks>>.
@@ -71,6 +71,10 @@ The plugin registers these tasks in the `vulnlog` group:
 | <<vulnlogChangelogReport,`vulnlogChangelogReport`>>
 | `report { changelog { } }`
 | xref:reference/cli-report-changelog.adoc[`vulnlog report changelog`]
+
+| <<vulnlogCompareReport,`vulnlogCompareReport`>>
+| `report { compare { } }`
+| xref:reference/cli-report-compare.adoc[`vulnlog report compare`]
 
 | <<vulnlogOpenVex,`vulnlogOpenVex`>>
 | `vex { openvex { } }`
@@ -338,6 +342,56 @@ vulnlog {
 }
 ----
 
+[[vulnlogCompareReport]]
+=== vulnlogCompareReport
+
+Writes a report of the vulnerabilities that the files in `files` treat differently.
+Differences don't fail the build.
+
+[cols="2,1,2,4"]
+|===
+| Property | Type | Default | Description
+
+| `outputFile`
+| File
+| `build/vulnlog/vulnlog-compare-report.txt`, or `.json` for `json`
+| File to write.
+
+| `format`
+| String
+| `table`
+| `table` or `json`.
+
+| `all`
+| Boolean
+| `false`
+| As for `--all`.
+
+| `tags`
+| Set of strings
+| all vulnerabilities
+| As for `--tag`.
+
+| `vulnIds`
+| Set of strings
+| all vulnerabilities
+| As for `--vuln-id`.
+|===
+
+If several files have the same name, the report shows their absolute paths.
+
+[source,kotlin]
+----
+vulnlog {
+    files.from("acme-shop-3.vl.yaml", "acme-shop.vl.yaml")
+    report {
+        compare {
+            tags = setOf("backend")
+        }
+    }
+}
+----
+
 [[vulnlogOpenVex]]
 === vulnlogOpenVex
 
@@ -423,6 +477,9 @@ It needs these properties set:
 
 | `VulnlogChangelogReportTask`
 | `files`, `brief`, `outputFile`
+
+| `VulnlogCompareReportTask`
+| `files`, `outputFile`
 
 | `VulnlogOpenVexTask`
 | `files`, `outputFile`
