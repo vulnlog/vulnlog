@@ -52,6 +52,9 @@ $ vulnlog -v report impact acme-shop.vl.yaml --as-of 4.3.0
 | xref:reference/cli-report-changelog.adoc[`vulnlog report changelog`]
 | List the vulnerabilities each release fixed, as text, Markdown, or JSON.
 
+| xref:reference/cli-report-compare.adoc[`vulnlog report compare`]
+| List the vulnerabilities that several Vulnlog files treat differently, as a table or JSON.
+
 | xref:reference/cli-vex-openvex.adoc[`vulnlog vex openvex`]
 | Generate OpenVEX documents, which tell your customers' tools whether a release is affected by a vulnerability.
 Incubating.
@@ -101,8 +104,10 @@ A file name must follow the naming rules in xref:reference/file-format.adoc[File
 `modify add` reads zero or more files.
 `suppress` and `vex openvex` read one file.
 `modify copy` reads one source file and one or more target files.
-`validate`, `fmt`, and the `report` commands read one or more files.
-The `report` commands merge their files into one report, and every file must have the same `project` block.
+`report compare` reads two or more files.
+`validate`, `fmt`, `report impact`, and `report changelog` read one or more files.
+`report impact` and `report changelog` merge their files into one report.
+Every file you pass to a `report` command must have the same `project` block.
 
 [[stdin]]
 == Standard input and output
@@ -115,12 +120,13 @@ $ vulnlog validate - < acme-shop.vl.yaml
 ----
 
 You can pass `-` once, and not together with file names.
-`validate`, `fmt`, `suppress`, the `report` commands, and `vex openvex` accept `-`.
+`validate`, `fmt`, `suppress`, `report impact`, `report changelog`, and `vex openvex` accept `-`.
+`report compare` needs at least two files, so it doesn't.
 `modify add` and `modify copy` write to their files, so they need real files.
 In messages, stdin appears as `<stdin>`.
 
 `-o -` writes the output to stdout.
-`report changelog` writes to stdout by default.
+`report changelog` writes to stdout by default, and `report compare` always does.
 
 [source,console]
 ----
@@ -136,6 +142,8 @@ Redirect stderr to keep the messages, for example `2> vulnlog.log`.
 
 `suppress`, `report impact`, and `report changelog` accept these options to select entries.
 Each filter narrows the selection, so combined filters select only entries that match all of them.
+Of these options, `report compare` accepts only `--tag`, and uses it to select vulnerabilities instead of single entries.
+See xref:reference/cli-report-compare.adoc[vulnlog report compare].
 
 [cols="2,2,1,4"]
 |===

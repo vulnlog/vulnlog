@@ -1,6 +1,6 @@
 = Support several release lines
 :page-aliases: branching-strategy.adoc, guides/organize-files-across-branches.adoc
-:description: Keep one Vulnlog file for each supported release line of your product, and copy entries between the files.
+:description: Keep one Vulnlog file for each supported release line of your product, copy entries between the files, and find where they differ.
 
 When you support several release lines of a product at once, keep one Vulnlog file per line.
 Each line then has its own releases, verdicts, and suppression files, and you can still report on all lines together.
@@ -101,6 +101,28 @@ Add earlier releases of the line to `releases` if they're affected too, and upda
 Name several targets to copy to more than one file, and repeat `--vuln-id` to copy several entries.
 For how `modify copy` merges an entry that already exists in the target, see xref:reference/cli-copy.adoc[vulnlog modify copy].
 
+== Find where the release lines differ
+
+List the vulnerabilities that the files treat differently:
+
+[source,console]
+----
+$ vulnlog report compare acme-shop-3.vl.yaml acme-shop.vl.yaml
+ID              acme-shop-3.vl.yaml  acme-shop.vl.yaml    Difference
+CVE-2023-32681  -                    under investigation  missing
+CVE-2024-3094   -                    not applicable       missing
+CVE-2022-42889  -                    not applicable       missing
+CVE-2021-23337  -                    accepted             missing
+
+6 vulnerabilities compared, 4 differ
+----
+
+A `-` means that the file has no entry for the vulnerability.
+Check whether it affects that line, and copy the entry if it does.
+Other differences are a different verdict, disposition, or analysis, or a fix that only one line has.
+Some of them are intended, for example if you accept a risk in the old line only.
+For what counts as a difference, see xref:reference/cli-report-compare.adoc[vulnlog report compare].
+
 == Variants
 
 === If each release line has its own branch
@@ -122,7 +144,7 @@ Commit the change on each branch.
 === If you use the Gradle plugin
 
 Add both files to the `vulnlog` block.
-Validation, formatting, and the reports then cover both lines.
+Validation, formatting, and the reports then cover both lines, and `vulnlogCompareReport` shows where they differ.
 `vulnlogSuppress` reads one file only, so limit it to the main file and register a second task for the 3.x line:
 
 [source,kotlin]

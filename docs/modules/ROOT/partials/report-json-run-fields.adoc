@@ -1,4 +1,4 @@
-// The fields every JSON report starts with. Both report reference pages include these table rows.
+// The fields every JSON report starts with. The report reference pages include these table rows.
 
 | `format_version`
 | Number

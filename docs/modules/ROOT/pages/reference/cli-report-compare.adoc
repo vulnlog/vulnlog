@@ -1,0 +1,291 @@
+= vulnlog report compare
+:description: Reference for vulnlog report compare, which lists the vulnerabilities that several Vulnlog files of one project treat differently.
+
+`vulnlog report compare` lists the vulnerabilities that two or more Vulnlog files of one project treat differently, for example the files of its release lines.
+It writes a table for people or JSON for other tools, and doesn't change the files.
+
+== Synopsis
+
+[source]
+----
+vulnlog report compare <inputs>... [--all] [--format table|json] [--tag <tag>]... [--vuln-id <vuln-id>]...
+----
+
+== Arguments and options
+
+[cols="2,2,1,4"]
+|===
+| Name | Value | Default | Description
+
+| `<inputs>`
+| Two or more Vulnlog files
+| required
+| Files to compare, all with the same `project` block.
+
+| `--all`
+| none
+| off
+| List every vulnerability, also those without a difference.
+It applies to both formats.
+
+| `--format`
+| `table` or `json`
+| `table`
+| `table` is for reading in a terminal.
+`json` is for other tools to read.
+See <<json>>.
+
+| `--tag`
+| A tag ID, for example `backend`
+| all vulnerabilities
+| Select vulnerabilities with this tag. Repeatable.
+
+| `--vuln-id`
+| A vulnerability ID, for example `CVE-2021-44228`
+| all vulnerabilities
+| Select the vulnerability with this `id` or with this ID in its `aliases`. Repeatable.
+Upper and lower case don't matter.
+|===
+
+The report compares a vulnerability in all files if it matches the filter in one of them.
+An entry that only lacks the tag or the alias therefore doesn't count as missing.
+With both filters, a vulnerability has to match both.
+
+For global options, see xref:reference/cli.adoc#global-options[Global options].
+
+[[differences]]
+== What counts as a difference
+
+Entries in different files describe the same vulnerability if they share an ID or an alias.
+A CVE ID in one file therefore matches the GHSA ID in another if one of the entries lists the other ID in its `aliases`.
+
+[cols="1,4"]
+|===
+| Difference | Meaning
+
+| `missing`
+| A file has no entry for the vulnerability.
+
+| `verdict`
+| The `verdict`, `severity`, or `justification` differs.
+
+| `disposition`
+| The `disposition` of `affected` entries differs, or only some of them have one.
+
+| `fix`
+| Some files have a `resolution`, others don't.
+
+| `analysis`
+| The text of the `analysis` differs, apart from line breaks and spaces.
+|===
+
+A vulnerability can have several differences.
+The other differences only compare the files that have an entry.
+
+The report doesn't compare releases, packages, reports, tags, dates, or the release of a fix, because they usually differ between release lines.
+
+== Output
+
+The report goes to stdout.
+The vulnerabilities are in the order of the first file, followed by those that only later files have.
+
+=== Table
+
+The table has one row per vulnerability and one column per file.
+It shows the ID from the first file that has an entry, the state in each file, and the differences.
+A `-` means that the file has no entry.
+A resolved entry also shows the release of the fix.
+For the states, see xref:reference/verdicts-and-justifications.adoc#states[States].
+
+A column has the name of its file.
+If several files have the same name, their columns show the paths you passed.
+
+If one file has several entries for IDs that another file treats as one vulnerability, the column lists the state of each.
+
+The last line counts the vulnerabilities the filters selected, and how many of them differ.
+
+[[json]]
+=== JSON
+
+[cols="2,1,4"]
+|===
+| Field | Type | Description
+
+include::partial$report-json-run-fields.adoc[]
+
+| `filter`
+| Object
+| The options you applied: `all`, `tags`, and `vuln_ids`.
+A filter you didn't set is an empty list.
+
+| `summary`
+| Object
+| `compared`, the number of vulnerabilities the filters selected, and `differing`, the number of those that differ.
+
+| `vulnerabilities`
+| List of objects
+| One object for each row of the table, in the same order.
+|===
+
+Each vulnerability has these fields:
+
+[cols="2,1,4"]
+|===
+| Field | Type | Description
+
+| `primary_id`
+| String
+| The ID from the first file that has an entry.
+
+| `aliases`
+| List of strings
+| The other IDs of the vulnerability, from all files.
+
+| `differences`
+| List of strings
+| The <<differences,differences>>, or an empty list if all files treat the vulnerability alike.
+
+| `files`
+| List of objects
+| One object for each input file, in the order you gave them.
+`file` is the name of the file as in `inputs`, and `entries` lists its entries for the vulnerability.
+`entries` is empty if the file has none.
+|===
+
+Each entry has these fields:
+
+[cols="2,1,4"]
+|===
+| Field | Type | Description
+
+| `primary_id`
+| String
+| The ID of the entry in this file.
+
+| `state`
+| String
+| The state of the entry, for example `open`.
+
+| `verdict`
+| String or `null`
+| `affected` or `not affected`.
+`null` while the entry is `under investigation`.
+
+| `severity`
+| String or `null`
+| The severity of an `affected` entry, for example `high`.
+
+| `justification`
+| String or `null`
+| The `justification` of a `not affected` entry, for example `vulnerable code not present`.
+
+| `disposition`
+| String or `null`
+| The `disposition` of an `affected` entry, `will fix` or `wont fix`.
+
+| `fixed_in`
+| String or `null`
+| The release in `resolution.in`.
+
+| `analysis`
+| String or `null`
+| The `analysis` of the entry.
+|===
+
+== Exit codes
+
+[cols="1,4"]
+|===
+| Code | When
+
+| `0`
+| The report was written, with or without differences.
+Some differences are intended, so they aren't an error.
+
+| `1`
+| A general error, fewer than two files, or `--format` has an unknown value.
+For the general errors, see xref:reference/exit-codes-and-messages.adoc#exit-codes[Exit codes].
+
+| `2`
+| A file doesn't pass validation, or the files have different `project` blocks.
+
+| `5`
+| `--tag` names a tag that no file defines, or `--vuln-id` names an ID that no file has.
+|===
+
+== Examples
+
+`acme-shop-3.vl.yaml` is the Vulnlog file of the 3.x release line of Acme Shop.
+In these examples, it accepts the risk of Spring4Shell, which 4.x is going to fix.
+
+Compare the vulnerabilities with the tag `backend`:
+
+[source,console]
+----
+$ vulnlog report compare acme-shop-3.vl.yaml acme-shop.vl.yaml --tag backend
+ID              acme-shop-3.vl.yaml  acme-shop.vl.yaml  Difference
+CVE-2022-22965  accepted             open               disposition
+CVE-2022-42889  -                    not applicable     missing
+
+3 vulnerabilities compared, 2 differ
+----
+
+Show two vulnerabilities, even if they don't differ:
+
+[source,console]
+----
+$ vulnlog report compare acme-shop-3.vl.yaml acme-shop.vl.yaml --all --vuln-id CVE-2021-44228 --vuln-id CVE-2022-22965
+ID              acme-shop-3.vl.yaml  acme-shop.vl.yaml  Difference
+CVE-2022-22965  accepted             open               disposition
+CVE-2021-44228  resolved in 3.9.1    resolved in 4.3.0
+
+2 vulnerabilities compared, 1 differs
+----
+
+Write the comparison as JSON for another tool:
+
+[source,console,subs="attributes+"]
+----
+$ vulnlog report compare acme-shop-3.vl.yaml acme-shop.vl.yaml --tag frontend --format json
+{
+  "format_version" : 1,
+  "project" : {
+    "organization" : "Acme Corp",
+    "name" : "Acme Shop",
+    "author" : "Acme Product Security Team"
+  },
+  "generated_at" : "2026-07-15T09:30:00Z",
+  "vulnlog_version" : "{vulnlog-version}",
+  "inputs" : [ "acme-shop-3.vl.yaml", "acme-shop.vl.yaml" ],
+  "filter" : {
+    "all" : false,
+    "tags" : [ "frontend" ],
+    "vuln_ids" : [ ]
+  },
+  "summary" : {
+    "compared" : 1,
+    "differing" : 1
+  },
+  "vulnerabilities" : [ {
+    "primary_id" : "CVE-2021-23337",
+    "aliases" : [ ],
+    "differences" : [ "missing" ],
+    "files" : [ {
+      "file" : "acme-shop-3.vl.yaml",
+      "entries" : [ ]
+    }, {
+      "file" : "acme-shop.vl.yaml",
+      "entries" : [ {
+        "primary_id" : "CVE-2021-23337",
+        "state" : "accepted",
+        "verdict" : "affected",
+        "severity" : "low",
+        "justification" : null,
+        "disposition" : "wont fix",
+        "fixed_in" : null,
+        "analysis" : "The template function is only used in the admin interface, with templates that administrators write. Administrators can already change the shop configuration, so the injection gives them no additional access. The admin interface is removed in Acme Shop 5.0."
+      } ]
+    } ]
+  } ]
+}
+----
