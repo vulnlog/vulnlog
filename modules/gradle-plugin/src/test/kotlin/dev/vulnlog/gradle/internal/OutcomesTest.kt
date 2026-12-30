@@ -11,6 +11,8 @@ import dev.vulnlog.lib.app.OpenVexOutcome
 import dev.vulnlog.lib.app.SuppressionOutcome
 import dev.vulnlog.lib.app.report.ChangelogOutcome
 import dev.vulnlog.lib.app.report.ChangelogProjectsDiffer
+import dev.vulnlog.lib.app.report.CompareReportOutcome
+import dev.vulnlog.lib.app.report.CompareReportProjectsDiffer
 import dev.vulnlog.lib.app.report.ImpactReportOutcome
 import dev.vulnlog.lib.app.report.ImpactReportProjectsDiffer
 import dev.vulnlog.lib.core.filter.FilterProblem
@@ -60,27 +62,15 @@ class OutcomesTest :
             exception.message shouldStartWith "Invalid reporter: bogus. Supported reporters: "
         }
 
-        test("differing projects are still a plain GradleException in both reports, worded in sentences") {
-            val differImpactReport =
-                ImpactReportProjectsDiffer(
-                    listOf(
-                        Project("Acme", "App", "Team"),
-                        Project("Other", "App", "Team"),
-                    ),
-                )
-            val differChangelog =
-                ChangelogProjectsDiffer(
-                    listOf(
-                        Project("Acme", "App", "Team"),
-                        Project("Other", "App", "Team"),
-                    ),
-                )
-            val impact: ImpactReportOutcome.Failed = differImpactReport
-            val changelog: ChangelogOutcome.Failed = differChangelog
+        test("differing projects are still a plain GradleException in every report, worded in sentences") {
+            val projects = listOf(Project("Acme", "App", "Team"), Project("Other", "App", "Team"))
+            val impact: ImpactReportOutcome.Failed = ImpactReportProjectsDiffer(projects)
+            val changelog: ChangelogOutcome.Failed = ChangelogProjectsDiffer(projects)
+            val compare: CompareReportOutcome.Failed = CompareReportProjectsDiffer(projects)
 
-            val exceptions = listOf(failure(impact), failure(changelog))
+            val exceptions = listOf(failure(impact), failure(changelog), failure(compare))
 
-            exceptions.map { it::class } shouldContainExactly List(2) { GradleException::class }
+            exceptions.map { it::class } shouldContainExactly List(3) { GradleException::class }
             exceptions.map { it.message }.distinct() shouldContainExactly
                 listOf(
                     "All input files must share the same project metadata, found 2 different ones. " +

@@ -31,5 +31,16 @@ fun singleVulnlogFileInput(
     return inputFiles.single()
 }
 
+fun severalVulnlogFileInputs(
+    taskName: String,
+    files: Iterable<File>,
+): List<FileInputOption.File> {
+    val inputFiles = vulnlogFileInputs(files)
+    if (inputFiles.size < 2) {
+        throw GradleException("$taskName needs at least two Vulnlog files, but only one is configured.")
+    }
+    return inputFiles
+}
+
 /** Returns the write when it succeeded, so a caller can tell [OutputWrite.Unchanged] apart. */
 fun writeOrFail(write: OutputWrite): OutputWrite = if (write is OutputWrite.Failed) throw failure(write) else write
