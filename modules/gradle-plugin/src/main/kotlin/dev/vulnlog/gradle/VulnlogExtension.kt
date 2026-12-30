@@ -77,9 +77,14 @@ abstract class VulnlogReportExtension
         val changelog: VulnlogChangelogReportExtension =
             objects.newInstance(VulnlogChangelogReportExtension::class.java)
 
+        val compare: VulnlogCompareReportExtension =
+            objects.newInstance(VulnlogCompareReportExtension::class.java)
+
         fun impact(action: Action<VulnlogImpactReportExtension>) = action.execute(impact)
 
         fun changelog(action: Action<VulnlogChangelogReportExtension>) = action.execute(changelog)
+
+        fun compare(action: Action<VulnlogCompareReportExtension>) = action.execute(compare)
     }
 
 interface VulnlogImpactReportExtension {
@@ -103,6 +108,14 @@ interface VulnlogChangelogReportExtension {
     val reporter: Property<String>
     val asOf: Property<String>
     val tags: SetProperty<String>
+}
+
+interface VulnlogCompareReportExtension {
+    val outputFile: RegularFileProperty
+    val format: Property<String>
+    val all: Property<Boolean>
+    val tags: SetProperty<String>
+    val vulnIds: SetProperty<String>
 }
 
 abstract class VulnlogVexExtension

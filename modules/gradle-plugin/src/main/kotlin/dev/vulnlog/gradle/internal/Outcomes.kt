@@ -12,6 +12,9 @@ import dev.vulnlog.lib.app.SuppressionOutcome
 import dev.vulnlog.lib.app.report.ChangelogFilterRejected
 import dev.vulnlog.lib.app.report.ChangelogOutcome
 import dev.vulnlog.lib.app.report.ChangelogProjectsDiffer
+import dev.vulnlog.lib.app.report.CompareReportFilterRejected
+import dev.vulnlog.lib.app.report.CompareReportOutcome
+import dev.vulnlog.lib.app.report.CompareReportProjectsDiffer
 import dev.vulnlog.lib.app.report.ImpactReportFilterRejected
 import dev.vulnlog.lib.app.report.ImpactReportOutcome
 import dev.vulnlog.lib.app.report.ImpactReportProjectsDiffer
@@ -71,6 +74,12 @@ fun failure(failed: ChangelogOutcome.Failed): GradleException =
     when (failed) {
         is ChangelogProjectsDiffer -> GradleException(formatFailureMessage(listOf(renderProjectsDiffer(failed))))
         is ChangelogFilterRejected -> GradleException(formatFailureMessage(renderFilterProblems(failed.problems)))
+    }
+
+fun failure(failed: CompareReportOutcome.Failed): GradleException =
+    when (failed) {
+        is CompareReportProjectsDiffer -> GradleException(formatFailureMessage(listOf(renderProjectsDiffer(failed))))
+        is CompareReportFilterRejected -> GradleException(formatFailureMessage(renderFilterProblems(failed.problems)))
     }
 
 fun failure(notCanonical: List<FormatOutcome.NotCanonical>): GradleException {

@@ -4,6 +4,7 @@
 package dev.vulnlog.gradle
 
 import dev.vulnlog.lib.app.report.ChangelogFormat
+import dev.vulnlog.lib.app.report.CompareReportFormat
 import dev.vulnlog.lib.app.report.ImpactReportFormat
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -92,6 +93,20 @@ class VulnlogPlugin : Plugin<Project> {
             )
         }
 
+        val compare = extension.report.compare
+        project.tasks.register("vulnlogCompareReport", VulnlogCompareReportTask::class.java) { task ->
+            task.description = "Report which vulnerabilities the Vulnlog files treat differently."
+            task.group = "vulnlog"
+            task.files.from(extension.files)
+            task.format.convention(compare.format.orElse(CompareReportFormat.TABLE.token))
+            task.all.convention(compare.all.orElse(false))
+            task.tags.convention(compare.tags)
+            task.vulnIds.convention(compare.vulnIds)
+            task.outputFile.convention(
+                compare.outputFile.orElse(task.format.map { token -> project.compareReportFile(token) }),
+            )
+        }
+
         val openVex =
             project.tasks.register("vulnlogOpenVex", VulnlogOpenVexTask::class.java) { task ->
                 task.description = "Generate an OpenVEX document. (Incubating feature)"
@@ -125,6 +140,11 @@ private fun Project.changelogReportFile(formatToken: String): RegularFile =
 private fun Project.impactReportFile(formatToken: String): RegularFile =
     layout.buildDirectory
         .file("vulnlog/vulnlog-impact-report.${ImpactReportFormat.fromToken(formatToken).fileExtension}")
+        .get()
+
+private fun Project.compareReportFile(formatToken: String): RegularFile =
+    layout.buildDirectory
+        .file("vulnlog/vulnlog-compare-report.${CompareReportFormat.fromToken(formatToken).fileExtension}")
         .get()
 
 private fun Project.propertyOrNull(name: String): String? = providers.gradleProperty(name).orNull
