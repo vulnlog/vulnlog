@@ -69,13 +69,14 @@ class ExitsTest :
             codes shouldContainExactly List(2) { ExitCode.GENERAL_ERROR }
         }
 
-        test("ids the copy source lacks are a general error") {
+        test("ids the copy source lacks and targets that reject the copy are a general error") {
             val source = InputDocument("---\n", "a.vl.yaml")
-            val failed: CopyOutcome.Failed = CopyOutcome.IdsNotInSource(source, emptyList())
+            val failed: List<CopyOutcome.Failed> =
+                listOf(CopyOutcome.IdsNotInSource(source, emptyList()), CopyOutcome.DestinationsRejected(emptyList()))
 
-            val code = exitCode(failed)
+            val codes = failed.map { exitCode(it) }
 
-            code shouldBe ExitCode.GENERAL_ERROR
+            codes shouldContainExactly List(2) { ExitCode.GENERAL_ERROR }
         }
 
         test("an init target that exists is a general error") {

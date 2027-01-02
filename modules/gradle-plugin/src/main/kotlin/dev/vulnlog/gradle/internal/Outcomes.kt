@@ -90,7 +90,7 @@ fun failure(notCanonical: List<FormatOutcome.NotCanonical>): GradleException {
 fun failure(failed: CopyOutcome.Failed): GradleException {
     val message = formatFailureMessage(renderCopyFailure(failed))
     return when (failed) {
-        is CopyOutcome.IdsNotInSource -> GradleException(message)
+        is CopyOutcome.IdsNotInSource, is CopyOutcome.DestinationsRejected -> GradleException(message)
     }
 }
 

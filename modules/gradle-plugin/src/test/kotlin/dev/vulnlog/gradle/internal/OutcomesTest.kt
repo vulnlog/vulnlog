@@ -4,10 +4,12 @@
 package dev.vulnlog.gradle.internal
 
 import dev.vulnlog.lib.app.CopyOutcome
+import dev.vulnlog.lib.app.EditError
 import dev.vulnlog.lib.app.FilterRejected
 import dev.vulnlog.lib.app.FormatOutcome
 import dev.vulnlog.lib.app.InitOutcome
 import dev.vulnlog.lib.app.OpenVexOutcome
+import dev.vulnlog.lib.app.RejectedDestination
 import dev.vulnlog.lib.app.SuppressionOutcome
 import dev.vulnlog.lib.app.report.ChangelogOutcome
 import dev.vulnlog.lib.app.report.ChangelogProjectsDiffer
@@ -33,6 +35,7 @@ import io.kotest.matchers.string.shouldStartWith
 import org.gradle.api.GradleException
 import org.gradle.api.InvalidUserDataException
 import org.gradle.api.tasks.VerificationException
+import java.nio.file.Path
 
 class OutcomesTest :
     FunSpec({
@@ -98,6 +101,20 @@ class OutcomesTest :
             exception::class shouldBe GradleException::class
             exception.message shouldBe
                 "Vulnerability IDs not found in source.vl.yaml: CVE-2026-0000. Copy only IDs the source file records."
+        }
+
+        test("a target that rejects the copy is a plain GradleException naming the file") {
+            val error = EditError("vulnerabilities[X].tags[web]", "References undefined tags 'web'. Defined tags: app")
+            val document = InputDocument("---\n", "target.vl.yaml", Path.of("/work/target.vl.yaml"))
+            val destination = RejectedDestination(document, listOf(error))
+
+            val exception = failure(CopyOutcome.DestinationsRejected(listOf(destination)))
+
+            exception::class shouldBe GradleException::class
+            exception.message shouldBe
+                "/work/target.vl.yaml: vulnerabilities[X].tags[web]: " +
+                "References undefined tags 'web'. Defined tags: app. " +
+                "No file was changed, correct this and run the command again."
         }
 
         test("an init target that exists is still a plain GradleException, worded in sentences") {

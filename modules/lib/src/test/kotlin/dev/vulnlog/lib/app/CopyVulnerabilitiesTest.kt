@@ -10,6 +10,7 @@ import dev.vulnlog.lib.fixtures.vulnlogDocument
 import dev.vulnlog.lib.model.VulnId
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 
@@ -22,6 +23,14 @@ private val TARGET = validated(vulnlogDocument(vulnId = "CVE-2026-5678"))
 
 private fun editOf(destination: ValidVulnlogProject): String =
     copyVulnerabilitiesToFile(SOURCE.vulnlogProjectFile, destination, setOf(CVE))
+
+private fun sourceWithTagAndResolution(vulnId: String = "CVE-2026-1234"): String =
+    vulnlogDocument(
+        vulnId = vulnId,
+        extraTopLevel = "tags:\n  - id: backend\n",
+        extraRelease = "  - id: 2.0.0",
+        verdictBlock = "    tags: [ backend ]\n    resolution: { in: 2.0.0 }",
+    )
 
 class CopyVulnerabilitiesTest :
     FunSpec({
@@ -45,5 +54,17 @@ class CopyVulnerabilitiesTest :
             val outcome = copyVulnerabilities(SOURCE, listOf(TARGET), request)
 
             outcome shouldBe CopyOutcome.IdsNotInSource(SOURCE.inputDocument, listOf(UNKNOWN))
+        }
+
+        test("rejects tags and a resolution release the destination does not define, and names only that destination") {
+            val source = validated(sourceWithTagAndResolution())
+            val accepting = validated(sourceWithTagAndResolution(vulnId = "CVE-2026-5678"))
+
+            val outcome = copyVulnerabilities(source, listOf(accepting, TARGET), CopyRequest(setOf(CVE)))
+
+            val rejected = outcome.shouldBeInstanceOf<CopyOutcome.DestinationsRejected>().destinations.single()
+            rejected.document shouldBe TARGET.inputDocument
+            rejected.errors.map { it.path } shouldContainExactlyInAnyOrder
+                listOf("vulnerabilities[CVE-2026-1234].tags[backend]", "vulnerabilities[CVE-2026-1234].resolution")
         }
     })

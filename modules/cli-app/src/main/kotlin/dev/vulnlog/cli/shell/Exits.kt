@@ -68,7 +68,7 @@ fun exitCode(failed: NewEntryOutcome.Failed): ExitCode =
 
 fun exitCode(failed: CopyOutcome.Failed): ExitCode =
     when (failed) {
-        is CopyOutcome.IdsNotInSource -> ExitCode.GENERAL_ERROR
+        is CopyOutcome.IdsNotInSource, is CopyOutcome.DestinationsRejected -> ExitCode.GENERAL_ERROR
     }
 
 fun exitCode(failed: InitOutcome.Failed): ExitCode =

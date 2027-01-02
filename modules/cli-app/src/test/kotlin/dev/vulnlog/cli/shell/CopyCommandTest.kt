@@ -310,6 +310,29 @@ class CopyCommandTest :
 
         context("argument validation") {
 
+            test("writes no target when one of them does not define a tag of the entry") {
+                val source =
+                    vulnlogDocument(extraTopLevel = "tags:\n  - id: backend\n", verdictBlock = "    tags: [ backend ]")
+                val defining = vulnlogDocument(vulnId = "CVE-2026-0001", extraTopLevel = "tags:\n  - id: backend\n")
+                withTempFile(prefix = "source", content = source) { sourceFile ->
+                    withTempFile(prefix = "target1", content = defining) { accepting ->
+                        withTempFile(prefix = "target2", content = TARGET_YAML) { refusing ->
+                            val result =
+                                CopyCommand().test(
+                                    "${sourceFile.absolutePath} ${accepting.absolutePath} ${refusing.absolutePath} " +
+                                        "--vuln-id CVE-2026-1234",
+                                )
+
+                            result.statusCode shouldBe ExitCode.GENERAL_ERROR.code
+                            result.stderr shouldContain
+                                "error: ${refusing.toPath()}: vulnerabilities[CVE-2026-1234].tags[backend]: "
+                            accepting.readText() shouldBe defining
+                            refusing.readText() shouldBe TARGET_YAML
+                        }
+                    }
+                }
+            }
+
             test("fails when the requested vuln-id is not in the source") {
                 withTempFile(prefix = "source", content = SOURCE_YAML) { source ->
                     withTempFile(prefix = "target", content = TARGET_YAML) { target ->
