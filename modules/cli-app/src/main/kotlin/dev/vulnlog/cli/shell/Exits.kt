@@ -57,7 +57,7 @@ fun exitCode(failed: CompareReportOutcome.Failed): ExitCode =
 
 fun exitCode(failed: AddOutcome.Failed): ExitCode =
     when (failed) {
-        is AddOutcome.UnknownReferences -> ExitCode.GENERAL_ERROR
+        is AddOutcome.Rejected -> ExitCode.GENERAL_ERROR
     }
 
 fun exitCode(failed: CopyOutcome.Failed): ExitCode =

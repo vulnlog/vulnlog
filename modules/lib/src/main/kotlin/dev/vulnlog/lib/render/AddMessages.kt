@@ -4,6 +4,7 @@
 package dev.vulnlog.lib.render
 
 import dev.vulnlog.lib.app.AddOutcome
+import dev.vulnlog.lib.app.AddProblem
 
 /** Before the write; [renderAddStatus] follows it. */
 fun renderAddMessages(outcome: AddOutcome.Written): List<Message> =
@@ -20,21 +21,23 @@ fun renderAddStatus(outcome: AddOutcome.Written): Message {
 
 fun renderAddFailure(failed: AddOutcome.Failed): List<Failure> =
     when (failed) {
-        is AddOutcome.UnknownReferences -> {
-            val target = failed.document.source
-            listOfNotNull(
-                failed.releases.takeIf { it.isNotEmpty() }?.let { releases ->
-                    Failure(
-                        "$target: releases not defined in the file: ${releases.joinToString(", ") { it.value }}",
-                        "declare them under 'releases' in the file first",
-                    )
-                },
-                failed.tags.takeIf { it.isNotEmpty() }?.let { tags ->
-                    Failure(
-                        "$target: tags not defined in the file: ${tags.joinToString(", ") { it.value }}",
-                        "declare them under 'tags' in the file first",
-                    )
-                },
+        is AddOutcome.Rejected -> failed.problems.map { problem -> renderAddProblem(failed.document.source, problem) }
+    }
+
+private fun renderAddProblem(
+    target: String,
+    problem: AddProblem,
+): Failure =
+    when (problem) {
+        is AddProblem.UnknownReleases ->
+            Failure(
+                "$target: releases not defined in the file: ${problem.releases.joinToString(", ") { it.value }}",
+                "declare them under 'releases' in the file first",
             )
-        }
+
+        is AddProblem.UnknownTags ->
+            Failure(
+                "$target: tags not defined in the file: ${problem.tags.joinToString(", ") { it.value }}",
+                "declare them under 'tags' in the file first",
+            )
     }

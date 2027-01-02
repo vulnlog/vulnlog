@@ -4,6 +4,7 @@
 package dev.vulnlog.lib.render
 
 import dev.vulnlog.lib.app.AddOutcome
+import dev.vulnlog.lib.app.AddProblem
 import dev.vulnlog.lib.document.InputDocument
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.Tag
@@ -43,7 +44,9 @@ class AddMessagesTest :
         }
 
         test("renderAddFailure names the unknown releases and tags, each with what to do") {
-            val failed = AddOutcome.UnknownReferences(DOCUMENT, listOf(Release("9.9.9")), listOf(Tag("a"), Tag("b")))
+            val undefinedReleases = AddProblem.UnknownReleases(listOf(Release("9.9.9")))
+            val undefinedTags = AddProblem.UnknownTags(listOf(Tag("a"), Tag("b")))
+            val failed = AddOutcome.Rejected(DOCUMENT, listOf(undefinedReleases, undefinedTags))
 
             val failures = renderAddFailure(failed)
 

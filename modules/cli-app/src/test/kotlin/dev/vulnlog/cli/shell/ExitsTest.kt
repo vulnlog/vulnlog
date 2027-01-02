@@ -58,9 +58,9 @@ class ExitsTest :
             codes shouldContainExactly List(3) { listOf(ExitCode.VALIDATION_ERROR, ExitCode.INVALID_FLAG_VALUE) }
         }
 
-        test("unknown references in add are a general error") {
+        test("an entry that add rejects is a general error") {
             val document = InputDocument("---\n", "a.vl.yaml")
-            val failed: AddOutcome.Failed = AddOutcome.UnknownReferences(document, emptyList(), emptyList())
+            val failed: AddOutcome.Failed = AddOutcome.Rejected(document, emptyList())
 
             val code = exitCode(failed)
 
