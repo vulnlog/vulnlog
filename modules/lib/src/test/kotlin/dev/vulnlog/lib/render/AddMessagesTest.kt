@@ -5,6 +5,7 @@ package dev.vulnlog.lib.render
 
 import dev.vulnlog.lib.app.AddOutcome
 import dev.vulnlog.lib.app.AddProblem
+import dev.vulnlog.lib.app.EditError
 import dev.vulnlog.lib.core.verdict.VerdictField
 import dev.vulnlog.lib.core.verdict.VerdictProblem
 import dev.vulnlog.lib.document.InputDocument
@@ -99,6 +100,19 @@ class AddMessagesTest :
                         "x.vl.yaml: a report by 'other' needs a source, which has no option",
                         "leave out --reporter other, and add the report with its 'source' in the file",
                     ),
+                )
+        }
+
+        test("renderAddFailure names the place of an error in the result, when it has one") {
+            val errors = listOf(EditError("vulnerabilities[X].id", "Invalid ID."), EditError(null, "Invalid YAML"))
+
+            val failures = renderAddFailure(AddOutcome.Rejected(DOCUMENT, errors.map(AddProblem::InvalidResult)))
+
+            val hint = "no file was changed, correct this and run the command again"
+            failures shouldContainExactly
+                listOf(
+                    Failure("x.vl.yaml: vulnerabilities[X].id: Invalid ID", hint),
+                    Failure("x.vl.yaml: Invalid YAML", hint),
                 )
         }
 

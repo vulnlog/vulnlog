@@ -76,4 +76,6 @@ private fun renderAddProblem(
             renderVerdictProblem(problem.problem).let { failure ->
                 failure.copy(message = "$target: ${failure.message}")
             }
+
+        is AddProblem.InvalidResult -> renderEditError(target, problem.error)
     }

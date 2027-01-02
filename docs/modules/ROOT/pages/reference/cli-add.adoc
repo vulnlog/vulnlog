@@ -128,7 +128,7 @@ Set these in the YAML.
 A report by `other` needs a `source`, so the command refuses `--reporter other` for an entry without such a report.
 Without a file, the command prints the report, and you add the `source` when you paste the entry.
 
-The command checks every file before it writes any.
+The command validates the result for every file before it writes any.
 If it refuses the entry for one file, no file changes.
 
 The command writes each file in the canonical style of xref:reference/cli-fmt.adoc[`vulnlog fmt`] and removes YAML comments, with a warning.
