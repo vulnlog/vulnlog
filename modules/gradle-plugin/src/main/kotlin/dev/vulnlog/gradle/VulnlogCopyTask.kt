@@ -17,7 +17,6 @@ import dev.vulnlog.lib.io.FileInputOption
 import dev.vulnlog.lib.io.writeOutput
 import dev.vulnlog.lib.render.renderCopied
 import dev.vulnlog.lib.render.renderCopyMessages
-import dev.vulnlog.lib.render.renderWritten
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.RegularFileProperty
@@ -60,7 +59,6 @@ abstract class VulnlogCopyTask : DefaultTask() {
         renderCopyMessages(file).forEach(logger::log)
         val path = requireNotNull(file.document.path) { "Gradle inputs are always files" }
         writeOrFail(writeOutput(path, file.content))
-        logger.log(renderWritten(file.document.source))
         renderCopied(file).forEach(logger::log)
     }
 }

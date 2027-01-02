@@ -25,7 +25,6 @@ import dev.vulnlog.lib.model.VulnId
 import dev.vulnlog.lib.render.renderCopied
 import dev.vulnlog.lib.render.renderCopyFailure
 import dev.vulnlog.lib.render.renderCopyMessages
-import dev.vulnlog.lib.render.renderWritten
 
 class CopyCommand : CliktCommand(name = "copy") {
     override fun help(context: Context): String =
@@ -63,7 +62,6 @@ class CopyCommand : CliktCommand(name = "copy") {
         renderCopyMessages(file).forEach(::echoMessage)
         val path = requireNotNull(file.document.path) { "copy destinations are always files" }
         writeOrFail(writeOutput(path, file.content))
-        echoMessage(renderWritten(file.document.source))
         renderCopied(file).forEach(::echoMessage)
     }
 }
