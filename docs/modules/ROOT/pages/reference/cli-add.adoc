@@ -125,12 +125,15 @@ An entry that exists keeps its place and gains what you pass:
 
 The command has no option for a report's date, `source`, `vuln_ids`, or `suppress` block, or for the `resolution`.
 Set these in the YAML.
-A report that `--reporter other` adds has no `source`, so the file fails validation until you add one.
+A report by `other` needs a `source`, so the command refuses `--reporter other` for an entry without such a report.
+Without a file, the command prints the report, and you add the `source` when you paste the entry.
 
 The command checks every file before it writes any.
-If one file doesn't define a release or tag you pass, no file changes.
+If it refuses the entry for one file, no file changes.
 
 The command writes each file in the canonical style of xref:reference/cli-fmt.adoc[`vulnlog fmt`] and removes YAML comments, with a warning.
+
+The command refuses a `--vuln-id` or `--alias` that another entry already has as its ID or alias.
 
 The verdict, severity, disposition, and justification must fit together.
 An `affected` verdict needs a severity, and a `not affected` verdict needs a justification.
@@ -147,7 +150,7 @@ The command refuses an option that doesn't fit the verdict, for example `--sever
 | The entry was added or updated, or printed to stdout.
 
 | `1`
-| A general error, `--vuln-id` isn't supported, an option value isn't allowed, a file doesn't define a release or tag you pass, or the verdict options don't fit together.
+| A general error, `--vuln-id` isn't supported, an option value isn't allowed, or the command refuses the entry.
 For the general errors, see xref:reference/exit-codes-and-messages.adoc#exit-codes[Exit codes].
 
 | `2`

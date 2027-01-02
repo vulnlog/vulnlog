@@ -51,6 +51,27 @@ private fun renderAddProblem(
                 "declare them under 'tags' in the file first",
             )
 
+        is AddProblem.VulnIdIsAlias ->
+            Failure(
+                "$target: ${problem.id.id} is an alias of ${problem.entry.id}",
+                "pass --vuln-id ${problem.entry.id} to update that entry",
+            )
+
+        is AddProblem.AliasInUse -> {
+            val isEntryId = problem.alias == problem.entry
+            val use = if (isEntryId) "the ID of another entry" else "an alias of ${problem.entry.id}"
+            Failure(
+                "$target: --alias ${problem.alias.id} is $use",
+                "leave it out, or pass --vuln-id ${problem.entry.id} to update that entry",
+            )
+        }
+
+        AddProblem.ReportWithoutSource ->
+            Failure(
+                "$target: a report by 'other' needs a source, which has no option",
+                "leave out --reporter other, and add the report with its 'source' in the file",
+            )
+
         is AddProblem.InvalidVerdict ->
             renderVerdictProblem(problem.problem).let { failure ->
                 failure.copy(message = "$target: ${failure.message}")

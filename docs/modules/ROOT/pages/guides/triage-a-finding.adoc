@@ -168,8 +168,7 @@ Vulnlog can't record a finding without one, such as a flaw in your own code from
 See xref:concepts/what-vulnlog-leaves-out.adoc[What Vulnlog leaves out].
 
 Use the reporter `other` and say where the report came from in `source`.
-`modify add` can't set `source`, so add the report in the YAML.
-An entry that `modify add --reporter other` writes fails validation with `Generic reporter without source specified` until you add `source`:
+`modify add` can't set `source`, so add the report in the YAML:
 
 [source,yaml]
 ----
