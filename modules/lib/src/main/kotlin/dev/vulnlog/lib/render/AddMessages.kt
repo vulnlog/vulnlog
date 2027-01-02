@@ -8,7 +8,17 @@ import dev.vulnlog.lib.app.AddProblem
 
 /** Before the write; [renderAddStatus] follows it. */
 fun renderAddMessages(outcome: AddOutcome.Written): List<Message> =
-    listOfNotNull(renderCommentsDropped(outcome.document.source).takeIf { outcome.commentsDropped })
+    listOfNotNull(
+        renderCommentsDropped(outcome.document.source).takeIf { outcome.commentsDropped },
+        renderRemovedFields(outcome).takeIf { outcome.removedFields.isNotEmpty() },
+    )
+
+private fun renderRemovedFields(outcome: AddOutcome.Written): Message {
+    val fields = outcome.removedFields.joinToString(", ", transform = ::nameOf)
+    return Message.Verbose(
+        "removed $fields from ${outcome.vulnId.id} in ${outcome.document.source}: left over from the old verdict",
+    )
+}
 
 fun renderAddStatus(outcome: AddOutcome.Written): Message {
     val id = outcome.vulnId.id
@@ -40,4 +50,9 @@ private fun renderAddProblem(
                 "$target: tags not defined in the file: ${problem.tags.joinToString(", ") { it.value }}",
                 "declare them under 'tags' in the file first",
             )
+
+        is AddProblem.InvalidVerdict ->
+            renderVerdictProblem(problem.problem).let { failure ->
+                failure.copy(message = "$target: ${failure.message}")
+            }
     }

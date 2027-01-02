@@ -91,7 +91,7 @@ Pass the day you analysed the finding to `--analyzed-at`.
 `vulnlog validate` warns if it's before the report date.
 +
 Always pass `--justification` with `--verdict "not affected"`.
-Without it, `modify add` still writes the entry, but every later command rejects the file with `Invalid justification: null`.
+Without it, `modify add` refuses the change.
 
 You can also edit the YAML by hand instead of running `modify add`.
 Run `vulnlog fmt` afterwards.
@@ -155,9 +155,9 @@ $ vulnlog modify add acme-shop.vl.yaml --vuln-id CVE-2022-42889 \
 Updated: CVE-2022-42889 in acme-shop.vl.yaml
 ----
 
-`modify add` keeps the `justification` of the old verdict, and `vulnlog validate` doesn't report it.
-Remove the `justification` line by hand.
-In the other direction, from `affected` to `not affected`, remove `severity` and `disposition` and pass `--justification`.
+`modify add` removes the `justification` of the old verdict.
+In the other direction, from `affected` to `not affected`, pass `--justification`.
+`modify add` then removes `severity` and `disposition`.
 
 Commit the change on its own, so the Git history shows the old and the new verdict.
 

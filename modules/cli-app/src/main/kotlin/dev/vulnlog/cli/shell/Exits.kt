@@ -7,6 +7,7 @@ import dev.vulnlog.lib.app.AddOutcome
 import dev.vulnlog.lib.app.CopyOutcome
 import dev.vulnlog.lib.app.FilterRejected
 import dev.vulnlog.lib.app.InitOutcome
+import dev.vulnlog.lib.app.NewEntryOutcome
 import dev.vulnlog.lib.app.OpenVexOutcome
 import dev.vulnlog.lib.app.SuppressionOutcome
 import dev.vulnlog.lib.app.report.ChangelogFilterRejected
@@ -58,6 +59,11 @@ fun exitCode(failed: CompareReportOutcome.Failed): ExitCode =
 fun exitCode(failed: AddOutcome.Failed): ExitCode =
     when (failed) {
         is AddOutcome.Rejected -> ExitCode.GENERAL_ERROR
+    }
+
+fun exitCode(failed: NewEntryOutcome.Failed): ExitCode =
+    when (failed) {
+        is NewEntryOutcome.Rejected -> ExitCode.GENERAL_ERROR
     }
 
 fun exitCode(failed: CopyOutcome.Failed): ExitCode =

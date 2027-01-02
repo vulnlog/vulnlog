@@ -5,9 +5,12 @@ package dev.vulnlog.lib.render
 
 import dev.vulnlog.lib.app.AddOutcome
 import dev.vulnlog.lib.app.AddProblem
+import dev.vulnlog.lib.core.verdict.VerdictField
+import dev.vulnlog.lib.core.verdict.VerdictProblem
 import dev.vulnlog.lib.document.InputDocument
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.Tag
+import dev.vulnlog.lib.model.VerdictKind
 import dev.vulnlog.lib.model.VulnId
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -41,6 +44,29 @@ class AddMessagesTest :
 
             messages.first() shouldContainExactly listOf(renderCommentsDropped("x.vl.yaml"))
             messages.last().shouldBeEmpty()
+        }
+
+        test("renderAddMessages tells verbosely which fields of the old verdict are gone") {
+            val removed = setOf(VerdictField.SEVERITY, VerdictField.DISPOSITION)
+            val outcome = AddOutcome.Updated(DOCUMENT, ID, "", false, removed)
+
+            val messages = renderAddMessages(outcome)
+
+            messages shouldContainExactly
+                listOf(
+                    Message.Verbose(
+                        "removed severity, disposition from CVE-2026-1234 in x.vl.yaml: left over from the old verdict",
+                    ),
+                )
+        }
+
+        test("renderAddFailure names the file with a verdict problem") {
+            val problem = VerdictProblem.MissingField(VerdictField.SEVERITY, VerdictKind.AFFECTED)
+            val failed = AddOutcome.Rejected(DOCUMENT, listOf(AddProblem.InvalidVerdict(problem)))
+
+            val failures = renderAddFailure(failed)
+
+            failures.map { it.message } shouldContainExactly listOf("x.vl.yaml: verdict 'affected' needs --severity")
         }
 
         test("renderAddFailure names the unknown releases and tags, each with what to do") {

@@ -7,6 +7,7 @@ import dev.vulnlog.lib.app.AddOutcome
 import dev.vulnlog.lib.app.CopyOutcome
 import dev.vulnlog.lib.app.FilterRejected
 import dev.vulnlog.lib.app.InitOutcome
+import dev.vulnlog.lib.app.NewEntryOutcome
 import dev.vulnlog.lib.app.SuppressionOutcome
 import dev.vulnlog.lib.app.report.ChangelogFilterRejected
 import dev.vulnlog.lib.app.report.ChangelogOutcome
@@ -60,11 +61,12 @@ class ExitsTest :
 
         test("an entry that add rejects is a general error") {
             val document = InputDocument("---\n", "a.vl.yaml")
-            val failed: AddOutcome.Failed = AddOutcome.Rejected(document, emptyList())
+            val intoFile: AddOutcome.Failed = AddOutcome.Rejected(document, emptyList())
+            val toStdout: NewEntryOutcome.Failed = NewEntryOutcome.Rejected(emptyList())
 
-            val code = exitCode(failed)
+            val codes = listOf(exitCode(intoFile), exitCode(toStdout))
 
-            code shouldBe ExitCode.GENERAL_ERROR
+            codes shouldContainExactly List(2) { ExitCode.GENERAL_ERROR }
         }
 
         test("ids the copy source lacks are a general error") {
