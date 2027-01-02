@@ -5,13 +5,17 @@ package dev.vulnlog.lib.document
 
 import dev.vulnlog.lib.document.yaml.YamlWriter
 import dev.vulnlog.lib.fixtures.purl
+import dev.vulnlog.lib.fixtures.vulnlogDocument
+import dev.vulnlog.lib.model.Disposition
 import dev.vulnlog.lib.model.Project
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.ReleaseEntry
 import dev.vulnlog.lib.model.ReporterType
 import dev.vulnlog.lib.model.SchemaVersion
+import dev.vulnlog.lib.model.Severity
 import dev.vulnlog.lib.model.Tag
 import dev.vulnlog.lib.model.TagEntry
+import dev.vulnlog.lib.model.Verdict
 import dev.vulnlog.lib.model.VulnId
 import dev.vulnlog.lib.model.VulnlogFile
 import io.kotest.core.spec.style.FunSpec
@@ -116,7 +120,7 @@ class AddTest :
                 yaml shouldContain "at: 2026-05-04"
             }
 
-            test("writes the scalar fields as given, even an inconsistent verdict and justification") {
+            test("writes the scalar fields as given") {
                 val options =
                     DEFAULT_OPTIONS.copy(
                         name = "Log4Shell",
@@ -124,13 +128,11 @@ class AddTest :
                         description = "Remote code execution.",
                         analysis = "Not reachable in our usage.",
                         analyzedAt = LocalDate.of(2026, 2, 1),
-                        verdict = "affected",
-                        severity = "high",
-                        justification = "vulnerable code not in execute path",
                         comment = "Revisit after the next upgrade.",
                     )
 
-                val yaml = createVulnerabilityEntry(options, TODAY)
+                val yaml =
+                    createVulnerabilityEntry(options, TODAY, Verdict.Affected(Severity.HIGH, Disposition.WILL_FIX))
 
                 yaml shouldContain "name: Log4Shell"
                 yaml shouldContain "GHSA-1234-5678-abcd"
@@ -139,7 +141,7 @@ class AddTest :
                 yaml shouldContain "analyzed_at: 2026-02-01"
                 yaml shouldContain "verdict: affected"
                 yaml shouldContain "severity: high"
-                yaml shouldContain "justification: vulnerable code not in execute path"
+                yaml shouldContain "disposition: will fix"
                 yaml shouldContain "comment: Revisit after the next upgrade."
             }
         }
@@ -319,15 +321,25 @@ class AddTest :
                             """.trimMargin(),
                         ),
                     )
-                val options = DEFAULT_OPTIONS.copy(description = "New description.", severity = "low")
+                val options = DEFAULT_OPTIONS.copy(description = "New description.")
 
-                val edit = addVulnerabilityToFile(destination, options, TODAY)
+                val edit = addVulnerabilityToFile(destination, options, TODAY, Verdict.Affected(Severity.LOW))
 
                 val entry = edit.newContent.substringAfter("- id: CVE-2026-1234")
                 entry shouldContain "description: New description."
                 entry shouldContain "verdict: affected"
                 entry shouldContain "severity: low"
                 entry shouldNotContain "Old description."
+            }
+
+            test("replaces the verdict of an existing entry, and nothing of the old one is left") {
+                val destination = validated(vulnlogDocument())
+
+                val edit =
+                    addVulnerabilityToFile(destination, DEFAULT_OPTIONS, TODAY, Verdict.Affected(Severity.HIGH))
+
+                edit.newContent shouldContain "verdict: affected\n    severity: high"
+                edit.newContent shouldNotContain "justification"
             }
 
             test("keeps the releases of an existing entry when none is named") {

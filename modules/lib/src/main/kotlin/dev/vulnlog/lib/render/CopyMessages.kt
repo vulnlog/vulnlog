@@ -29,4 +29,9 @@ fun renderCopyFailure(failed: CopyOutcome.Failed): List<Failure> =
                 ),
             )
         }
+
+        is CopyOutcome.DestinationsRejected ->
+            failed.destinations.flatMap { destination ->
+                destination.errors.map { error -> renderEditError(destination.document.source, error) }
+            }
     }

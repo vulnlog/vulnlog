@@ -120,19 +120,25 @@ An entry that exists keeps its place and gains what you pass:
 * `--alias`, `--release`, `--package`, and `--tag` add values. Nothing is removed.
 * `--reporter` adds a report for a new reporter, and sets the date of an existing report from that reporter to today.
 * The other options replace the value when you pass them, and leave it as it is when you don't.
+* A new `--verdict` removes the fields that only fit the old one: `justification` for `affected`, and `severity` and `disposition` for `not affected`.
 * The `resolution` doesn't change.
 
 The command has no option for a report's date, `source`, `vuln_ids`, or `suppress` block, or for the `resolution`.
 Set these in the YAML.
-A report that `--reporter other` adds has no `source`, so the file fails validation until you add one.
+A report by `other` needs a `source`, so the command refuses `--reporter other` for an entry without such a report.
+Without a file, the command prints the report, and you add the `source` when you paste the entry.
 
-The command checks every file before it writes any.
-If one file doesn't define a release or tag you pass, no file changes.
+The command validates the result for every file before it writes any.
+If it refuses the entry for one file, no file changes.
 
 The command writes each file in the canonical style of xref:reference/cli-fmt.adoc[`vulnlog fmt`] and removes YAML comments, with a warning.
 
-The command doesn't check that the verdict, severity, disposition, and justification fit together.
-xref:reference/cli-validate.adoc[`vulnlog validate`] checks them.
+The command refuses a `--vuln-id` or `--alias` that another entry already has as its ID or alias.
+
+The verdict, severity, disposition, and justification must fit together.
+An `affected` verdict needs a severity, and a `not affected` verdict needs a justification.
+If the entry already has the value, you don't need to pass it again.
+The command refuses an option that doesn't fit the verdict, for example `--severity` with `not affected`.
 
 == Exit codes
 
@@ -144,7 +150,7 @@ xref:reference/cli-validate.adoc[`vulnlog validate`] checks them.
 | The entry was added or updated, or printed to stdout.
 
 | `1`
-| A general error, `--vuln-id` isn't supported, an option value isn't allowed, or a file doesn't define a release or tag you pass.
+| A general error, `--vuln-id` isn't supported, an option value isn't allowed, or the command refuses the entry.
 For the general errors, see xref:reference/exit-codes-and-messages.adoc#exit-codes[Exit codes].
 
 | `2`

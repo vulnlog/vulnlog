@@ -5,6 +5,8 @@ package dev.vulnlog.lib.render
 
 import dev.vulnlog.lib.app.CopiedFile
 import dev.vulnlog.lib.app.CopyOutcome
+import dev.vulnlog.lib.app.EditError
+import dev.vulnlog.lib.app.RejectedDestination
 import dev.vulnlog.lib.document.InputDocument
 import dev.vulnlog.lib.model.VulnId
 import io.kotest.core.spec.style.FunSpec
@@ -44,6 +46,24 @@ class CopyMessagesTest :
 
             messages.first() shouldContainExactly listOf(renderCommentsDropped("x.vl.yaml"))
             messages.last().shouldBeEmpty()
+        }
+
+        test("renderCopyFailure names every error with its target") {
+            val other = InputDocument("---\n", "y.vl.yaml")
+            val rejected =
+                listOf(
+                    RejectedDestination(TARGET, listOf(EditError("vulnerabilities[X]", "Duplicate ID."))),
+                    RejectedDestination(other, listOf(EditError("vulnerabilities[Y].tags[web]", "Undefined tag"))),
+                )
+
+            val failures = renderCopyFailure(CopyOutcome.DestinationsRejected(rejected))
+
+            val hint = "no file was changed, correct this and run the command again"
+            failures shouldBe
+                listOf(
+                    Failure("x.vl.yaml: vulnerabilities[X]: Duplicate ID", hint),
+                    Failure("y.vl.yaml: vulnerabilities[Y].tags[web]: Undefined tag", hint),
+                )
         }
 
         test("renderCopyFailure names the source and the ids it lacks") {

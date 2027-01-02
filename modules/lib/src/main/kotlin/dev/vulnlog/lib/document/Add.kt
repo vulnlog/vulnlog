@@ -5,9 +5,11 @@ package dev.vulnlog.lib.document
 
 import dev.vulnlog.lib.core.canonical
 import dev.vulnlog.lib.core.parseVulnId
+import dev.vulnlog.lib.core.verdict.VerdictRequest
 import dev.vulnlog.lib.document.dto.ReportEntryDto
 import dev.vulnlog.lib.document.dto.VulnerabilityEntryDto
 import dev.vulnlog.lib.document.dto.VulnlogFileV1Dto
+import dev.vulnlog.lib.document.mapper.DtoV1Mapper
 import dev.vulnlog.lib.document.validation.ValidVulnlogProject
 import dev.vulnlog.lib.document.yaml.CanonicalYaml
 import dev.vulnlog.lib.document.yaml.YamlWriter
@@ -16,6 +18,7 @@ import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.ReporterType
 import dev.vulnlog.lib.model.Tag
+import dev.vulnlog.lib.model.Verdict
 import dev.vulnlog.lib.model.VulnId
 import java.time.LocalDate
 
@@ -30,10 +33,7 @@ data class AddVulnerabilityOptions(
     val description: String? = null,
     val analysis: String? = null,
     val analyzedAt: LocalDate? = null,
-    val verdict: String? = null,
-    val severity: String? = null,
-    val disposition: String? = null,
-    val justification: String? = null,
+    val verdict: VerdictRequest = VerdictRequest(),
     val comment: String? = null,
 )
 
@@ -42,23 +42,27 @@ data class AddEdit(
     val updated: Boolean,
 )
 
+/** Takes the [verdict] resolved from the options, or null to write none. */
 fun createVulnerabilityEntry(
     options: AddVulnerabilityOptions,
     today: LocalDate,
+    verdict: Verdict? = null,
 ): String {
-    val entry = mergeOptionsIntoEntry(emptyEntryDto(options.vulnId, options.releases), options, today)
+    val entry = mergeOptionsIntoEntry(emptyEntryDto(options.vulnId, options.releases), options, today, verdict)
     return CanonicalYaml.renderEntryListItem(entry)
 }
 
 /**
  * Rewrites the whole document canonically, so a later `fmt` changes nothing; YAML comments do not survive, the
  * `# $schema:` header only when it was there. A new entry goes to the top and defaults to the latest release; an
- * updated one keeps its place. The caller has checked that the destination declares the releases and tags.
+ * updated one keeps its place. The caller has checked that the destination declares the releases and tags, and has
+ * resolved the [verdict] from the options. Null leaves the verdict fields of the entry as they are.
  */
 fun addVulnerabilityToFile(
     destination: ValidVulnlogProject,
     options: AddVulnerabilityOptions,
     today: LocalDate,
+    verdict: Verdict? = null,
 ): AddEdit {
     val destinationFile = destination.vulnlogProjectFile
     val dto =
@@ -68,12 +72,12 @@ fun addVulnerabilityToFile(
     val existing = dto.vulnerabilities.firstOrNull { parseVulnId(it.id) == options.vulnId }
     val (entries, updated) =
         if (existing != null) {
-            val merged = mergeOptionsIntoEntry(existing, options, today)
+            val merged = mergeOptionsIntoEntry(existing, options, today, verdict)
             dto.vulnerabilities.map { if (it === existing) merged else it } to true
         } else {
             val effectiveReleases =
                 options.releases.ifEmpty { setOfNotNull(destinationFile.releases.lastOrNull()?.id) }
-            val entry = mergeOptionsIntoEntry(emptyEntryDto(options.vulnId, effectiveReleases), options, today)
+            val entry = mergeOptionsIntoEntry(emptyEntryDto(options.vulnId, effectiveReleases), options, today, verdict)
             listOf(entry) + dto.vulnerabilities to false
         }
     val newContent =
@@ -100,8 +104,10 @@ private fun mergeOptionsIntoEntry(
     base: VulnerabilityEntryDto,
     options: AddVulnerabilityOptions,
     today: LocalDate,
-): VulnerabilityEntryDto =
-    base.copy(
+    verdict: Verdict?,
+): VulnerabilityEntryDto {
+    val entry = if (verdict == null) base else DtoV1Mapper.replaceVerdict(base, verdict)
+    return entry.copy(
         name = options.name ?: base.name,
         description = options.description ?: base.description,
         aliases = addDistinct(base.aliases, options.aliases.map { it.id }),
@@ -111,12 +117,9 @@ private fun mergeOptionsIntoEntry(
         tags = addDistinct(base.tags, options.tags.map { it.value }),
         analysis = options.analysis ?: base.analysis,
         analyzedAt = options.analyzedAt ?: base.analyzedAt,
-        verdict = options.verdict ?: base.verdict,
-        severity = options.severity ?: base.severity,
-        disposition = options.disposition ?: base.disposition,
-        justification = options.justification ?: base.justification,
         comment = options.comment ?: base.comment,
     )
+}
 
 private fun addDistinct(
     existing: List<String>,

@@ -52,8 +52,9 @@ If the target already has an entry with the same ID, that entry keeps its place 
 * Reports are matched by reporter.
 A report the target lacks is added. A report the target has gains the source's `vuln_ids`, and any of `at`, `source`, and `suppress` it lacks.
 
-The target must define every tag the copied entries use.
-Otherwise, the target no longer passes validation after the copy, and the next command that reads it fails.
+The target must define every tag the copied entries use, and the release a copied `resolution` names.
+The command validates the result for every target before it writes any.
+If it refuses the copy for one target, no file changes.
 
 The command writes each target in the canonical style of xref:reference/cli-fmt.adoc[`vulnlog fmt`] and removes YAML comments, with a warning.
 
@@ -67,7 +68,7 @@ The command writes each target in the canonical style of xref:reference/cli-fmt.
 | The entries were copied.
 
 | `1`
-| A general error, or the source has no entry with an ID you pass.
+| A general error, the source has no entry with an ID you pass, or the command refuses the copy for a target.
 For the general errors, see xref:reference/exit-codes-and-messages.adoc#exit-codes[Exit codes].
 
 | `2`

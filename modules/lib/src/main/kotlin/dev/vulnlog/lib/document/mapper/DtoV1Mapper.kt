@@ -106,6 +106,18 @@ object DtoV1Mapper {
         )
     }
 
+    /** Sets every verdict field, so none of the old verdict is left over. */
+    fun replaceVerdict(
+        entry: VulnerabilityEntryDto,
+        verdict: Verdict,
+    ): VulnerabilityEntryDto =
+        entry.copy(
+            verdict = verdictToString(verdict),
+            severity = severityToString(verdict),
+            disposition = dispositionToString(verdict),
+            justification = justificationToString(verdict),
+        )
+
     private fun reportsToDto(reports: List<ReportEntry>): List<ReportEntryDto> =
         reports.map {
             ReportEntryDto(

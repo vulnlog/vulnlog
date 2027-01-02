@@ -88,6 +88,14 @@ class AddCommandTest :
 
         context("argument validation") {
 
+            test("prints no entry when the verdict lacks the field it needs") {
+                val result = AddCommand().test("--vuln-id CVE-2026-1234 --verdict affected")
+
+                result.statusCode shouldBe ExitCode.GENERAL_ERROR.code
+                result.stdout shouldBe ""
+                result.stderr shouldContain "error: verdict 'affected' needs --severity"
+            }
+
             test("fails when --vuln-id is missing") {
                 val result = AddCommand().test("")
 
@@ -260,6 +268,16 @@ class AddCommandTest :
                     result.statusCode shouldBe ExitCode.GENERAL_ERROR.code
                     result.stderr shouldContain "error: ${target.toPath()}: releases not defined in the file: 9.9.9"
                     result.stderr shouldContain "error: ${target.toPath()}: tags not defined in the file: unknown"
+                }
+            }
+
+            test("names the option a verdict needs and leaves the file alone") {
+                withTempFile(prefix = "target", content = vulnlogDocument()) { target ->
+                    val result = AddCommand().test("${target.absolutePath} --vuln-id CVE-2026-9999 --verdict affected")
+
+                    result.statusCode shouldBe ExitCode.GENERAL_ERROR.code
+                    result.stderr shouldContain "error: ${target.toPath()}: verdict 'affected' needs --severity"
+                    target.readText() shouldBe vulnlogDocument()
                 }
             }
 

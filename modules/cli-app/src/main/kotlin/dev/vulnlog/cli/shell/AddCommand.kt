@@ -19,22 +19,30 @@ import com.github.packageurl.PackageURL
 import dev.vulnlog.cli.shell.validation.validateInputOrFail
 import dev.vulnlog.lib.app.AddOutcome
 import dev.vulnlog.lib.app.AddRequest
+import dev.vulnlog.lib.app.NewEntryOutcome
 import dev.vulnlog.lib.app.addVulnerability
 import dev.vulnlog.lib.app.newVulnerabilityEntry
+import dev.vulnlog.lib.core.canonical
 import dev.vulnlog.lib.core.parsePurl
 import dev.vulnlog.lib.core.parseReporter
 import dev.vulnlog.lib.core.parseVulnId
+import dev.vulnlog.lib.core.verdict.VerdictRequest
 import dev.vulnlog.lib.document.AddVulnerabilityOptions
 import dev.vulnlog.lib.io.FileInputOption
 import dev.vulnlog.lib.io.writeOutput
+import dev.vulnlog.lib.model.Disposition
 import dev.vulnlog.lib.model.Purl
 import dev.vulnlog.lib.model.Release
 import dev.vulnlog.lib.model.ReporterType
+import dev.vulnlog.lib.model.Severity
 import dev.vulnlog.lib.model.Tag
+import dev.vulnlog.lib.model.VerdictKind
+import dev.vulnlog.lib.model.VexJustification
 import dev.vulnlog.lib.model.VulnId
 import dev.vulnlog.lib.render.renderAddFailure
 import dev.vulnlog.lib.render.renderAddMessages
 import dev.vulnlog.lib.render.renderAddStatus
+import dev.vulnlog.lib.render.renderNewEntryFailure
 import dev.vulnlog.lib.render.renderWritten
 import java.time.LocalDate
 
@@ -117,31 +125,25 @@ class AddCommand : CliktCommand(name = "add") {
         help = "Date the analysis was performed (yyyy-MM-dd).",
     ).convert { LocalDate.parse(it) }
 
-    val verdict: String? by option(
+    val verdict: VerdictKind? by option(
         "--verdict",
         help = "Triage verdict for the entry.",
-    ).choice("affected", "not affected")
+    ).choice(listOf(VerdictKind.AFFECTED, VerdictKind.NOT_AFFECTED).associateBy { it.canonical() })
 
-    val severity: String? by option(
+    val severity: Severity? by option(
         "--severity",
-        help = "Severity of an affected verdict.",
-    ).choice("low", "medium", "high", "critical")
+        help = "Severity of an 'affected' verdict, which needs one.",
+    ).choice(Severity.entries.associateBy { canonical(it) })
 
-    val disposition: String? by option(
+    val disposition: Disposition? by option(
         "--disposition",
-        help = "Remediation intent for an affected verdict.",
-    ).choice("will fix", "wont fix")
+        help = "Remediation intent for an 'affected' verdict.",
+    ).choice(Disposition.entries.associateBy { canonical(it) })
 
-    val justification: String? by option(
+    val justification: VexJustification? by option(
         "--justification",
-        help = "VEX justification for a 'not affected' verdict.",
-    ).choice(
-        "component not present",
-        "inline mitigations already exist",
-        "vulnerable code cannot be controlled by adversary",
-        "vulnerable code not in execute path",
-        "vulnerable code not present",
-    )
+        help = "VEX justification of a 'not affected' verdict, which needs one.",
+    ).choice(VexJustification.entries.associateBy { canonical(it) })
 
     val comment: String? by option(
         "--comment",
@@ -161,16 +163,16 @@ class AddCommand : CliktCommand(name = "add") {
                 description = description,
                 analysis = analysis,
                 analyzedAt = analyzedAt,
-                verdict = verdict,
-                severity = severity,
-                disposition = disposition,
-                justification = justification,
+                verdict = VerdictRequest(verdict, severity, disposition, justification),
                 comment = comment,
             )
         val request = AddRequest(entry, LocalDate.now())
 
         if (destinations.isEmpty()) {
-            echo(newVulnerabilityEntry(request))
+            when (val outcome = newVulnerabilityEntry(request)) {
+                is NewEntryOutcome.Failed -> failWith(renderNewEntryFailure(outcome), exitCode(outcome))
+                is NewEntryOutcome.Created -> echo(outcome.content)
+            }
             return
         }
 

@@ -15,3 +15,5 @@ fun canonical(justification: VexJustification): String =
         VexJustification.VULNERABLE_CODE_NOT_IN_EXECUTE_PATH -> "vulnerable code not in execute path"
         VexJustification.VULNERABLE_CODE_NOT_PRESENT -> "vulnerable code not present"
     }
+
+fun justificationTokens(): String = VexJustification.entries.joinToString(", ") { canonical(it) }

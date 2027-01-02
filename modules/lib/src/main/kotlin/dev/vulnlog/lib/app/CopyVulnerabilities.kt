@@ -21,6 +21,10 @@ sealed interface CopyOutcome {
         val ids: List<VulnId>,
     ) : Failed
 
+    data class DestinationsRejected(
+        val destinations: List<RejectedDestination>,
+    ) : Failed
+
     data class Copied(
         val files: List<CopiedFile>,
     ) : CopyOutcome
@@ -33,6 +37,12 @@ data class CopiedFile(
     val commentsDropped: Boolean,
 )
 
+data class RejectedDestination(
+    val document: InputDocument,
+    val errors: List<EditError>,
+)
+
+/** Decides every destination before it returns any, so a rejection leaves all files as they were. */
 fun copyVulnerabilities(
     source: ValidVulnlogProject,
     destinations: List<ValidVulnlogProject>,
@@ -44,7 +54,7 @@ fun copyVulnerabilities(
     if (missing.isNotEmpty()) return CopyOutcome.IdsNotInSource(source.inputDocument, missing.toList())
 
     val ids = sourceIds.filter { it in request.vulnIds }
-    return CopyOutcome.Copied(
+    val files =
         destinations.map { destination ->
             CopiedFile(
                 document = destination.inputDocument,
@@ -52,6 +62,12 @@ fun copyVulnerabilities(
                 content = copyVulnerabilitiesToFile(sourceFile, destination, request.vulnIds),
                 commentsDropped = hasYamlComments(destination.nodeTree.rootNode),
             )
-        },
-    )
+        }
+
+    val rejected =
+        files.mapNotNull { file ->
+            val errors = findEditErrors(file.document, file.content)
+            if (errors.isEmpty()) null else RejectedDestination(file.document, errors)
+        }
+    return if (rejected.isEmpty()) CopyOutcome.Copied(files) else CopyOutcome.DestinationsRejected(rejected)
 }

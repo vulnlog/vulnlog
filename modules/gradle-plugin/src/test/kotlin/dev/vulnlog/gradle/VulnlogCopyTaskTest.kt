@@ -14,20 +14,22 @@ private val SOURCE = vulnlogDocument()
 private val TARGET = vulnlogDocument(vulnId = "CVE-2026-5678")
 
 /** The plugin registers no copy task, so the build registers one as the docs show. */
-private fun copyProject(vulnId: String) =
-    gradleProject(
-        buildFile(
-            """
-            tasks.register<dev.vulnlog.gradle.VulnlogCopyTask>("vulnlogCopy") {
-                sourceFile.set(layout.projectDirectory.file("source.vl.yaml"))
-                destinationFiles.from("target.vl.yaml")
-                vulnIds.set(setOf("$vulnId"))
-            }
-            """.trimIndent(),
-        ),
-        "source.vl.yaml" to SOURCE,
-        "target.vl.yaml" to TARGET,
-    )
+private fun copyProject(
+    vulnId: String,
+    source: String = SOURCE,
+) = gradleProject(
+    buildFile(
+        """
+        tasks.register<dev.vulnlog.gradle.VulnlogCopyTask>("vulnlogCopy") {
+            sourceFile.set(layout.projectDirectory.file("source.vl.yaml"))
+            destinationFiles.from("target.vl.yaml")
+            vulnIds.set(setOf("$vulnId"))
+        }
+        """.trimIndent(),
+    ),
+    "source.vl.yaml" to source,
+    "target.vl.yaml" to TARGET,
+)
 
 class VulnlogCopyTaskTest :
     FunSpec({
@@ -49,6 +51,17 @@ class VulnlogCopyTaskTest :
 
             result.task(":vulnlogCopy")?.outcome shouldBe TaskOutcome.FAILED
             result.output shouldContain "Vulnerability IDs not found in "
+            dir.resolve("target.vl.yaml").readText() shouldBe TARGET
+        }
+
+        test("fails and leaves the target alone when it does not define a tag of the entry") {
+            val tagged =
+                vulnlogDocument(extraTopLevel = "tags:\n  - id: backend\n", verdictBlock = "    tags: [ backend ]")
+            val dir = copyProject("CVE-2026-1234", tagged)
+
+            val result = runner(dir, "vulnlogCopy").buildAndFail()
+
+            result.output shouldContain "References undefined tags 'backend'"
             dir.resolve("target.vl.yaml").readText() shouldBe TARGET
         }
     })
